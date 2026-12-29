@@ -1,0 +1,239 @@
+[2026-12-29T10:55:57Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T10:55:57Z] DEBUG   [keyboard] <APP> diagnosticProbe component=proTrialKeychain instanceID=0 action=read details=status=0
+[2026-12-29T10:55:57Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=launch details=pending=false
+[2026-12-29T10:55:57Z] INFO    [model] <APP> modelDownloadSessionRestored tasks=0 models=0
+[2026-12-29T10:55:57Z] INFO    [lifecycle] <APP> deviceCapabilitySnapshot model=iPhone18,3 ramGB=24 availableMB=0 thermal=nominal
+[2026-12-29T10:55:57Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+[2026-12-29T10:55:57Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+[2026-12-29T10:55:57Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch
+[2026-12-29T10:55:58Z] INFO    [lifecycle] <APP> appLaunchState state=inactive
+[2026-12-29T10:55:58Z] INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=init-preload
+[2026-12-29T10:55:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=localModelResolved details=folder=openai_whisper-small download=false tokenizerCache=whisper-small
+[2026-12-29T10:55:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+[2026-12-29T10:55:58Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-29T10:55:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=computePolicy details=audioEncoder=default
+[2026-12-29T10:55:58Z] ERROR   [lifecycle] <APP> subscriptionError action=loadProducts error=domain=StoreKit.StoreKitError code=1
+[2026-12-29T10:55:58Z] DEBUG   [audio] <APP> engineStateSnapshot engineRunning=false isRecording=false hasWhisperKit=false sessionConfigured=true allowsHaptics=true context=didBecomeActive
+[2026-12-29T10:55:58Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recovery-standby
+[2026-12-29T10:55:58Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+[2026-12-29T10:55:58Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+[2026-12-29T10:55:58Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+[2026-12-29T10:55:58Z] DEBUG   [audio] <APP> engineWarmUpAttempt context=didBecomeActive
+[2026-12-29T10:55:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-29T10:55:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none repeated=1
+[2026-12-29T10:55:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScanSuperseded details=generation=1 active=false
+[2026-12-29T10:56:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=openai_whisper-small action=completed details=ms=1344 engine=WhisperKit samples=32000
+[2026-12-29T10:56:00Z] INFO    [audio] <APP> audioHapticsAllowance context=startEngine-warmUp allowed=true
+[2026-12-29T10:56:00Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=unifiedEngine-warmUp
+[2026-12-29T10:56:00Z] WARNING [audio] <APP> audioInputMuteFailed context=warmUp muted=true error=not yet implemented
+[2026-12-29T10:56:00Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=warmUp
+[2026-12-29T10:56:00Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=didBecomeActive
+[2026-12-29T10:56:00Z] DEBUG   [audio] <APP> engineWarmUpAttempt context=init-preload
+[2026-12-29T10:56:00Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=already running
+[2026-12-29T10:56:00Z] INFO    [audio] <APP> audioHapticsAllowance context=warmUp-alreadyRunning allowed=true
+[2026-12-29T10:56:00Z] WARNING [audio] <APP> audioInputMuteFailed context=warmUp-alreadyRunning muted=true error=not yet implemented
+[2026-12-29T10:56:00Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=warmUp-alreadyRunning
+[2026-12-29T10:56:00Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-small
+[2026-12-29T10:56:00Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=init-preload-success
+[2026-12-29T10:56:01Z] DEBUG   [lifecycle] <APP> appWillResignActive
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=receivedDarwinStatusChanged details=
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=refreshFromDefaults details=storedStatus=idle visible=false sessionID=none status=failed energyCount=30
+[2026-12-29T10:56:01Z] INFO    [dictation] <KBD> statusChanged from=failed to=idle source=keyboardState
+[2026-12-29T10:56:01Z] INFO    [keyboard] <KBD> overlayHidden status=idle
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=receivedDarwinStatusChanged details=
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=refreshFromDefaults details=storedStatus=idle visible=false sessionID=none status=idle energyCount=30
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=32 live=1
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> spatialAutocorrectConfigured on=true channel=debug trigger=newView
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=newView
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=newView
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> adaptiveTouchStatus on=true labelled=0 sessions=0 profile=no active=no promotions=0 maxShift=0
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> swipeTypingConfigured on=true channel=debug reason=newView:on
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=hostingCreated details=hosting=ObjectIdentifier(0x0000000105ddca00)
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=viewDidLoad_exit details=memMB=32 delta=0
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=true onScreen=true
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=88BB555E action=onAppear details=status=idle visible=false owner=none controllerID=453495A5
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=firstRootRender details=controllerID=453495A5 hosting=ObjectIdentifier(0x0000000105ddca00) status=idle storedStatus=idle mode=keys areaMode=keys showsOverlay=false live=1 sinceLoadMs=13
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=453495A5 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=453495A5
+[2026-12-29T10:56:01Z] INFO    [keyboard] <KBD> dictationMessageDisplayed rootView=88BB555E controller=453495A5 owner=none visible=false
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=firstLayout details=controllerID=453495A5 hosting=ObjectIdentifier(0x0000000105ddca00) status=idle storedStatus=idle mode=keys areaMode=keys showsOverlay=false live=1 sinceLoadMs=17
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=suggestionRowLeft details=trigger=textDidChange from=8140D66D to=56AD2049 hadRow=false
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=DictusKeyboardBridge instanceID=0 action=fieldPeriodKey details=shown=true field=webSearch swapped=true
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=viewWillAppear_entry details=animated=false status=idle storedStatus=idle coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0 memMB=33
+[2026-12-29T10:56:01Z] INFO    [keyboard] <KBD> keyboardDidAppear
+[2026-12-29T10:56:01Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2026-12-29T10:56:01Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.mobilesafari@pid73835
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=registerControllerAppearance details=controllerID=453495A5 previousOwner=none ownership=none wasVisible=false sessionID=none status=idle energyCount=30
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=30
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> spatialAutocorrectConfigured on=true channel=debug trigger=viewWillAppear
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=viewWillAppear
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=viewWillAppear
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> adaptiveTouchStatus on=true labelled=0 sessions=0 profile=no active=no promotions=0 maxShift=0
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> swipeTypingConfigured on=true channel=debug reason=viewWillAppear:on
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=fieldBaseline details=doc=56AD2049 rebuild=appearance
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=heightRecalc_viewWillAppear details=old=268.0 new=268.0 hSizeClass=1 vSizeClass=2
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=dictStatusChange_enter details=status=idle mode=keys hasAppeared=true oldHosting=52.0 activeID=453495A5
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=hostingSet_idle details=old=52.0 new=52.0 status=idle mode=keys
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=88BB555E action=activeControllerChanged details=newOwner=453495A5 controllerID=453495A5
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=viewWillAppear_afterHandle details=statusBefore=idle statusAfter=idle mode=keys hostingConst=52.0
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=registeredAppearance details=
+[2026-12-29T10:56:01Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true
+[2026-12-29T10:56:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true repeated=1
+[2026-12-29T10:56:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=viewDidAppear_settled details=inputBounds=402x496 viewBounds=402x496 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=33
+[2026-12-29T10:56:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=inputContext_settled details=fullAccess=true kbAppear=2 live=1
+[2026-12-29T10:56:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=layoutSnapshot_500ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=33
+[2026-12-29T10:56:02Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-29T10:56:02Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T10:56:02Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+[2026-12-29T10:56:03Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=layoutSnapshot_1000ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=33
+[2026-12-29T10:56:04Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=layoutSnapshot_2000ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=33
+[2026-12-29T10:56:05Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=73835 arbiterSays=com.apple.mobilesafari@pid73835
+[2026-12-29T10:56:05Z] INFO    [keyboard] <KBD> dictationMessageCleared reason=new-dictation displayedCount=2
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=startRecording details=sessionID=0ACFF62F status=idle energyCount=30
+[2026-12-29T10:56:05Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T10:56:05Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=true
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=markRequested details=sessionID=0ACFF62F status=idle energyCount=30
+[2026-12-29T10:56:05Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=dictStatusChange_enter details=status=requested mode=recording hasAppeared=true oldHosting=52.0 activeID=453495A5
+[2026-12-29T10:56:05Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+[2026-12-29T10:56:05Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=hostingSet_recording details=old=52.0 new=268.0 status=requested mode=recording
+[2026-12-29T10:56:05Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+[2026-12-29T10:56:05Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T10:56:05Z] INFO    [keyboard] <KBD> overlayShown status=requested
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=88BB555E action=showsOverlayChanged details=isShowing=true mode=recording status=requested visible=true owner=453495A5 controllerID=453495A5
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB969819 action=onAppear details=status=idle energyCount=30 controllerID=453495A5
+[2026-12-29T10:56:05Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-29T10:56:05Z] INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=30
+[2026-12-29T10:56:05Z] INFO    [audio] <APP> audioHapticsAllowance context=startRecording allowed=true
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB969819 action=statusChanged details=newStatus=requested energyCount=30
+[2026-12-29T10:56:05Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=statusMessageHidden details=rootView=88BB555E controllerID=453495A5 owner=453495A5 visible=true
+[2026-12-29T10:56:05Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recording-bootstrap
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=receivedDarwinStatusChanged details=
+[2026-12-29T10:56:05Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=refreshFromDefaults details=storedStatus=recording visible=true sessionID=0ACFF62F status=requested energyCount=30
+[2026-12-29T10:56:05Z] ERROR   [lifecycle] <APP> liveActivityFailed context=bootstrapUnavailable error=systemActivitiesDisabled
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=dictStatusChange_enter details=status=recording mode=recording hasAppeared=true oldHosting=268.0 activeID=453495A5
+[2026-12-29T10:56:05Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=hostingSet_recording details=old=268.0 new=268.0 status=recording mode=recording
+[2026-12-29T10:56:05Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2026-12-29T10:56:05Z] INFO    [keyboard] <KBD> overlayShown status=recording
+[2026-12-29T10:56:05Z] INFO    [keyboard] <KBD> waveformAppeared refreshID=461 isProcessing=false energyCount=30 killed=false
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=E5171204 action=displayLinkStarted details=status=recording energyCount=30 renderTick=461 attachedViews=1
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB969819 action=statusChanged details=newStatus=recording energyCount=30
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> waveformHeartbeat renderTick=462 avgLevel=0.249 energyCount=30 maxGapMs=0
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=E5171204 action=waveformShape details=target{count=30 min=0.181 max=1.000 spread=0.819 first=1.000 mid=0.361 last=0.181} display{count=30 min=0.054 max=0.300 spread=0.246 first=0.300 mid=0.108 last=0.054}
+[2026-12-29T10:56:05Z] INFO    [keyboard] <APP> waveformAppeared refreshID=0 isProcessing=false energyCount=0 killed=false
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=0 avgLevel=0.000 energyCount=0 maxGapMs=0
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=converterBuiltFromBusFormat details=from=sr=48000.0 ch=3 to=sr=48000.0 ch=1
+[2026-12-29T10:56:05Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.029 max=1.000 spread=0.971 first=0.317 mid=1.000 last=0.029
+[2026-12-29T10:56:06Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.000 max=1.000 spread=1.000 first=0.877 mid=1.000 last=0.000
+[2026-12-29T10:56:07Z] DEBUG   [keyboard] <KBD> waveformHeartbeat renderTick=582 avgLevel=0.882 energyCount=30 maxGapMs=16
+[2026-12-29T10:56:07Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=E5171204 action=waveformShape details=target{count=30 min=0.129 max=1.000 spread=0.871 first=1.000 mid=0.405 last=0.425} display{count=30 min=0.470 max=1.000 spread=0.530 first=0.519 mid=0.826 last=0.470}
+[2026-12-29T10:56:07Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=116 avgLevel=0.860 energyCount=30 maxGapMs=41
+[2026-12-29T10:56:07Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.129 max=1.000 spread=0.871 first=0.366 mid=1.000 last=0.644
+[2026-12-29T10:56:08Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.323 max=1.000 spread=0.677 first=0.768 mid=0.572 last=1.000
+[2026-12-29T10:56:09Z] DEBUG   [keyboard] <KBD> waveformHeartbeat renderTick=702 avgLevel=0.659 energyCount=30 maxGapMs=16
+[2026-12-29T10:56:09Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=E5171204 action=waveformShape details=target{count=30 min=0.000 max=1.000 spread=1.000 first=1.000 mid=0.000 last=1.000} display{count=30 min=0.143 max=1.000 spread=0.857 first=0.844 mid=0.156 last=0.580}
+[2026-12-29T10:56:09Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=222 avgLevel=0.522 energyCount=30 maxGapMs=42
+[2026-12-29T10:56:09Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.078 max=1.000 spread=0.922 first=1.000 mid=0.957 last=1.000
+[2026-12-29T10:56:10Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.556 max=1.000 spread=0.444 first=1.000 mid=0.811 last=1.000
+[2026-12-29T10:56:11Z] DEBUG   [keyboard] <KBD> waveformHeartbeat renderTick=822 avgLevel=0.973 energyCount=30 maxGapMs=16
+[2026-12-29T10:56:11Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=E5171204 action=waveformShape details=target{count=30 min=0.556 max=1.000 spread=0.444 first=1.000 mid=0.811 last=1.000} display{count=30 min=0.601 max=1.000 spread=0.399 first=1.000 mid=0.831 last=0.998}
+[2026-12-29T10:56:11Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=327 avgLevel=0.959 energyCount=30 maxGapMs=42
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardMemory instanceID=453495A5 action=tick details=mb=33 lang=fr
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.002 max=1.000 spread=0.998 first=0.858 mid=1.000 last=0.039
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=requestStop details=sessionID=0ACFF62F status=recording energyCount=30
+[2026-12-29T10:56:12Z] INFO    [dictation] <APP> stopTiming step=appReceived sinceTapMs=2 sessionID=0ACFF62F
+[2026-12-29T10:56:12Z] INFO    [dictation] <KBD> stopTiming step=tap sinceTapMs=0 sessionID=0ACFF62F
+[2026-12-29T10:56:12Z] INFO    [dictation] <APP> stopTiming step=appMainHop sinceTapMs=3 sessionID=0ACFF62F
+[2026-12-29T10:56:12Z] INFO    [dictation] <KBD> stopTiming step=stopPosted sinceTapMs=0 sessionID=0ACFF62F
+[2026-12-29T10:56:12Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=receivedDarwinStatusChanged details=
+[2026-12-29T10:56:12Z] INFO    [dictation] <APP> stopTiming step=statusTranscribing sinceTapMs=5 sessionID=0ACFF62F
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=refreshFromDefaults details=storedStatus=transcribing visible=true sessionID=0ACFF62F status=recording energyCount=30
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=dictStatusChange_enter details=status=transcribing mode=recording hasAppeared=true oldHosting=268.0 activeID=453495A5
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=hostingSet_recording details=old=268.0 new=268.0 status=transcribing mode=recording
+[2026-12-29T10:56:12Z] INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+[2026-12-29T10:56:12Z] INFO    [keyboard] <KBD> overlayShown status=transcribing
+[2026-12-29T10:56:12Z] INFO    [dictation] <KBD> stopTiming step=keyboardTranscribing sinceTapMs=10 sessionID=0ACFF62F
+[2026-12-29T10:56:12Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB969819 action=statusChanged details=newStatus=transcribing energyCount=30
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> stopTiming step=postRoll keptAfterTapMs=314 buffers=3 ended=deadline sessionID=0ACFF62F
+[2026-12-29T10:56:13Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=124878 engineRunning=true
+[2026-12-29T10:56:13Z] WARNING [audio] <APP> audioInputMuteFailed context=collectSamples muted=true error=not yet implemented
+[2026-12-29T10:56:13Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=collectSamples
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=124878 injectedSamples=252738
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> stopTiming step=samplesCollected sinceTapMs=256 sessionID=0ACFF62F
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> stopTiming step=stopFeedbackDone sinceTapMs=256 sessionID=0ACFF62F
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> stopTiming step=engineAcquired sinceTapMs=256 sessionID=0ACFF62F
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> stopTiming step=modelReady sinceTapMs=256 sessionID=0ACFF62F
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> stopTiming step=transcriptionStarted sinceTapMs=256 sessionID=0ACFF62F
+[2026-12-29T10:56:13Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T10:56:13Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T10:56:13Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=receivedDarwinStatusChanged details=
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=0ACFF62F status=transcribing energyCount=30
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=dictStatusChange_enter details=status=failed mode=keys hasAppeared=true oldHosting=268.0 activeID=453495A5
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=hostingSet_idle details=old=268.0 new=52.0 status=failed mode=keys
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=88BB555E action=showsOverlayChanged details=isShowing=false mode=keys status=failed visible=true owner=453495A5 controllerID=453495A5
+[2026-12-29T10:56:13Z] INFO    [keyboard] <KBD> waveformDisappeared refreshID=931 renderTick=931
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=E5171204 action=displayLinkStopped details=status=transcribing renderTick=931 visible=false attachedViews=1
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=453495A5 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=453495A5
+[2026-12-29T10:56:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB969819 action=onDisappear details=status=transcribing
+[2026-12-29T10:56:13Z] INFO    [dictation] <KBD> statusChanged from=transcribing to=failed source=keyboardState
+[2026-12-29T10:56:13Z] INFO    [keyboard] <KBD> overlayHidden status=failed
+[2026-12-29T10:56:13Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=453495A5 visible=true
+[2026-12-29T10:56:13Z] INFO    [keyboard] <KBD> dictationMessageDisplayed rootView=88BB555E controller=453495A5 owner=453495A5 visible=true
+[2026-12-29T10:56:13Z] INFO    [keyboard] <APP> waveformDisappeared refreshID=409 renderTick=409
+[2026-12-29T10:56:17Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=proTrialKeychain instanceID=0 action=read details=status=0
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=launch details=pending=false
+[2026-12-29T10:56:17Z] INFO    [model] <APP> modelDownloadSessionRestored tasks=0 models=0
+[2026-12-29T10:56:17Z] INFO    [lifecycle] <APP> deviceCapabilitySnapshot model=iPhone18,3 ramGB=24 availableMB=0 thermal=nominal
+[2026-12-29T10:56:17Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+[2026-12-29T10:56:17Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=viewDidDisappear details=animated=false memMB=33 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=background appPhaseAgeMs=15146 coldStart=false
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=registerControllerDisappearance details=controllerID=453495A5 owner=453495A5 ownsVisibility=true wasVisible=true sessionID=none status=failed energyCount=30
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=registeredDisappearance details=
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=88BB555E action=onDisappear details=status=failed controllerID=453495A5
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=D3742701 action=statusMessageHidden details=rootView=88BB555E controllerID=453495A5 owner=none visible=false
+[2026-12-29T10:56:17Z] INFO    [lifecycle] <APP> appLaunchState state=inactive
+[2026-12-29T10:56:17Z] INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=init-preload
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=localModelResolved details=folder=openai_whisper-small download=false tokenizerCache=whisper-small
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+[2026-12-29T10:56:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=computePolicy details=audioEncoder=default
+[2026-12-29T10:56:17Z] ERROR   [lifecycle] <APP> subscriptionError action=loadProducts error=domain=StoreKit.StoreKitError code=1
+[2026-12-29T10:56:17Z] DEBUG   [audio] <APP> engineStateSnapshot engineRunning=false isRecording=false hasWhisperKit=false sessionConfigured=true allowsHaptics=true context=didBecomeActive
+[2026-12-29T10:56:17Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recovery-standby
+[2026-12-29T10:56:17Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+[2026-12-29T10:56:17Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+[2026-12-29T10:56:17Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+[2026-12-29T10:56:17Z] DEBUG   [audio] <APP> engineWarmUpAttempt context=didBecomeActive
+[2026-12-29T10:56:17Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-29T10:56:18Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-29T10:56:18Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScanSuperseded details=generation=1 active=false
+[2026-12-29T10:56:18Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-29T10:56:19Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=453495A5 action=deinit details=memMB=33 live=0
+[2026-12-29T10:56:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=openai_whisper-small action=completed details=ms=1347 engine=WhisperKit samples=32000
+[2026-12-29T10:56:19Z] INFO    [audio] <APP> audioHapticsAllowance context=startEngine-warmUp allowed=true
+[2026-12-29T10:56:19Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=unifiedEngine-warmUp
+[2026-12-29T10:56:19Z] WARNING [audio] <APP> audioInputMuteFailed context=warmUp muted=true error=not yet implemented
+[2026-12-29T10:56:19Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=warmUp
+[2026-12-29T10:56:19Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=didBecomeActive
+[2026-12-29T10:56:19Z] DEBUG   [audio] <APP> engineWarmUpAttempt context=init-preload
+[2026-12-29T10:56:19Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=already running
+[2026-12-29T10:56:19Z] INFO    [audio] <APP> audioHapticsAllowance context=warmUp-alreadyRunning allowed=true
+[2026-12-29T10:56:19Z] WARNING [audio] <APP> audioInputMuteFailed context=warmUp-alreadyRunning muted=true error=not yet implemented
+[2026-12-29T10:56:19Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=warmUp-alreadyRunning
+[2026-12-29T10:56:19Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-small
+[2026-12-29T10:56:19Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=init-preload-success

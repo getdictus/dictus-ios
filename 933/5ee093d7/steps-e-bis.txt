@@ -1,0 +1,25 @@
+## e bis. History off, a keyboard text that was not typed
+  waiting in the App Group: recovered=yes pending=no
+  screen: @e11 [button] "Dernière transcription, Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous."
+  screen: no « Dictée non transcrite »
+  tap: button\] "Réglages"
+  tap: button\] "Effacer l.*historique
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  screen: no « Dictée non transcrite »
+  waiting in the App Group: recovered=no pending=no
+  screen: no « Dictée non transcrite »
+  waiting in the App Group: recovered=no pending=no
+[2026-12-29T10:57:08Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T10:57:16Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T10:57:16Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T10:57:16Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T10:57:23Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T10:57:23Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=124878 injectedSamples=252738
+[2026-12-29T10:57:28Z] INFO    [transcription] <APP> transcriptionCompleted duration=4414ms words=49
+[2026-12-29T10:57:28Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=252
+[2026-12-29T10:57:28Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=252
+[2026-12-29T10:57:28Z] INFO    [transcription] <KBD> polishInsertionRefused reason=off-screen ageMs=8
+[2026-12-29T10:57:28Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=refused-with-text chars=252
+[2026-12-29T10:57:28Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+[2026-12-29T10:57:57Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy

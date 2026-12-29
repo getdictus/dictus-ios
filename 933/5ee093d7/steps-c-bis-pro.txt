@@ -1,0 +1,53 @@
+## c bis. → EN fails, back to Normal, Try again
+  FailedRecordings: 55989F54-C42D-449C-9BDF-669F159F43EA+translate.en.wav (505520 bytes) 
+[2026-12-29T10:58:12Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T10:58:19Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T10:58:19Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T10:58:19Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T10:58:27Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T10:58:27Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=124878 injectedSamples=252738
+[2026-12-29T10:58:27Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T10:58:27Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T10:58:27Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T10:58:27Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+-- Apple Intelligence not available (this simulator as it is)
+  tap: button\] "Réessayer"
+  screen: @e11 [text] "Dictée non transcrite"
+  screen: @e29 [text] "→ EN : indisponible pour le moment. Votre audio est gardé dans l’app Dictus."
+  FailedRecordings: 55989F54-C42D-449C-9BDF-669F159F43EA+translate.en.wav (505520 bytes) 
+[2026-12-29T10:58:36Z] ERROR   [dictation] <APP> dictationFailed error=kept recording's Smart Mode unavailable
+[2026-12-29T10:58:36Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+  tap: button\] "Fermer"
+-- the mode may run (forced), the simulator cannot translate
+  tap: button\] "Réessayer"
+  screen: @e11 [text] "Dictée non transcrite"
+  screen: @e29 [text] "→ EN : n’a pas pu s’appliquer. Réessayez."
+  FailedRecordings: 55989F54-C42D-449C-9BDF-669F159F43EA+translate.en.wav (505520 bytes) 
+[2026-12-29T10:58:49Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=15
+[2026-12-29T10:58:49Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-29T10:58:53Z] INFO    [transcription] <APP> transcriptionCompleted duration=4331ms words=49
+[2026-12-29T10:58:53Z] WARNING [transcription] <APP> smartModeRefused mode=translate.en outcome=rejectedGuardrail reason=- check=language
+[2026-12-29T10:58:53Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+  tap: button\] "Fermer"
+## Dictus Pro over
+  tap: button\] "Réglages"
+  tap: button\] "End the trial now
+  tap: button\] "Réessayer"
+  screen: @e9 [text] "Dictée non transcrite"
+  screen: @e27 [text] "→ EN : indisponible pour le moment. Votre audio est gardé dans l’app Dictus."
+  FailedRecordings: 55989F54-C42D-449C-9BDF-669F159F43EA+translate.en.wav (505520 bytes) 
+[2026-12-29T10:59:20Z] ERROR   [dictation] <APP> dictationFailed error=kept recording's Smart Mode unavailable
+[2026-12-29T10:59:20Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+  tap: button\] "Fermer"
+-- Pro again (forced)
+  tap: button\] "Réessayer"
+  screen: @e10 [text] "Dictée non transcrite"
+  screen: @e28 [text] "→ EN : n’a pas pu s’appliquer. Réessayez."
+  FailedRecordings: 55989F54-C42D-449C-9BDF-669F159F43EA+translate.en.wav (505520 bytes) 
+[2026-12-29T10:59:33Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=15
+[2026-12-29T10:59:33Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-29T10:59:37Z] INFO    [transcription] <APP> transcriptionCompleted duration=4297ms words=49
+[2026-12-29T10:59:38Z] WARNING [transcription] <APP> smartModeRefused mode=translate.en outcome=rejectedGuardrail reason=- check=language
+[2026-12-29T10:59:38Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+  tap: button\] "Fermer"
+  engine starts faked: 11

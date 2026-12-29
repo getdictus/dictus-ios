@@ -1,0 +1,28 @@
+5ee093d7 = PR head
+== DictusCore
+	 Executed 5598 tests, with 9 tests skipped and 0 failures (0 unexpected) in 50.878 (51.132) seconds
+== whole DictusAppTests, iOS 27.2
+	 Executed 265 tests, with 2 tests skipped and 0 failures (0 unexpected) in 303.183 (303.292) seconds
+	 Executed 265 tests, with 2 tests skipped and 0 failures (0 unexpected) in 303.183 (303.293) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.034 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+== red on 54d6cf8c (ae16b4c9 merged with develop)
+	 Executed 10 tests, with 2 failures (0 unexpected) in 0.704 (0.704) seconds
+	 Executed 10 tests, with 2 failures (0 unexpected) in 0.704 (0.705) seconds
+error: -[DictusCoreTests.ClearHistoryTests testADictationTheKeyboardIsFinishingIsStillTypedOnce] : XCTAssertTrue failed - the keyboard lost the right to type a dictation it was finishing
+error: -[DictusCoreTests.ClearHistoryTests testATextJustHandedToTheKeyboardIsLeftForItToType] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("rendez-vous chez le dentiste")") - age=0.0
+== the same and their neighbours on 5ee093d7
+Test Case '-[DictusCoreTests.ClearHistoryTests testADictationAfterTheClearIsOfferedAsUsual]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryTests testADictationLeftToTheKeyboardIsNeverOfferedAfterTheClear]' passed (0.012 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryTests testADictationTheKeyboardIsFinishingIsStillTypedOnce]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryTests testATextJustHandedToTheKeyboardIsLeftForItToType]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryTests testATextNoKeyboardTookIsNeitherTypedLateNorOffered]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryTests testEachUntypedTextIsSomethingToDeleteAndGoes]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationTheKeyboardNeverFinishesDoesNotComeBackAfterAClear]' passed (0.097 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryKeepsTheTranslationItWasDictatedFor]' passed (0.933 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryOfANormalDictationStaysNormal]' passed (0.687 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' passed (1.097 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testATextNoKeyboardClaimsDoesNotComeBackAfterAClear]' passed (0.169 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesAnEndingCutShort]' passed (0.111 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesATextTheKeyboardCouldNotType]' passed (0.120 seconds).
