@@ -591,8 +591,8 @@ struct MainTabView: View {
                 return
             }
 
-            // The same request as in init (#1393). An overlay already up stays: it can belong to
-            // a dictation under way.
+            // The same request as in init (#1393). `DictusApp` refuses it too, and takes down an
+            // overlay already up unless it belongs to a dictation under way.
             guard KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults) else {
                 Self.hasHandledURL = true
                 return
@@ -618,6 +618,9 @@ struct MainTabView: View {
                 return
             }
             presentPreparation(context: .keyboardColdStart)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dictusColdStartRefused)) { _ in
+            isColdStartMode = false
         }
         .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
             recordPreparationOutcome(note)

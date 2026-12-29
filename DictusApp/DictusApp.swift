@@ -901,6 +901,7 @@ struct DictusApp: App {
             // iOS can deliver the URL long after the tap, or after its ✕ (#1393). Dictus is in
             // front by now and stays there, but nothing starts.
             if coordinator.refusesDictateURL(intent: keyboardIntent) {
+                coordinator.endColdStartDisplay()
                 Self.hasBeenActive = true
                 return
             }
@@ -1040,6 +1041,9 @@ extension Notification.Name {
     static let dictusKeyboardPreparationRequested = Notification.Name(
         "DictusKeyboardPreparationRequested"
     )
+
+    /// Posted when the dictation « Dictée en cours » was shown for will not start (#1393).
+    static let dictusColdStartRefused = Notification.Name("DictusColdStartRefused")
 
     /// Posted by a `ModelManager` whenever a model's preparation state or download
     /// progress changes, so the other instance in this process draws the same thing
