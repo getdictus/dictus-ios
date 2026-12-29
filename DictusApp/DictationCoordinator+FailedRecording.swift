@@ -55,6 +55,14 @@ extension DictationCoordinator {
         return nil
     }
 
+    /// A dictation handed to the keyboard that no keyboard took, before a retry whose ending
+    /// clears those keys: with History off they are its only copy. The keyboard offers it, as
+    /// when the app gives up waiting. One a keyboard has taken is no longer there to move.
+    func setUntakenHandoffAside() {
+        guard let raw = UnclaimedHandoff.withdraw() else { return }
+        PersistentLog.log(.polishHandoff(step: "retry", outcome: "unclaimed-offered", chars: raw.count))
+    }
+
     /// End a retry that did not start. The recording is still there, so the failure on screen
     /// offers the same retry.
     private func failRetry(of recording: FailedRecording, log: String, message: String) {

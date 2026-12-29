@@ -87,12 +87,14 @@ extension DictationCoordinator {
         // block C), not with the keyboard block that created the state.
         //
         // A retry has that sentence and needs it (#933): its audio goes once it has given a
-        // result, and the text as dictated is not the one it was asked for. A dictation too
-        // short for its mode is the exception: every retry would be declined the same way.
+        // result, and the text as dictated is not the one it was asked for. Two answers of
+        // a mode are the exception and share one outcome: the dictation is too short for it,
+        // or its list has too few items. Neither is a failure, and a dictation with a single
+        // thing to list would be turned down at every retry.
         let isRetry = dictationRun?.isRetry == true
-        let declinedForLength = outcome.smartModeFailure?.outcome
+        let declinedByMode = outcome.smartModeFailure?.outcome
             == PolishMetrics.Outcome.smartModeSkippedShortInput.rawValue
-        let retryLostItsMode = isRetry && outcome.isDegraded && !declinedForLength
+        let retryLostItsMode = isRetry && outcome.isDegraded && !declinedByMode
         guard let text = outcome.text, !retryLostItsMode else {
             guard mayReport(session, "smart mode failure") else { return }
             // The same hygiene as the success path below, which this return used to

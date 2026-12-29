@@ -2144,6 +2144,7 @@ extension DictationCoordinator {
         recordKeyboardRequest(for: .app)
         endPolishHandoff(abandonedAs: "retry")
         guard let samples = samplesToRetry(recording) else { return }
+        setUntakenHandoffAside()
         PersistentLog.log(.diagnosticProbe(
             component: "FailedRecording", instanceID: "store", action: "retry",
             details: "seconds=\(Int(recording.durationSeconds))"))

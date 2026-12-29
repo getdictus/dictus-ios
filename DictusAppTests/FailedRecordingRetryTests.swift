@@ -452,8 +452,8 @@ final class FailedRecordingRetryTests: XCTestCase {
         AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
     }
 
-    /// Too short for the mode (Summary, List) is an answer and not a failure: the same words are
-    /// declined every time, and any dictation then ends on its text.
+    /// Too short for the mode is an answer and not a failure: the same words are declined every
+    /// time, and any dictation then ends on its text.
     func testARetryTooShortForItsModeGivesItsTextLikeAnyDictation() throws {
         ProFeatureSwitches.shared.set(.history, isOn: false)
         for id in [SmartModeCatalogue.summaryIdentifier, SmartModeCatalogue.notesIdentifier] {
@@ -479,6 +479,136 @@ final class FailedRecordingRetryTests: XCTestCase {
             coordinator.resetStatus()
             DictationErrorChannel.clear()
         }
+    }
+
+    /// The list's own answer to a dictation with nothing to list: the model ran, and what it
+    /// returned has fewer items than a list needs. Whatever the length of the dictation.
+    func testARetryWhoseListHasTooFewItemsGivesItsText() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        let list = try XCTUnwrap(SmartModeCatalogue.mode(withIdentifier: SmartModeCatalogue.notesIdentifier))
+        let recording = try XCTUnwrap(store.keep(speech, smartModeID: list.id))
+        let run = DictationRun(retrying: recording.id)
+        coordinator.dictationRun = run
+        let said = "Il faut penser à appeler le plombier avant la fin de la semaine."
+
+        coordinator.finishInApp(
+            outcome: PolishOutcome(degradedTo: said, failure: SmartModeFailure(
+                modeIdentifier: list.id, modeDisplayName: list.displayName,
+                outcome: PolishMetrics.Outcome.smartModeSkippedShortInput.rawValue,
+                reason: PolishService.tooFewListItemsReason)),
+            transcript: DictationTranscript(engine: said, corrected: said),
+            languagePolicy: policy, audioDuration: 3, session: coordinator.dictationGeneration)
+        coordinator.forgetRetriedRecording(of: run)
+
+        XCTAssertEqual(coordinator.status, .ready)
+        XCTAssertNil(DictationErrorChannel.current)
+        XCTAssertTrue(store.recordings.isEmpty)
+        XCTAssertEqual(store.texts.first?.text.trimmingCharacters(in: .whitespaces), said)
+    }
+
+    // MARK: - A retry and a newer keyboard dictation
+
+    private let newer = "Rendez-vous lundi."
+
+    /// Where the newer dictation can still be found, once the app was closed.
+    private var newerIsStillThere: Bool {
+        (UnclaimedHandoff.waitingRaw() ?? RecoveredTranscriptionChannel.current())?.hasPrefix(newer) == true
+    }
+
+    /// A dictation no keyboard took, then the app closed and opened again: neither the wait for
+    /// the keyboard nor Home's card is left.
+    private func leaveANewerDictationUntaken() {
+        handOff(newer)
+        coordinator.endPolishHandoff(abandonedAs: nil)
+        coordinator.resetStatus()
+        coordinator.lastResult = nil
+    }
+
+    /// With History off, that text has no other copy.
+    func testARetryKeepsANewerDictationNoKeyboardTook() async throws {
+        _ = try await loadHearingEngine()
+        let settings = KeyboardFeatureSettings()
+        let pasted = settings.pasteTranscription
+        defer { settings.pasteTranscription = pasted }
+        for pastes in [true, false] {
+            settings.pasteTranscription = pastes
+            let recording = try failDictation(armed: nil)
+            leaveANewerDictationUntaken()
+
+            await retry(recording)
+
+            XCTAssertEqual(coordinator.status, .ready)
+            XCTAssertTrue(store.recordings.isEmpty)
+            XCTAssertTrue(newerIsStillThere, "pastes: \(pastes)")
+            XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: pastes), pastes ? .paste : .openInApp)
+            XCTAssertNil(UnclaimedHandoff.waitingRaw(), "and no keyboard types it on its own any more")
+            XCTAssertEqual(RecoveredTranscriptionChannel.take()?.hasPrefix(newer), true)
+            store.deleteAll()
+            coordinator.resetStatus()
+        }
+    }
+
+    func testARetryThatFailsKeepsANewerDictationNoKeyboardTook() async throws {
+        _ = try await loadHearingEngine()
+        let recording = try failDictation(armed: SmartModeCatalogue.translate(to: .english))
+        SmartModeStore.disarm()
+        leaveANewerDictationUntaken()
+
+        await retry(recording)
+
+        XCTAssertEqual(coordinator.status, .failed)
+        XCTAssertEqual(store.recordings, [recording])
+        XCTAssertTrue(newerIsStillThere)
+    }
+
+    /// Its mode is gone, its file cannot be read, or its file is lost: the retry never starts.
+    func testARefusedRetryLeavesANewerDictationWhereItWas() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        let modeGone = try XCTUnwrap(store.keep(speech, smartModeID: "gone"))
+        let unreadable = try XCTUnwrap(store.keep(speech))
+        let lost = try XCTUnwrap(store.keep(speech))
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0], ofItemAtPath: folder.appendingPathComponent(unreadable.id).path)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent(lost.id))
+        for recording in [modeGone, unreadable, lost] {
+            leaveANewerDictationUntaken()
+            let handedOffAt = UnclaimedHandoff.handedOffAt()
+
+            coordinator.retryFailedRecording(recording)
+
+            XCTAssertEqual(coordinator.status, .failed)
+            XCTAssertEqual(UnclaimedHandoff.waitingRaw()?.hasPrefix(newer), true)
+            XCTAssertEqual(UnclaimedHandoff.handedOffAt(), handedOffAt)
+            XCTAssertNil(RecoveredTranscriptionChannel.current())
+        }
+    }
+
+    /// The keyboard has it and finishes it on its own.
+    func testARetryLeavesADictationTheKeyboardHasTakenAlone() async throws {
+        _ = try await loadHearingEngine()
+        let recording = try failDictation(armed: nil)
+        let taken = claimed(ago: 1)
+        PendingDictationChannel.store(taken)
+
+        await retry(recording)
+
+        XCTAssertEqual(coordinator.status, .ready)
+        XCTAssertEqual(PendingDictationChannel.current, taken)
+        XCTAssertNil(RecoveredTranscriptionChannel.current())
+    }
+
+    /// An old dictation a keyboard took and never finished must not hide the one waiting.
+    func testARetryKeepsTheUntakenDictationBesideATakenOne() async throws {
+        _ = try await loadHearingEngine()
+        let recording = try failDictation(armed: nil)
+        let taken = claimed(ago: 60)
+        PendingDictationChannel.store(taken)
+        leaveANewerDictationUntaken()
+
+        await retry(recording)
+
+        XCTAssertTrue(newerIsStillThere)
+        XCTAssertEqual(PendingDictationChannel.current, taken)
     }
 
     // MARK: - Clear history and the keyboard's dictations
@@ -539,5 +669,29 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(PendingDictationChannel.current)
         XCTAssertNil(RecoveredTranscriptionChannel.current())
         XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .none)
+    }
+
+    /// The history is empty by then: the alert must name what is left, and the button must
+    /// still work for the user to try again.
+    func testClearHistorySaysTheRecordingsAreLeftAndCanBeTriedAgain() throws {
+        let recording = try XCTUnwrap(store.keep(speech))
+        XCTAssertTrue(store.keepText("Un texte retrouvé.", of: try XCTUnwrap(store.keep(speech)).id))
+        for name in [recording.id, "left.tmp"] {
+            let path = folder.appendingPathComponent(name).path
+            if name == "left.tmp" {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                XCTAssertTrue(FileManager.default.createFile(atPath: path, contents: Data()))
+            }
+            try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: path)
+            defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path) }
+
+            let failure = VoiceNoteProcessor.shared.clearHistory()
+
+            XCTAssertEqual(failure, .recordingsLeft, name)
+            XCTAssertFalse(store.isEmpty, "something is left to clear: \(name)")
+            try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path)
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory(), name)
+            XCTAssertTrue(store.isEmpty, name)
+        }
     }
 }
