@@ -128,11 +128,15 @@ public enum VoiceNoteInbox {
     /// sidecars stay until `acknowledge`.
     /// Called by DictusApp. Audio left without a sidecar for more than an hour is a
     /// copy the extension never finished, and is deleted.
+    ///
+    /// The hour runs from the copy, not from the recording: a copied file keeps the
+    /// modification date of its original, so yesterday's voice note would be deleted in the
+    /// middle of being shared (#1448).
     public static func ingest(storage: VoiceNoteStorage, now: Date = Date()) -> [VoiceNote] {
         try? storage.ensureDirectories()
         let fileManager = FileManager.default
         guard let entries = try? fileManager.contentsOfDirectory(
-            at: storage.inboxDirectory, includingPropertiesForKeys: [.contentModificationDateKey]
+            at: storage.inboxDirectory, includingPropertiesForKeys: [.attributeModificationDateKey]
         ) else { return [] }
 
         var notes: [VoiceNote] = []
@@ -170,12 +174,17 @@ public enum VoiceNoteInbox {
         }
 
         for audio in entries where audio.pathExtension != "json" && !claimedAudio.contains(audio.lastPathComponent) {
-            let modified = (try? audio.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-            if let modified, now.timeIntervalSince(modified) > 3600 {
+            if let copied = copyDate(of: audio), now.timeIntervalSince(copied) > 3600 {
                 try? fileManager.removeItem(at: audio)
             }
         }
         return notes
+    }
+
+    /// When the extension wrote this file: the system sets this date itself, whatever dates
+    /// the original had.
+    private static func copyDate(of file: URL) -> Date? {
+        (try? file.resourceValues(forKeys: [.attributeModificationDateKey]))?.attributeModificationDate
     }
 }
 

@@ -173,6 +173,23 @@ final class VoiceNoteQueueTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: orphan.path))
     }
 
+    /// The same hour for a recording from yesterday (#1448): the copy keeps the original's
+    /// modification date, which says nothing of when it was shared.
+    func testAnOldRecordingBeingCopiedHasItsHourToo() throws {
+        let storage = try temporaryStorage()
+        try storage.ensureDirectories()
+        let recording = try sourceAudio()
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-86_400)],
+                                              ofItemAtPath: recording.path)
+        let copy = storage.inboxDirectory.appendingPathComponent("half-copied.ogg")
+        try FileManager.default.copyItem(at: recording, to: copy)
+
+        for (minutes, stays) in [(0.0, true), (59, true), (61, false)] {
+            XCTAssertTrue(VoiceNoteInbox.ingest(storage: storage, now: Date().addingTimeInterval(minutes * 60)).isEmpty)
+            XCTAssertEqual(FileManager.default.fileExists(atPath: copy.path), stays, "after \(minutes) minutes")
+        }
+    }
+
     @MainActor
     func testStorePersistsAndRecoversAcrossProcesses() throws {
         let storage = try temporaryStorage()
