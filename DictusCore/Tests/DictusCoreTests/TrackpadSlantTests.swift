@@ -44,19 +44,27 @@ final class TrackpadSlantTests: XCTestCase {
 
     /// Plays `points` (the finger's, from the hold at zero), one every `step` seconds, as the
     /// keyboard does: each move, then the look 30 ms after the last one, the look past
-    /// `edgeTimeout`, and the lift. Returns where the caret ends.
-    private func play(_ points: [CGPoint], every step: TimeInterval, on host: LineHost, pace: TrackpadCursor.Pace, wrapWidth: CGFloat = 716) -> String {
+    /// `edgeTimeout`, and the lift. After `restAfter` points the finger rests 0.4 s, and the
+    /// keyboard looks then too. Returns where the caret ends.
+    private func play(_ points: [CGPoint], every step: TimeInterval, restAfter: Int? = nil, on host: LineHost, pace: TrackpadCursor.Pace, wrapWidth: CGFloat = 716) -> String {
         let shown = host.context
         let state = TrackpadCursor.State(before: shown.before, after: shown.after, wrapWidth: wrapWidth, lineHeight: 20.3, width: width)
         var gesture = TrackpadCursor.Gesture(state: state, at: .zero, time: 0, pace: pace)
         var time = 0.8
-        for point in points {
+        func look() {
+            for after in [0.03, TrackpadCursor.edgeTimeout + 0.02] {
+                host.move(by: gesture.refresh(at: time + after, context: { host.context }, width: width))
+            }
+        }
+        for (index, point) in points.enumerated() {
+            if index == restAfter {
+                look()
+                time += 0.4
+            }
             time += step
             host.move(by: gesture.move(to: point, at: time, context: { host.context }, width: width))
         }
-        for look in [0.03, TrackpadCursor.edgeTimeout + 0.02] {
-            host.move(by: gesture.refresh(at: time + look, context: { host.context }, width: width))
-        }
+        look()
         host.move(by: gesture.lift(at: time + 0.3))
         return host.place
     }
@@ -105,6 +113,52 @@ final class TrackpadSlantTests: XCTestCase {
             for drift in drifts {
                 let place = play(drift.points, every: drift.step, on: host(), pace: pace)
                 XCTAssertEqual(place.first, "3", "\(pace), \(drift.name): \(place)")
+            }
+        }
+    }
+
+    /// `first`, then `second` from where it ends.
+    private func then(_ first: [CGPoint], _ second: [CGPoint]) -> [CGPoint] {
+        let end = first.last ?? .zero
+        return first + second.map { CGPoint(x: end.x + $0.x, y: end.y + $0.y) }
+    }
+
+    /// Along a line and back within the path's eight samples, sinking by a quarter of the way
+    /// (PR #1445's review): the way back does not cancel the way there, so it is drift.
+    func testAQuickWayBackThatDriftsDownStaysOnItsLine() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                let points = then(drag(side * 60, 15, moves: 4), drag(side * -30, 7.5, moves: 2))
+                let place = play(points, every: 1.0 / 120, on: host(), pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), side \(side): \(place)")
+            }
+        }
+    }
+
+    /// 40 pt along, a rest with the finger down, then the issue's slant (PR #1445's review): the
+    /// slant is read from the rest, not from where the trackpad started.
+    func testASlantDownAfterARestReachesTheNextLine() {
+        for pace in paces {
+            for (side, column) in [(CGFloat(-1), 20), (1, 5)] {
+                func end(_ down: CGFloat) -> String {
+                    play(then(drag(side * 40, 0, moves: 20), drag(side * 60, down)), every: 1.0 / 60, restAfter: 20, on: host(column: column), pace: pace)
+                }
+                let along = end(0), slant = end(30)
+                XCTAssertEqual(along.first, "3", "\(pace), side \(side), along: \(along)")
+                XCTAssertEqual(slant.first, "4", "\(pace), side \(side), slant: \(slant)")
+                XCTAssertEqual(self.column(slant), self.column(along), accuracy: 1, "\(pace), side \(side): the column")
+            }
+        }
+    }
+
+    /// A drag that drifted almost to the line below, a rest, then the finger settling by 3 pt:
+    /// still drift, and the cursor stays on its line.
+    func testAFingerSettlingAfterARestStaysOnItsLine() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                let points = then(drag(side * 80, 20), drag(side * 6, 3, moves: 3))
+                let place = play(points, every: 1.0 / 60, restAfter: 30, on: host(), pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), side \(side): \(place)")
             }
         }
     }

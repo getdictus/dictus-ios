@@ -17,6 +17,7 @@ final class TrackpadPaceTests: XCTestCase {
         var state: TrackpadCursor.State
         var path: [TrackpadCursor.Sample]
         let slants: Bool
+        var rest = CGPoint.zero
 
         mutating func move(to point: CGPoint, at time: TimeInterval, context: () -> (before: String, after: String), width: (Character) -> CGFloat) -> Int {
             let last = path.last ?? TrackpadCursor.Sample(time: time, point: point)
@@ -26,8 +27,11 @@ final class TrackpadPaceTests: XCTestCase {
             let dx = point.x - last.point.x, dy = point.y - last.point.y
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             // Every gesture here starts at zero.
-            let slanted = slants && TrackpadCursor.isSlantedDown(dx: point.x, dy: point.y)
-                && TrackpadCursor.isSlantedDown(dx: point.x - path[0].point.x, dy: point.y - path[0].point.y)
+            if time - last.time > 0.05 { rest = last.point }
+            let leg = path[TrackpadCursor.legStart(of: path)].point
+            let slanted = slants && TrackpadCursor.isSlantedDown(dx: point.x - leg.x, dy: point.y - leg.y)
+                && (TrackpadCursor.isSlantedDown(dx: point.x, dy: point.y)
+                    || point.y - rest.y > 10 && TrackpadCursor.isSlantedDown(dx: point.x - rest.x, dy: point.y - rest.y))
             var offset = state.move(by: CGVector(dx: dx * gain, dy: dy * gain), at: time, vertical: vertical, slantMargin: slanted ? state.layout.lineHeight / 2 : nil)
             if state.nearsEdge {
                 let shown = context()
@@ -77,7 +81,7 @@ final class TrackpadPaceTests: XCTestCase {
     /// Two hundred random gestures, each played through develop's move, with the slant down's
     /// rule added (#1404), and through `Gesture`
     /// with the switch off (`pace` left out, and `.hex` given): the same offset at every move,
-    /// refresh and lift, and the same cursor and point. Holds, 60 and 120 Hz, samples at the
+    /// refresh and lift, and the same cursor and point. Holds, rests, 60 and 120 Hz, samples at the
     /// same time, flicks, slants, and drags past the text the host shares are all in them.
     func testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown() {
         replayRandomGestures(slants: true) { speed, random in
@@ -115,7 +119,7 @@ final class TrackpadPaceTests: XCTestCase {
             var time: TimeInterval = Double.random(in: 0...0.8, using: &random)
             var point = CGPoint.zero
             for step in 0..<Int.random(in: 1...60, using: &random) {
-                let frame = [1.0 / 120, 1.0 / 60, 0, 0.004][Int.random(in: 0...3, using: &random)]
+                let frame = [1.0 / 120, 1.0 / 60, 0, 0.004, 1.0 / 120, 1.0 / 60, 0.004, 0.2][Int.random(in: 0...7, using: &random)]
                 time += step == 0 ? 0 : frame
                 let speed = CGFloat([0.5, 3, 8, 20, 40][Int.random(in: 0...4, using: &random)])
                 let moved = travel(speed, &random)
