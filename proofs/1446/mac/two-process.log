@@ -1,0 +1,41 @@
+build old 0
+build new 0
+== OLD run 1
+PROBE after keyboard typed: maeche BACK, grokbot uses 2
+PROBE race: 160/200 deleted words back, 2/200 learned words lost
+== OLD run 2
+PROBE after keyboard typed: maeche BACK, grokbot uses 2
+PROBE race: 161/200 deleted words back, 0/200 learned words lost
+== OLD run 3
+PROBE after keyboard typed: maeche BACK, grokbot uses 2
+PROBE race: 160/200 deleted words back, 1/200 learned words lost
+== NEW run 1
+PROBE after keyboard typed: maeche gone, grokbot uses 2
+PROBE race: 0/200 deleted words back, 0/200 learned words lost
+== NEW run 2
+PROBE after keyboard typed: maeche gone, grokbot uses 2
+PROBE race: 0/200 deleted words back, 0/200 learned words lost
+== NEW run 3
+PROBE after keyboard typed: maeche gone, grokbot uses 2
+PROBE race: 0/200 deleted words back, 0/200 learned words lost
+== OLD writes, NEW reads
+PROBE kubernetes uses=2 last=1798546940 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798546940 casing=WisprFlow
+PROBE œuvré uses=1 last=1798546940 casing=œuvré
+PROBE pending ["zorgo": 1]
+--
+PROBE kubernetes uses=2 last=1798546940 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798546940 casing=WisprFlow
+PROBE œuvré uses=1 last=1798546940 casing=œuvré
+PROBE pending ["zorgo": 1]
+== NEW writes, OLD reads
+PROBE kubernetes uses=2 last=1798546940 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798546940 casing=WisprFlow
+PROBE œuvré uses=1 last=1798546940 casing=œuvré
+PROBE pending ["zorgo": 1]
+--
+PROBE kubernetes uses=2 last=1798546940 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798546940 casing=WisprFlow
+PROBE œuvré uses=1 last=1798546940 casing=œuvré
+PROBE pending ["zorgo": 1]
+temp /private/tmp/dictus-1293-probe.tJK0fL

@@ -1,0 +1,81 @@
+Building for debugging...
+[Pre-planning 1 / 270]
+[Planning deferred tasks]
+[10 / 19] DictusCoreTests-product
+[14 / 23] DictusCoreTests-product
+[19 / 22] DictusCoreTests-product
+[20 / 22] DictusCoreTests-product
+[22 / 24] polish-harness-product
+Build complete! (5,82 s)
+Test Suite 'Selected tests' started at 2026-12-29 13:21:56.627.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 13:21:56.628.
+Test Suite 'UserDictionaryRealPathsTests' started at 2026-12-29 13:21:56.628.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:177: error: -[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds] : XCTAssertEqual failed: ("["maeche": 1, "grokbot": 1]") is not equal to ("["grokbot": 1]") - The prune wrote its older copy over the app's delete
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' failed (0.794 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:192: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp] : XCTAssertEqual failed: ("["grokbot": 1, "maison": 1]") is not equal to ("["grokbot": 1]") - « maison », pruned once and for all, came back through the app
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:85: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard] : XCTAssertNil failed: "1" - « maeche », deleted in the app, came back through the keyboard
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:88: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard] : XCTAssertEqual failed: ("Optional(["grokbot", "maeche"])") is not equal to ("Optional(["grokbot"])") - The list shows the deleted word again
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:125: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard] : XCTAssertNil failed: "1" - « ancien », discarded by opening the list, came back through the keyboard
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:106: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - « kubernetes », learned by the keyboard, was lost by the app's delete
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedWhileOpeningTheListIsNotLost]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:142: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedWhileOpeningTheListIsNotLost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - « kubernetes », learned by the keyboard, was lost by opening the list
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedWhileOpeningTheListIsNotLost]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testDeletionsAndLearningAtTheSameTimeLoseNothing]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:221: error: -[DictusCoreTests.UserDictionaryRealPathsTests testDeletionsAndLearningAtTheSameTimeLoseNothing] : XCTAssertEqual failed: ("2") is not equal to ("0") - 2 of 40 words learned by the keyboard were lost
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:222: error: -[DictusCoreTests.UserDictionaryRealPathsTests testDeletionsAndLearningAtTheSameTimeLoseNothing] : XCTAssertEqual failed: ("21") is not equal to ("0") - 21 of 40 words deleted in the app came back
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testDeletionsAndLearningAtTheSameTimeLoseNothing]' failed (0.028 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:158: error: -[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp] : XCTAssertEqual failed: ("["grokbot": 1, "maeche": 1]") is not equal to ("["grokbot": 1]") - The prune wrote its older copy over the app's delete
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' failed (0.002 seconds).
+Test Suite 'UserDictionaryRealPathsTests' failed at 2026-12-29 13:21:57.463.
+	 Executed 8 tests, with 10 failures (0 unexpected) in 0.834 (0.835) seconds
+Test Suite 'UserDictionaryTwoWritersTests' started at 2026-12-29 13:21:57.463.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:118: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete] : XCTAssertNil failed: "1" - « maeche » was deleted but is back in the stored words
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:118: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete] : XCTAssertNil failed: "1797682916" - « maeche » was deleted but its last-used stamp is back
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:118: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete] : XCTAssertFalse failed - A process opening the store now learns « maeche » again
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:135: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete] : XCTAssertEqual failed: ("Optional(1)") is not equal to ("Optional(2)") - The keyboard's use of « grokbot » was undone by the app's save of its older copy
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:139: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete] : XCTAssertEqual failed: ("Optional(1797682916)") is not equal to ("Optional(1798546917)") - The last-used stamp of « grokbot » went back to the app's older copy (1797682916)
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:172: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertNil failed: "1" - « maeche » was deleted but is back in the stored words
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:172: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertNil failed: "1797682916" - « maeche » was deleted but its last-used stamp is back
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:172: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertNil failed: "maeche" - « maeche » was deleted but its casing is back
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:172: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertFalse failed - A process opening the store now learns « maeche » again
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:157: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - « wisprflow », learned by the keyboard, was lost
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:157: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1798546917)") - The last-used stamp of « wisprflow » was lost
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:157: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("WisprFlow")") - The casing of « wisprflow » was lost
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:157: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertTrue failed - A process opening the store now does not know « wisprflow »
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:221: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset] : XCTAssertEqual failed: ("["kubernetes": 1, "maeche": 1, "rayan": 4, "grokbot": 1]") is not equal to ("[:]") - Words from before the reset are back in the store
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:222: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset] : XCTAssertEqual failed: ("["kubernetes": 1798546917, "maeche": 1797682916, "rayan": 1798546917, "grokbot": 1797682916]") is not equal to ("[:]") - Stamps from before the reset are back
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:224: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset] : XCTAssertEqual failed: ("["zorgo": 1]") is not equal to ("["rayan": 1]") - After a reset, typing « Rayan » once only puts it in probation
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' started.
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:199: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["kubernetes": 1, "maeche": 1, "rayan": 3, "grokbot": 1]") is not equal to ("["kubernetes": 1]") - Words from before the reset are back in the store
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:200: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["maeche", "kubernetes", "rayan", "grokbot"]") is not equal to ("["kubernetes"]") - Stamps from before the reset are back
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:201: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["kubernetes": "Kubernetes", "rayan": "Rayan", "grokbot": "grokbot", "maeche": "maeche"]") is not equal to ("["kubernetes": "Kubernetes"]") - Casings from before the reset are back
+~/.t3/worktrees/dictus/tmp-1293-red/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:202: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["zorgo": 1]") is not equal to ("[:]") - The probation pad from before the reset is back
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' failed (0.002 seconds).
+Test Suite 'UserDictionaryTwoWritersTests' failed at 2026-12-29 13:21:57.476.
+	 Executed 6 tests, with 20 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 13:21:57.476.
+	 Executed 14 tests, with 30 failures (0 unexpected) in 0.846 (0.847) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 13:21:57.476.
+	 Executed 14 tests, with 30 failures (0 unexpected) in 0.846 (0.848) seconds
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)

@@ -1,0 +1,4 @@
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2, 'zorblax': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798549306, 'wizplok': 1798549285, 'zorblax': 1798549302}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizplok', 'zorblax': 'zorblax'}
+dictus.userDictionary.pending {'wisprix': 1}

@@ -1,0 +1,72 @@
+[after] start
+dictus.userDictionary {}
+dictus.userDictionary.lastUsed {}
+dictus.userDictionary.casing {}
+dictus.userDictionary.pending {}
+shot tmp-kb
+typed ['zorblax_', 'kuberno_', 'wisprix_', 'zorblax_', 'kuberno_', 'wisprix_', 'zorblax_'] 0 
+[after] CASE 2, before the gesture
+learnedWords.row.kuberno learnedWords.row.wisprix learnedWords.row.zorblax 
+dictus.userDictionary {'kuberno': 2, 'wisprix': 2, 'zorblax': 3}
+dictus.userDictionary.lastUsed {'kuberno': 1798549368, 'wisprix': 1798549369, 'zorblax': 1798549371}
+dictus.userDictionary.casing {'kuberno': 'kuberno', 'wisprix': 'wisprix', 'zorblax': 'zorblax'}
+dictus.userDictionary.pending {}
+shot after-cas2-1-avant
+keyboard UP
+  kbd 13:03:03 C4CAD5CA viewWillAppear_afterHandle
+[after] swiped zorblax at y=261
+keyboard UP
+  kbd 13:03:03 C4CAD5CA viewWillAppear_afterHandle
+[after] after the swipe
+dictus.userDictionary {'kuberno': 2, 'wisprix': 2}
+dictus.userDictionary.lastUsed {'kuberno': 1798549368, 'wisprix': 1798549369}
+dictus.userDictionary.casing {'kuberno': 'kuberno', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+typed ['kuberno_', 'wisprix_'] 0 
+  kbd 13:03:03 C4CAD5CA viewWillAppear_afterHandle
+[after] after typing in Rappels
+dictus.userDictionary {'kuberno': 3, 'wisprix': 3}
+dictus.userDictionary.lastUsed {'kuberno': 1798549394, 'wisprix': 1798549395}
+dictus.userDictionary.casing {'kuberno': 'kuberno', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+learnedWords.row.kuberno learnedWords.row.wisprix 
+shot after-cas2-2-apres
+[after] CASE 3, before the gesture
+typed ['grokzub_', 'wisprix_', 'grokzub_', 'wisprix_'] 0 
+learnedWords.row.kuberno learnedWords.row.wisprix 
+dictus.userDictionary {'grokzub': 2, 'kuberno': 3, 'wisprix': 5}
+dictus.userDictionary.lastUsed {'grokzub': 1798549412, 'kuberno': 1798549394, 'wisprix': 1798549413}
+dictus.userDictionary.casing {'grokzub': 'grokzub', 'kuberno': 'kuberno', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+shot after-cas3-1-avant
+[after] swiped kuberno at y=157
+keyboard UP
+  kbd 13:03:24 5E6EF50A viewWillAppear_afterHandle
+typed ['wisprix_', 'grokzub_'] 0 
+  kbd 13:03:24 5E6EF50A viewWillAppear_afterHandle
+[after] after deleting kuberno and typing
+dictus.userDictionary {'grokzub': 3, 'wisprix': 6}
+dictus.userDictionary.lastUsed {'grokzub': 1798549424, 'wisprix': 1798549422}
+dictus.userDictionary.casing {'grokzub': 'grokzub', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+learnedWords.row.grokzub learnedWords.row.wisprix 
+shot after-cas3-2-apres
+[after] CASE 4, before the gesture
+dictus.userDictionary {'grokzub': 3, 'wisprix': 6}
+dictus.userDictionary.lastUsed {'grokzub': 1798549424, 'wisprix': 1798549422}
+dictus.userDictionary.casing {'grokzub': 'grokzub', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+shot after-cas4-1-avant
+[after] after the reset
+dictus.userDictionary {}
+dictus.userDictionary.lastUsed {}
+dictus.userDictionary.casing {}
+dictus.userDictionary.pending {}
+typed ['vortzam_', 'wizplok_', 'vortzam_', 'wizplok_', 'vortzam_'] 0 
+[after] after typing in Rappels
+dictus.userDictionary {'wizplok': 2}
+dictus.userDictionary.lastUsed {'wizplok': 1798549451}
+dictus.userDictionary.casing {'wizplok': 'wizplok'}
+dictus.userDictionary.pending {}
+learnedWords.row.wizplok 
+shot after-cas4-2-apres
