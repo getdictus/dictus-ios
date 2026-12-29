@@ -318,17 +318,17 @@ private final class FlakyDefaults: UserDefaults {
     var beforeWriting: (key: String, run: () -> Void)?
 
     override func set(_ value: Any?, forKey key: String) {
-        runOnce(&beforeWriting, key)
+        runOnce(\.beforeWriting, key)
         if !refusesWrites { super.set(value, forKey: key) }
     }
 
     override func set(_ value: Int, forKey key: String) {
-        runOnce(&beforeWriting, key)
+        runOnce(\.beforeWriting, key)
         if !refusesWrites { super.set(value, forKey: key) }
     }
 
     override func dictionary(forKey key: String) -> [String: Any]? {
-        runOnce(&beforeReading, key)
+        runOnce(\.beforeReading, key)
         return readsNothing || key == unreadableKey ? nil : super.dictionary(forKey: key)
     }
 
@@ -336,9 +336,10 @@ private final class FlakyDefaults: UserDefaults {
         readsNothing ? 0 : super.integer(forKey: key)
     }
 
-    private func runOnce(_ hook: inout (key: String, run: () -> Void)?, _ key: String) {
-        guard let current = hook, current.key == key else { return }
-        hook = nil
+    /// A key path and not `inout`: the hook may set itself again.
+    private func runOnce(_ hook: ReferenceWritableKeyPath<FlakyDefaults, (key: String, run: () -> Void)?>, _ key: String) {
+        guard let current = self[keyPath: hook], current.key == key else { return }
+        self[keyPath: hook] = nil
         current.run()
     }
 }
