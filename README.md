@@ -31,7 +31,7 @@ In A and D a signal from the Mac ended or froze the keyboard, not iOS. In E and 
   (`dictus_debug.log`, 15:27:36 to 15:27:42 UTC). Two earlier tries are not kept as proof: the simulator had
   already ended Dictus in the background. The `Dictus pid` lines of `run.txt` are empty because the script's search was wrong.
 - `tests/red.txt`, `red-url-and-watchdog.txt`, `red-overlay.txt`: the new tests before each fix.
-  `head-*.txt`: the runs on the head.
+  `head-*.txt`: the runs on `6be7af471`.
 - `scripts/`: what drove the simulator.
 - `tests/red-round3.txt`: the tests for the overlay and the widget before their fix. Its two watchdog failures come from the
   test's own clean-up, corrected before the commit. `tests/b52cfda9e-*.txt`: the runs on the pushed head.
