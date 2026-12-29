@@ -847,8 +847,10 @@ final class FailedRecordingRetryTests: XCTestCase {
         let identifier = "waiting"
         private(set) var isAsked = false
         var mayAnswer = false
+        var error: Error?
         func polish(raw: String, targetLanguage: SupportedLanguage, task: PolishTask) async throws -> String {
             isAsked = true
+            if let error { throw error }
             for _ in 0..<3_000 where !mayAnswer { try await Task.sleep(for: .milliseconds(10)) }
             return task.smartMode == nil ? FailedRecordingRetryTests.polished : FailedRecordingRetryTests.english
         }
@@ -936,6 +938,74 @@ final class FailedRecordingRetryTests: XCTestCase {
                 try await Self.endTheStart(in: coordinator)
                 store.deleteAll()
             }
+        }
+    }
+
+    /// Nobody taps anything: the translation fails by itself. There is no text to give, so the audio
+    /// stays, for the same mode, once, until a retry works.
+    func testASmartModeThatGivesNoTextKeepsTheAudio() async throws {
+        let polish = try await prepareForPolish()
+        polish.error = NSError(domain: "test", code: 1)
+        let english = SmartModeCatalogue.translate(to: .english)
+        try await dictateInApp(armed: english)
+        try await wait("it fails") { coordinator.status == .failed }
+
+        XCTAssertNil(coordinator.lastResult)
+        XCTAssertTrue(DictationErrorChannel.current?.contains(english.displayName) == true, DictationErrorChannel.current ?? "nil")
+        let recording = try XCTUnwrap(store.recordings.first)
+        XCTAssertEqual(recording.durationSeconds, 3, accuracy: 0.01)
+        XCTAssertEqual(FailedRecordingStore.smartModeID(of: recording.id), english.id)
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+
+        SmartModeStore.disarm()
+        await retry(recording)
+        XCTAssertEqual(coordinator.status, .failed)
+        XCTAssertEqual(store.recordings, [recording], "a retry that fails keeps the one recording")
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+
+        polish.error = nil
+        polish.mayAnswer = true
+        await retry(recording)
+        XCTAssertEqual(coordinator.status, .ready)
+        XCTAssertEqual(clean(coordinator.lastResult), Self.english)
+        try await wait("the audio goes") { store.recordings.isEmpty }
+        try await assertAMicTapStartsADictation("after a Smart Mode that failed")
+    }
+
+    func testCancellingASmartModeKeepsNothing() async throws {
+        let polish = try await prepareForPolish()
+        try await dictateInApp(armed: SmartModeCatalogue.translate(to: .english))
+        try await wait("the mode runs") { polish.isAsked && coordinator.status == .processing }
+
+        coordinator.cancelDictation()
+        polish.mayAnswer = true
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(coordinator.status, .idle)
+        XCTAssertTrue(store.recordings.isEmpty)
+        XCTAssertNil(coordinator.lastResult)
+    }
+
+    /// A mode that cannot work keeps the sentence that names why. Under half a second, no audio is kept.
+    func testASmartModeThatCannotWorkKeepsTheAudioAndNamesTheCause() {
+        let english = SmartModeCatalogue.translate(to: .english)
+        for (samples, kept) in [(speech, 1), ([Float](repeating: 0.1, count: 7_000), 0)] {
+            store.deleteAll()
+            let run = DictationRun()
+            run.samples = samples
+            run.smartModeID = english.id
+            coordinator.dictationRun = run
+
+            coordinator.finishInApp(
+                outcome: PolishOutcome(failure: SmartModeFailure(
+                    modeIdentifier: english.id, modeDisplayName: english.displayName,
+                    outcome: PolishMetrics.Outcome.unsupportedInputLanguage.rawValue, reason: "unsupported", detectedLanguage: "ar")),
+                transcript: DictationTranscript(engine: "مرحبا", corrected: "مرحبا"),
+                languagePolicy: policy, audioDuration: 3, session: coordinator.dictationGeneration)
+
+            XCTAssertEqual(store.recordings.count, kept)
+            XCTAssertEqual(coordinator.retryableRecording != nil, kept == 1)
+            XCTAssertTrue(DictationErrorChannel.current?.contains(PolishLanguageName.display(for: "ar")) == true)
         }
     }
 
