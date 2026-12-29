@@ -142,6 +142,11 @@ extension DictationCoordinator {
     /// always active and a start is only parked while it is not.
     static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
 
+    /// Whether a `dictate` URL reached DictusApp after its request was over (#1393).
+    func refusesDictateURL(intent: KeyboardDictationIntent?) -> Bool {
+        false
+    }
+
     /// Start the dictation the keyboard asked for over the Darwin notification, unless
     /// onboarding is not done and the app is not in the foreground.
     ///

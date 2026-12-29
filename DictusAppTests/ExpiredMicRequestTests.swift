@@ -39,7 +39,7 @@ final class ExpiredMicRequestTests: XCTestCase {
     private static let touchedKeys = [
         SharedKeys.modelReady, SharedKeys.hasCompletedOnboarding, SharedKeys.coldStartActive,
         SharedKeys.warmEngineTimeout, SharedKeys.dictationStatus, SharedKeys.keyboardRequestID,
-        SharedKeys.keyboardRequestedAt,
+        SharedKeys.keyboardRequestedAt, SharedKeys.recordingHeartbeat, SharedKeys.speechEngineChoice,
         SharedKeys.cancelledRequestID, SharedKeys.cancelRequested,
         // What `handOffToKeyboard` writes, and the keyboard's answer.
         SharedKeys.lastTranscription, SharedKeys.lastTranscriptionTimestamp, SharedKeys.handoffToken,
@@ -148,7 +148,10 @@ final class ExpiredMicRequestTests: XCTestCase {
         XCTAssertEqual(keyboard.areaMode, .recording)
     }
 
-    func testAKeyboardBackBeforeTheDeadlineStillStarts() {
+    /// The request is still valid, so « Démarrage… » comes back. This is not a dictation that
+    /// starts: the callback that opens Dictus died with the first keyboard, and nothing sends the
+    /// URL again. With Dictus closed the watchdog ends it, and the user taps the mic again.
+    func testAKeyboardBackBeforeTheDeadlineShowsTheWaitingScreenAgain() {
         leaveRequestBehind(age: 0.3)
 
         keyboard.registerControllerAppearance(controllerID: "reopened")
@@ -157,6 +160,93 @@ final class ExpiredMicRequestTests: XCTestCase {
         XCTAssertEqual(keyboard.areaMode, .recording)
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
         XCTAssertEqual(KeyboardDictationRequest.latestRequestID(in: defaults), "A1")
+        XCTAssertEqual(openedURLs, [], "nothing opens Dictus for this request any more")
+    }
+
+    // MARK: - The watchdog's tick comes before the 500 ms callback
+
+    /// A keyboard on « Démarrage… » that iOS suspended and just resumed: its real watchdog runs,
+    /// and it has heard nothing for a minute. `heartbeatAge` is what an earlier dictation left.
+    private func resumeWaitingKeyboard(requestAge: TimeInterval, heartbeatAge: TimeInterval? = nil) {
+        keyboard.registerControllerAppearance(controllerID: "reopened")
+        keyboard.markRequested()
+        let now = Date().timeIntervalSince1970
+        defaults.set(now - requestAge, forKey: SharedKeys.keyboardRequestedAt)
+        defaults.set(heartbeatAge.map { now - $0 }, forKey: SharedKeys.recordingHeartbeat)
+        keyboard.lastWaveformUpdate = Date().addingTimeInterval(-60)
+        XCTAssertEqual(keyboard.dictationStatus, .requested)
+    }
+
+    /// The timer fires every second.
+    private func waitForTheWatchdog() async throws {
+        let deadline = Date().addingTimeInterval(4)
+        while keyboard.dictationStatus == .requested, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    private func assertTheKeysAreBackInSilence(_ context: String) {
+        XCTAssertEqual(keyboard.dictationStatus, .idle, context)
+        XCTAssertEqual(keyboard.areaMode, .keys, context)
+        XCTAssertNil(keyboard.statusMessage, context)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus),
+                       DictationStatus.requested.rawValue, "the App Group is left alone, \(context)")
+    }
+
+    func testTheWatchdogLeavesARequestThatIsTooOldInSilence() async throws {
+        for heartbeatAge in [nil, 120] as [TimeInterval?] {
+            resumeWaitingKeyboard(requestAge: 31, heartbeatAge: heartbeatAge)
+            try await waitForTheWatchdog()
+            assertTheKeysAreBackInSilence("heartbeat: \(String(describing: heartbeatAge))")
+        }
+    }
+
+    func testTheWatchdogLeavesACancelledRequestInSilence() async throws {
+        for heartbeatAge in [nil, 120] as [TimeInterval?] {
+            resumeWaitingKeyboard(requestAge: 2, heartbeatAge: heartbeatAge)
+            KeyboardDictationRequest.markCancelled(in: defaults)
+            try await waitForTheWatchdog()
+            assertTheKeysAreBackInSilence("heartbeat: \(String(describing: heartbeatAge))")
+        }
+    }
+
+    /// DictusApp records and the suspended keyboard missed it: the age of the request is no
+    /// reason to end that dictation.
+    func testTheWatchdogJoinsADictationThatStartedMeanwhile() async throws {
+        resumeWaitingKeyboard(requestAge: 45, heartbeatAge: 0)
+        defaults.set(DictationStatus.recording.rawValue, forKey: SharedKeys.dictationStatus)
+        try await waitForTheWatchdog()
+
+        XCTAssertEqual(keyboard.dictationStatus, .recording)
+        XCTAssertNil(keyboard.statusMessage)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.recording.rawValue)
+    }
+
+    /// With no shared status to read, the refresh changes nothing and the usual reset ends it.
+    func testTheWatchdogStillEndsARequestWithNoSharedStatus() async throws {
+        resumeWaitingKeyboard(requestAge: 31)
+        defaults.removeObject(forKey: SharedKeys.dictationStatus)
+        try await waitForTheWatchdog()
+
+        XCTAssertEqual(keyboard.dictationStatus, .idle)
+        XCTAssertNotNil(keyboard.statusMessage)
+    }
+
+    /// A cold start that failed: 15 s without news, then the message, as before #1393.
+    func testAFailedColdStartIsStillReportedAfterFifteenSeconds() async throws {
+        resumeWaitingKeyboard(requestAge: 10)
+        defaults.set(true, forKey: SharedKeys.coldStartActive)
+        keyboard.refreshFromDefaults()
+        keyboard.lastWaveformUpdate = Date().addingTimeInterval(-10)
+        try await Task.sleep(for: .milliseconds(1500))
+        XCTAssertEqual(keyboard.dictationStatus, .requested, "10 s is within the cold start's time")
+        XCTAssertNil(keyboard.statusMessage)
+
+        keyboard.lastWaveformUpdate = Date().addingTimeInterval(-15)
+        try await waitForTheWatchdog()
+        XCTAssertEqual(keyboard.dictationStatus, .idle)
+        XCTAssertNotNil(keyboard.statusMessage)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
     }
 
     // MARK: - A ✕ just after DictusApp decided
@@ -265,6 +355,52 @@ final class ExpiredMicRequestTests: XCTestCase {
 
         leaveRequestBehind(age: 0)
         coordinator.startKeyboardDictationUnlessBeforeOnboarding(appState: .inactive)
+        XCTAssertEqual(coordinator.dictationGeneration, session + 1)
+    }
+
+    // MARK: - The keyboard's URL
+
+    /// The answer `DictusApp.handleIncomingURL` acts on. The keyboard's recording URL is not
+    /// opened here: it raises the swipe-back overlay in the host app for every later test.
+    func testARecordingURLDeliveredThirtySecondsLateIsRefused() {
+        leaveRequestBehind(age: 31)
+        XCTAssertTrue(coordinator.refusesDictateURL(intent: .record))
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+    }
+
+    func testARecordingURLDeliveredAfterTheCancelIsRefused() {
+        leaveRequestBehind(age: 1)
+        KeyboardDictationRequest.markCancelled(in: defaults)
+        XCTAssertTrue(coordinator.refusesDictateURL(intent: .record))
+    }
+
+    func testARecordingURLDeliveredInTimeIsAccepted() {
+        for age in [0.5, 25] {
+            leaveRequestBehind(age: age)
+            XCTAssertFalse(coordinator.refusesDictateURL(intent: .record), "\(age) s")
+        }
+    }
+
+    func testAPreparationURLIsAcceptedWhateverTheRequest() {
+        leaveRequestBehind(age: 3600)
+        XCTAssertFalse(coordinator.refusesDictateURL(intent: .prepare))
+    }
+
+    /// The widget's real URL, through the real handler, with an old keyboard request stored. No
+    /// model is recorded as installed, so the dictation begins and stops there.
+    func testTheWidgetStillStartsWithAnOldRequestStored() async throws {
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        defaults.set(false, forKey: SharedKeys.modelReady)
+        defaults.removeObject(forKey: SharedKeys.speechEngineChoice)
+        leaveRequestBehind(age: 3600)
+        let session = coordinator.dictationGeneration
+
+        let opened = await UIApplication.shared.open(try XCTUnwrap(URL(string: "dictus://dictate")))
+        XCTAssertTrue(opened)
+        let deadline = Date().addingTimeInterval(5)
+        while coordinator.dictationGeneration == session, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
         XCTAssertEqual(coordinator.dictationGeneration, session + 1)
     }
 }

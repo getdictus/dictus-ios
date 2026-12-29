@@ -386,7 +386,8 @@ class KeyboardState: ObservableObject {
 
     /// Tracks when waveform energy was last refreshed from App Group.
     /// Used by the watchdog to detect stale states (no updates for 5s).
-    private var lastWaveformUpdate: Date = Date()
+    /// Not `private`, so a hosted test makes it old instead of waiting (#1393).
+    var lastWaveformUpdate: Date = Date()
 
     /// When set, the watchdog uses a longer threshold (15s) to account for
     /// the app→keyboard transition during cold start. The app needs time to
