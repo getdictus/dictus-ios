@@ -1,0 +1,118 @@
+# broken on purpose: none
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (1.154 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (3.708 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' passed (0.427 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 5.288 (5.298) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 5.288 (5.299) seconds
+# broken on purpose: row
+DictusAppTests/KeyGridWidthTests.swift:419: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - up
+DictusAppTests/KeyGridWidthTests.swift:419: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - up and left
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' failed (2.659 seconds).
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ā"]") is not equal to ("["ä"]") - key 0, 820.0 pt, cell 4, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ā"]") is not equal to ("["ä"]") - key 0, 820.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ā"]") is not equal to ("["æ"]") - key 0, 820.0 pt, cell 5, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["å"]") is not equal to ("["æ"]") - key 0, 820.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["å"]") is not equal to ("["à"]") - key 0, 820.0 pt, cell 6, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ã"]") is not equal to ("["à"]") - key 0, 820.0 pt, cell 6, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ã"]") is not equal to ("["â"]") - key 0, 820.0 pt, cell 7, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ª"]") is not equal to ("["â"]") - key 0, 820.0 pt, cell 7, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ª"]") is not equal to ("["á"]") - key 0, 820.0 pt, cell 8, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ª"]") is not equal to ("["á"]") - key 0, 820.0 pt, cell 8, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - key 1, 820.0 pt, cell 2, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - key 1, 820.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - key 1, 820.0 pt, cell 3, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - key 1, 820.0 pt, cell 3, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["é"]") - key 1, 820.0 pt, cell 4, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["é"]") - key 1, 820.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["è"]") - key 1, 820.0 pt, cell 5, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["è"]") - key 1, 820.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ë"]") - key 1, 820.0 pt, cell 6, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ë"]") - key 1, 820.0 pt, cell 6, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - key 1, 745.0 pt, cell 2, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - key 1, 745.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - key 1, 745.0 pt, cell 3, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - key 1, 745.0 pt, cell 3, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["é"]") - key 1, 745.0 pt, cell 4, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["é"]") - key 1, 745.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["è"]") - key 1, 745.0 pt, cell 5, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["è"]") - key 1, 745.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ë"]") - key 1, 745.0 pt, cell 6, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ë"]") - key 1, 745.0 pt, cell 6, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - key 1, 1133.0 pt, cell 2, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - key 1, 1133.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - key 1, 1133.0 pt, cell 3, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - key 1, 1133.0 pt, cell 3, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["é"]") - key 1, 1133.0 pt, cell 4, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["é"]") - key 1, 1133.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["è"]") - key 1, 1133.0 pt, cell 5, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["è"]") - key 1, 1133.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ë"]") - key 1, 1133.0 pt, cell 6, 0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ë"]") - key 1, 1133.0 pt, cell 6, -0.25 pt inside
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' failed (3.778 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' passed (0.406 seconds).
+	 Executed 3 tests, with 42 failures (0 unexpected) in 6.843 (6.853) seconds
+	 Executed 3 tests, with 42 failures (0 unexpected) in 6.843 (6.854) seconds
+# broken on purpose: drop
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (1.265 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (3.740 seconds).
+DictusAppTests/KeyGridWidthTests.swift:472: error: -[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - past the drop, on the key
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' failed (0.469 seconds).
+	 Executed 3 tests, with 1 failure (0 unexpected) in 5.474 (5.489) seconds
+	 Executed 3 tests, with 1 failure (0 unexpected) in 5.474 (5.490) seconds
+	 Executed 3 tests, with 1 failure (0 unexpected) in 5.474 (5.491) seconds
+# broken on purpose: edge
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (1.297 seconds).
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["å"]") is not equal to ("["ā"]") - key 0, 820.0 pt, cell 0, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ã"]") is not equal to ("["å"]") - key 0, 820.0 pt, cell 1, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ª"]") is not equal to ("["ã"]") - key 0, 820.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["æ"]") is not equal to ("["ä"]") - key 0, 820.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["à"]") is not equal to ("["æ"]") - key 0, 820.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["â"]") is not equal to ("["à"]") - key 0, 820.0 pt, cell 6, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["á"]") is not equal to ("["â"]") - key 0, 820.0 pt, cell 7, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ē"]") - key 1, 820.0 pt, cell 0, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ê"]") is not equal to ("["ę"]") - key 1, 820.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["é"]") is not equal to ("["ê"]") - key 1, 820.0 pt, cell 3, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["è"]") is not equal to ("["é"]") - key 1, 820.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ë"]") is not equal to ("["è"]") - key 1, 820.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ē"]") - key 1, 745.0 pt, cell 0, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ê"]") is not equal to ("["ę"]") - key 1, 745.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["é"]") is not equal to ("["ê"]") - key 1, 745.0 pt, cell 3, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["è"]") is not equal to ("["é"]") - key 1, 745.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ë"]") is not equal to ("["è"]") - key 1, 745.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ė"]") is not equal to ("["ē"]") - key 1, 1133.0 pt, cell 0, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ê"]") is not equal to ("["ę"]") - key 1, 1133.0 pt, cell 2, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["é"]") is not equal to ("["ê"]") - key 1, 1133.0 pt, cell 3, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["è"]") is not equal to ("["é"]") - key 1, 1133.0 pt, cell 4, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:527: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ë"]") is not equal to ("["è"]") - key 1, 1133.0 pt, cell 5, -0.25 pt inside
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' failed (3.826 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' passed (0.437 seconds).
+	 Executed 3 tests, with 22 failures (0 unexpected) in 5.561 (5.563) seconds
+	 Executed 3 tests, with 22 failures (0 unexpected) in 5.561 (5.564) seconds
+	 Executed 3 tests, with 22 failures (0 unexpected) in 5.561 (5.565) seconds
+
+# the temporary breakages (never committed)
+diff --git a/DictusKeyboard/Vendored/Controllers/LongPressController.swift b/DictusKeyboard/Vendored/Controllers/LongPressController.swift
+index 06c52c466..05bff481b 100644
+--- a/DictusKeyboard/Vendored/Controllers/LongPressController.swift
++++ b/DictusKeyboard/Vendored/Controllers/LongPressController.swift
+@@ -573,7 +573,7 @@ class LongPressOverlayController: NSObject,
+         // past the drop below, and so does one trembling out of its side. One trembling out of its
+         // bottom types the letter.
+         if let start = baselinePoint, hypot(finger.x - start.x, finger.y - start.y) <= TrackpadCursor.holdSlop {
+-            return finger.y < max(held.maxY, held.midY + dropToLetter) ? restingOption : nil
++            return finger.y < (ProcessInfo.processInfo.environment["MUT"] == "drop" ? held.midY + dropToLetter : max(held.maxY, held.midY + dropToLetter)) ? restingOption : nil
+         }
+         // Level with the key or lower, only the key counts, although the menu's reach comes down
+         // over the top of it and of its neighbors: a slide sideways then types the letter
+@@ -593,9 +593,9 @@ class LongPressOverlayController: NSObject,
+         func frame(_ section: Int, _ item: Int) -> CGRect {
+             view.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame ?? .zero
+         }
+-        guard let section = rows.indices.first(where: { point.y < frame($0, 0).maxY }) ?? rows.indices.last else { return nil }
++        guard let section = ProcessInfo.processInfo.environment["MUT"] == "row" ? rows.indices.first : (rows.indices.first(where: { point.y < frame($0, 0).maxY }) ?? rows.indices.last) else { return nil }
+         let row = rows[section]
+-        return row.indices.first { point.x < frame(section, $0).maxX }.map { row[$0] } ?? row.last
++        return row.indices.first { point.x < frame(section, $0).maxX - (ProcessInfo.processInfo.environment["MUT"] == "edge" ? 1 : 0) }.map { row[$0] } ?? row.last
+     }
+ 
+     func numberOfSections(in _: UICollectionView) -> Int {

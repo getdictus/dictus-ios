@@ -1,0 +1,8 @@
+testAnAccentHoldTypesTheCellUnderTheFinger's body, iPad Air 11-inch (M4), iOS 26.5, 5 runs a line, 64 keyboards a run
+A = as it is (every window stays visible until the test ends); B = same, each window hidden once read
+A1 | longest wait by 10 keyboards (ms): [162, 506, 1876, 3273, 5133, 7184, 9876] | waits over 5 s: 4 of 320
+B1 | longest wait by 10 keyboards (ms): [237, 86, 48, 74, 71, 70, 46] | waits over 5 s: 0 of 320
+A2 | longest wait by 10 keyboards (ms): [381, 783, 2289, 4371, 3097, 8655, 24] | waits over 5 s: 2 of 320
+B2 | longest wait by 10 keyboards (ms): [239, 115, 74, 74, 48, 70, 47] | waits over 5 s: 0 of 320
+main thread samples inside waits over 1.5 s: 1577 of 1676 in -[UIFocusSystem updateFocusIfNeeded]
+outside or straddling: 806 of 1341

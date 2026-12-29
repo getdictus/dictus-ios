@@ -1,0 +1,14 @@
+# base, iPad Air 11 (M4), iOS 26.5
+	 Executed 2 tests, with 3 failures (0 unexpected) in 2.231 (2.233) seconds
+	 Executed 2 tests, with 3 failures (0 unexpected) in 2.231 (2.234) seconds
+	 Executed 2 tests, with 3 failures (0 unexpected) in 2.231 (2.235) seconds
+DictusAppTests/KeyGridWidthTests.swift:418: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - up
+DictusAppTests/KeyGridWidthTests.swift:418: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - up and left
+DictusAppTests/KeyGridWidthTests.swift:467: error: -[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - past the drop, on the key
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' failed (0.383 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' failed (1.849 seconds).
+# base, iPhone 17, iOS 26.5
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.301 (1.303) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.301 (1.304) seconds
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' passed (0.353 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (0.948 seconds).

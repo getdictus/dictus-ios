@@ -1,0 +1,6 @@
+{"gesture": "held, lifted in place", "start_dy": 0, "end": [0, 0], "typed": ["e", "é"]}
+{"gesture": "up to 84 pt above the middle (the test's slide)", "start_dy": 0, "end": [0, -84.25], "typed": ["é", "é"]}
+{"gesture": "the same, one key left", "start_dy": 0, "end": [-65, -84.25], "typed": ["ę", "ę"]}
+{"gesture": "up to 30 pt above the key", "start_dy": 0, "end": [0, -57.5], "typed": ["é", "é"]}
+{"gesture": "the same, one key left", "start_dy": 0, "end": [-65, -57.5], "typed": ["ę", "ę"]}
+{"gesture": "held 25 pt under, 8 pt down (the test's move)", "start_dy": 25, "end": [0, 33], "typed": ["e", "e"]}
