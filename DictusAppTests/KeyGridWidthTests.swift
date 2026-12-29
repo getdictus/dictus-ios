@@ -1572,6 +1572,43 @@ extension KeyGridWidthTests {
         XCTAssertEqual(held.typed.letters, ["t"], "the next key types, and still no return")
     }
 
+    /// UIKit goes on reporting a held return as the finger moves. Slid over Tab, whose hold would end
+    /// the dictation's undo offer, then back or taken away, it triggers no hold; and the next
+    /// finger's hold opens its menu.
+    func testAHeldReturnSlidOverTabTriggersNoHold() throws {
+        for cancelled in [false, true] {
+            let press = try pressOnReturn(in: .docked, model: "iPad16,3")
+            let keyboard = press.keyboard, finger = press.finger
+            func report(_ state: UIGestureRecognizer.State) {
+                keyboard.touchesFoundLongpress(FixedHold(at: finger.point, state: state))
+            }
+            let start = finger.point
+            report(.began)
+            finger.point = try middle(of: path(of: "⇥", in: .docked), in: press.keys)
+            keyboard.touchesMoved([finger], with: nil)
+            report(.changed)
+            if cancelled {
+                keyboard.touchesCancelled([finger], with: nil)
+                report(.cancelled)
+            } else {
+                finger.point = start
+                keyboard.touchesMoved([finger], with: nil)
+                report(.changed)
+                keyboard.touchesEnded([finger], with: nil)
+                report(.ended)
+            }
+            let message = cancelled ? "cancelled on Tab" : "back on return"
+            XCTAssertEqual(press.typed.holds, [], message)
+            XCTAssertEqual(press.typed.letters, cancelled ? [] : ["⏎"], message)
+
+            let next = FixedTouch(at: try middle(of: path(of: "e", in: .docked), in: press.keys))
+            land(next, on: keyboard)
+            keyboard.touchesFoundLongpress(FixedHold(at: next.point))
+            XCTAssertNotNil(Self.menu(in: try XCTUnwrap(keyboard.superview)), "\(message): the next hold opens its menu")
+            keyboard.touchesCancelled([next], with: nil)
+        }
+    }
+
     /// The size of the preview of « t », pressed next on the iPhone's rows, then lifted.
     private func nextPreviewSize(on press: Press) throws -> CGSize {
         let finger = FixedTouch(at: try middle(of: path(of: "t", in: .floating), in: press.keys))
@@ -1726,17 +1763,19 @@ private final class HoldCounter: NSObject {
     }
 }
 
-/// A hold UIKit has just recognized.
+/// A hold as UIKit reports it: just recognized, unless told otherwise.
 private final class FixedHold: UILongPressGestureRecognizer {
     private let point: CGPoint
+    private let reported: UIGestureRecognizer.State
 
-    init(at point: CGPoint) {
+    init(at point: CGPoint, state: UIGestureRecognizer.State = .began) {
         self.point = point
+        reported = state
         super.init(target: nil, action: nil)
     }
 
     override var state: UIGestureRecognizer.State {
-        get { .began }
+        get { reported }
         set {}
     }
 
@@ -1750,6 +1789,8 @@ private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeybo
     /// autocorrect reads for it.
     weak var keyboard: GiellaKeyboardView?
     var taps: [(letter: String, nearest: String)] = []
+    /// The keys whose hold is triggered.
+    var holds: [KeyType] = []
     /// The ticks of a held backspace, and its moves read as a slide.
     var repeats = 0
     var deleteSlides = 0
@@ -1784,7 +1825,7 @@ private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeybo
         if key.type == .shift { letters.append("⇧⇧") }
     }
 
-    func didTriggerHoldKey(_ key: KeyDefinition) {}
+    func didTriggerHoldKey(_ key: KeyDefinition) { holds.append(key.type) }
     func didTriggerRepeat(_ key: KeyDefinition, wordMode: Bool) -> KeyRepeatOutcome {
         repeats += 1
         return .unavailable
