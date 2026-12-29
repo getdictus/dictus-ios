@@ -9,30 +9,19 @@ import XCTest
 /// can write its stale copy over the other's change: a deleted word comes back, a word
 /// just learned is lost, a reset is undone.
 ///
-/// HOW the two processes are stood in for: two `UserDictionary` instances on the same
-/// App Group defaults, `app` and `keyboard`, sharing one lock file. A Mac test host has no
-/// App Group container (`AppGroup.containerURL` is nil there), so the lock file is a
-/// temporary one: each instance opens it itself, and a `flock` belongs to the open file,
-/// so the two instances exclude each other on it as two processes would. Both read the
-/// store before either writes, as two running processes would. Every scenario runs in both
-/// write orders. The expected state is the one a serialised transaction (read the latest
-/// store, apply the change, commit) leaves behind, whichever side commits first.
+/// HOW the two processes are stood in for: two `UserDictionary` instances on the same App
+/// Group defaults, `app` and `keyboard`. Both read the store before either writes, as two
+/// running processes would. Every scenario runs in both write orders, and expects both
+/// changes to hold.
 ///
-/// WHAT a single process cannot show: both instances share this process's UserDefaults
-/// cache, so a write by one is visible to the other's next read at once. Between two real
-/// processes that read goes through cfprefsd, and nothing documents when the reader's
-/// cache sees the writer's change: the digest in the lock file is what catches a read that
-/// has not caught up (`UserDictionaryLockTests` forces one). These tests hold the
-/// read-modify-write logic; they do not prove a cross-process read is fresh.
+/// WHAT a single process cannot show: both instances share this process's UserDefaults, so
+/// a write by one is visible to the other at once. Between two real processes it takes a
+/// moment, and nothing documents how long.
 final class UserDictionaryTwoWritersTests: XCTestCase {
 
     /// Ten days old: recent enough to survive the stale discard on load, old enough that
     /// a refreshed stamp is told apart from a regressed one.
     private let oldStamp = Int(Date().timeIntervalSince1970) - 10 * 86_400
-
-    /// The lock file both "processes" share, new for each test.
-    private let lockURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("dictus-1293-two-writers.lock")
 
     override func setUp() {
         super.setUp()
@@ -45,17 +34,14 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
         super.tearDown()
     }
 
-    /// One process's dictionary: its own instance, opening the shared lock file itself.
-    private func process() -> UserDictionary {
-        UserDictionary(lockURL: lockURL)
-    }
+    /// One process's dictionary: its own instance.
+    private func process() -> UserDictionary { UserDictionary() }
 
     private func clearStore() {
-        try? FileManager.default.removeItem(at: lockURL)
         let defaults = AppGroup.defaults
         for key in [
             UserDictionary.storageKey, UserDictionary.lastUsedKey, UserDictionary.casingKey,
-            UserDictionary.pendingKey, UserDictionary.prunedTrieDuplicatesKey
+            UserDictionary.pendingKey, UserDictionary.prunedTrieDuplicatesKey, UserDictionary.saveCountKey
         ] {
             defaults.removeObject(forKey: key)
         }

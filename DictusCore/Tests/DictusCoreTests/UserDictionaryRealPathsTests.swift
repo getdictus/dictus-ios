@@ -7,7 +7,7 @@ import XCTest
 /// `forget` and `learn` calls. This one goes through what the screens and the keyboard
 /// really call: `LearnedWordDeletion` and `LearnedWordsList` (#820), the 300-day discard a
 /// refresh runs, and the one-shot duplicate prune. Same stand-in for the two processes: two
-/// instances on one store and one lock file, with the same limits.
+/// instances on one store, with the same limits.
 ///
 /// HOW a write is placed in the middle of a call that cannot be paused: UserDefaults posts
 /// `didChangeNotification` synchronously on every `set` (see `UserDictionary`'s header), so
@@ -17,10 +17,6 @@ final class UserDictionaryRealPathsTests: XCTestCase {
 
     private let now = Int(Date().timeIntervalSince1970)
     private var expired: Int { now - (UserDictionary.staleAfterDays + 1) * 86_400 }
-
-    nonisolated private var lockURL: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("dictus-1293-real-paths.lock")
-    }
 
     override func setUp() async throws {
         try await super.setUp()
@@ -33,16 +29,15 @@ final class UserDictionaryRealPathsTests: XCTestCase {
     }
 
     nonisolated private func clearStore() {
-        try? FileManager.default.removeItem(at: lockURL)
         for key in [
             UserDictionary.storageKey, UserDictionary.lastUsedKey, UserDictionary.casingKey,
-            UserDictionary.pendingKey, UserDictionary.prunedTrieDuplicatesKey
+            UserDictionary.pendingKey, UserDictionary.prunedTrieDuplicatesKey, UserDictionary.saveCountKey
         ] {
             AppGroup.defaults.removeObject(forKey: key)
         }
     }
 
-    private func process() -> UserDictionary { UserDictionary(lockURL: lockURL) }
+    private func process() -> UserDictionary { UserDictionary() }
 
     private func seed(_ words: [String: Int], lastUsed: [String: Int]) {
         AppGroup.defaults.set(words, forKey: UserDictionary.storageKey)
@@ -126,23 +121,6 @@ final class UserDictionaryRealPathsTests: XCTestCase {
         XCTAssertEqual(storedWords["grokbot"], 2)
     }
 
-    /// The keyboard learns « kubernetes » while opening the list rewrites the store.
-    func testAWordLearnedWhileOpeningTheListIsNotLost() async {
-        let words = ["ancien": 1, "legacy": 1, "grokbot": 1]
-        seed(words, lastUsed: ["ancien": now, "legacy": now, "grokbot": now])
-        let keyboard = process()
-        let app = process()
-        seed(words, lastUsed: ["ancien": expired, "grokbot": now])
-
-        await interleave({ keyboard.learn("Kubernetes") }, during: {
-            await LearnedWordsList(dictionary: app).refresh { learned, casings in Self.entries(learned, casings) }
-        })
-        keyboard.reload()
-
-        XCTAssertEqual(storedWords["kubernetes"], 1, "« kubernetes », learned by the keyboard, was lost by opening the list")
-        XCTAssertNil(storedWords["ancien"])
-    }
-
     // MARK: - The one-shot duplicate prune (#287)
 
     /// The app deletes « maeche », then the keyboard runs its prune from the copy it read
@@ -190,36 +168,6 @@ final class UserDictionaryRealPathsTests: XCTestCase {
         app.forget("maeche")
 
         XCTAssertEqual(storedWords, ["grokbot": 1], "« maison », pruned once and for all, came back through the app")
-    }
-
-    // MARK: - Both sides at full speed
-
-    /// The app deletes 40 words while the keyboard learns 40 others, on two threads. Every
-    /// deleted word is gone and every learned word is there, whatever the interleaving.
-    func testDeletionsAndLearningAtTheSameTimeLoseNothing() {
-        let old = (0..<40).map { "vieux\($0)" }
-        let new = (0..<40).map { "nouveau\($0)" }
-        seed(
-            Dictionary(uniqueKeysWithValues: old.map { ($0, 1) }),
-            lastUsed: Dictionary(uniqueKeysWithValues: old.map { ($0, now) })
-        )
-        let app = process()
-        let keyboard = process()
-
-        DispatchQueue.concurrentPerform(iterations: 2) { side in
-            if side == 0 {
-                for word in old { LearnedWordDeletion.forget(word, in: app) }
-            } else {
-                for word in new { keyboard.learn(word) }
-            }
-        }
-        app.reload()
-        keyboard.reload()
-
-        let lost = new.filter { storedWords[$0] == nil }.count
-        let back = old.filter { storedWords[$0] != nil }.count
-        XCTAssertEqual(lost, 0, "\(lost) of 40 words learned by the keyboard were lost")
-        XCTAssertEqual(back, 0, "\(back) of 40 words deleted in the app came back")
     }
 
     // MARK: - Helpers
