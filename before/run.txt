@@ -1,0 +1,105 @@
+  "GitCommitSHA" => "c2f8ed823"
+com.pivi.dictus: 95044
+[15:02:17.943] keyboard at 0 531 402 343, mic 357,559; 1 fullAccess lines
+[15:02:18.607] shot 0-keyboard
+[15:02:18.820] === A: mic tap, keyboard and host killed before 500 ms, reopened 40s later
+[15:02:20.180] keyboard pid 95906  safari pid 95173 
+kill at 15:02:20.409
+[15:02:22.375] keyboard after kill: []  "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 3FB6AE1A; 
+[15:03:03.468] before reopening:  "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 3FB6AE1A; 
+[15:03:09.286] shot A-reopened-1
+[15:03:10.713] shot A-reopened-2
+[15:03:12.157] shot A-reopened-3
+[15:03:13.551] shot A-reopened-4
+[15:03:21.001] shot A-later
+[2026-12-29T14:02:20Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:02:20Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=79271D18 action=markRequested details=sessionID=3FB6AE1A status=idle energyCount=0
+[2026-12-29T14:03:10Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=init details=
+[2026-12-29T14:03:10Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=requested visible=false sessionID=none status=idle energyCount=0
+[2026-12-29T14:03:11Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T14:03:11Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=registerControllerAppearance details=controllerID=EB57570B previousOwner=none ownership=none wasVisible=false sessionID=none status=requested ene
+[2026-12-29T14:03:11Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=requested visible=true sessionID=none status=requested energyCount=0
+[2026-12-29T14:03:17Z] WARNING [dictation] <KBD> watchdogReset source=keyboard staleState=requested
+[2026-12-29T14:03:17Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog-stale staleStatus=requested heartbeatAgeMs=-1
+[2026-12-29T14:03:17Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T14:03:17Z] INFO    [keyboard] <KBD> dictationMessageSet reason=reconciled-keyboard-watchdog-stale owner=EB57570B visible=true
+[2026-12-29T14:03:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+[15:03:22.674] state:  "dictus.dictationStatus" = idle; "dictus.keyboardRequestID" = 3FB6AE1A;  DictusApp running: no
+[15:03:22.770] === B: normal mic tap
+[15:03:52.760] keyboard back at 0 548 402 326
+[15:03:54.547] shot B-after-tap
+[15:04:01.214] shot B-later
+[2026-12-29T14:03:52Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:03:52Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=markRequested details=sessionID=B8FE6AF8 status=idle energyCount=0
+[2026-12-29T14:03:52Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T14:03:52Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=3347680E action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:03:53Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=508 status=requested
+[2026-12-29T14:03:53Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=fallbackOpenURL details=sessionID=B8FE6AF8 status=requested energyCount=0
+[2026-12-29T14:03:55Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:03:57Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T14:03:57Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:03:57Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T14:03:57Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=B8FE6AF8 status=requested energyCount=0
+[2026-12-29T14:03:57Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T14:03:57Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T14:03:57Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T14:03:57Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=EB57570B visible=true
+[15:04:02.908] state:  "dictus.dictationStatus" = failed; "dictus.keyboardRequestID" = B8FE6AF8;  DictusApp running: yes
+[15:04:03.004] === C: mic, cancel at once, then mic again
+[15:04:33.206] keyboard back at 0 531 402 343
+[15:04:36.158] shot C-after-cancel
+[15:04:37.826] after cancel:  "dictus.cancelledRequestID" = 1A5D9233; "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 1A5D9233;  DictusApp running: no
+[15:04:39.608] shot C-after-second-tap
+[2026-12-29T14:04:33Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:04:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=markRequested details=sessionID=1A5D9233 status=failed energyCount=0
+[2026-12-29T14:04:33Z] INFO    [dictation] <KBD> statusChanged from=failed to=requested source=keyboardState
+[2026-12-29T14:04:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=CF644B12 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:04:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=requestCancel details=sessionID=1A5D9233 status=requested energyCount=0
+[2026-12-29T14:04:33Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T14:04:38Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:04:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=markRequested details=sessionID=FC03D5A0 status=idle energyCount=0
+[2026-12-29T14:04:38Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T14:04:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FF85D45A action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:04:38Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=520 status=requested
+[2026-12-29T14:04:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=fallbackOpenURL details=sessionID=FC03D5A0 status=requested energyCount=0
+[2026-12-29T14:04:40Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:04:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=FC03D5A0 status=requested energyCount=0
+[2026-12-29T14:04:41Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T14:04:41Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T14:04:41Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:04:41Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=1DB1A7BA visible=true
+[2026-12-29T14:04:41Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T14:04:41Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T14:04:41Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[15:04:47.331] state:  "dictus.cancelledRequestID" = 1A5D9233; "dictus.dictationStatus" = failed; "dictus.keyboardRequestID" = FC03D5A0;  DictusApp running: yes
+[15:04:47.437] === D: mic tap, keyboard suspended before 500 ms, resumed 40s later
+[15:05:17.899] keyboard back at 0 531 402 343
+[15:05:18.056] keyboard pid 97013  safari pid 96848 
+stop at 15:05:18.296
+[15:05:59.982] before resuming:  "dictus.cancelledRequestID" = 1A5D9233; "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 97B12719;  DictusApp running: no
+[15:06:00.141] resumed
+[15:06:02.822] shot D-resumed
+[15:06:08.497] shot D-later
+[2026-12-29T14:05:18Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:05:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=markRequested details=sessionID=97B12719 status=failed energyCount=0
+[2026-12-29T14:05:18Z] INFO    [dictation] <KBD> statusChanged from=failed to=requested source=keyboardState
+[2026-12-29T14:05:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=DBD35D3D action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:05:59Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=41704 status=requested
+[2026-12-29T14:05:59Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=fallbackOpenURL details=sessionID=97B12719 status=requested energyCount=0
+[2026-12-29T14:05:59Z] WARNING [dictation] <KBD> watchdogReset source=keyboard staleState=requested
+[2026-12-29T14:05:59Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog-stale staleStatus=requested heartbeatAgeMs=-1
+[2026-12-29T14:05:59Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T14:05:59Z] INFO    [keyboard] <KBD> dictationMessageSet reason=reconciled-keyboard-watchdog-stale owner=78D9B65B visible=true
+[2026-12-29T14:05:59Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T14:06:01Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:06:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=registerControllerDisappearance details=controllerID=78D9B65B owner=78D9B65B ownsVisibility=true wasVisible=true sessionID=none status=idle energ
+[2026-12-29T14:06:02Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T14:06:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=failed visible=false sessionID=none status=idle energyCount=0
+[2026-12-29T14:06:02Z] INFO    [dictation] <KBD> statusChanged from=idle to=failed source=keyboardState
+[2026-12-29T14:06:02Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:06:02Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T14:06:02Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=none visible=false
+[2026-12-29T14:06:02Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T14:06:02Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[15:06:10.194] state:  "dictus.cancelledRequestID" = 1A5D9233; "dictus.dictationStatus" = failed; "dictus.keyboardRequestID" = 97B12719;  DictusApp running: yes
+shutdown 15:06:13

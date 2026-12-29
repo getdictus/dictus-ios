@@ -1,0 +1,38 @@
+diff --git a/DictusKeyboard/Views/RecordingOverlay.swift b/DictusKeyboard/Views/RecordingOverlay.swift
+index ad85d148c..0b3e1d314 100644
+--- a/DictusKeyboard/Views/RecordingOverlay.swift
++++ b/DictusKeyboard/Views/RecordingOverlay.swift
+@@ -424,7 +424,9 @@ struct RecordingOverlay: View {
+                     .foregroundColor(color)
+                     .frame(width: metrics.pill.width, height: metrics.pill.height)
+                     .contentShape(Rectangle())
+-                    .dictusGlass(in: Capsule())
++                    // Flat: iOS 26's glass shadow was cut in a straight line just above the
++                    // pill, where the keyboard's own view ends (#1336).
++                    .dictusFlatGlass(in: Capsule())
+                     // A background, so the ring adds nothing to the layout: the pill stays
+                     // on the mic's place. Values of the mic's halo at rest, in the ✓'s colour.
+                     .background {
+diff --git a/DictusKeyboard/Views/VoiceNoteReaderView.swift b/DictusKeyboard/Views/VoiceNoteReaderView.swift
+index bbd591441..bb620c1a8 100644
+--- a/DictusKeyboard/Views/VoiceNoteReaderView.swift
++++ b/DictusKeyboard/Views/VoiceNoteReaderView.swift
+@@ -248,7 +248,8 @@ struct VoiceNoteReaderView: View {
+                 .font(.system(size: 17, weight: .medium))
+                 .foregroundColor(tint)
+                 .frame(width: Self.barControlWidth, height: 36)
+-                .dictusGlass(in: Capsule())
++                // Flat, as the round button below: the keyboard's edge cut the shadow (#1336).
++                .dictusFlatGlass(in: Capsule())
+                 .frame(width: Self.barControlWidth, height: 44)
+                 .contentShape(Rectangle())
+         }
+@@ -360,7 +361,7 @@ struct VoiceNoteReaderView: View {
+                         .font(.system(size: 17, weight: .medium))
+                         .foregroundColor(.dictusPillIconSecondary)
+                         .frame(width: 44, height: 44)
+-                        .dictusGlass(in: Circle())
++                        .dictusFlatGlass(in: Circle())
+                         .contentShape(Circle())
+                 }
+                 .buttonStyle(GlassPressStyle())

@@ -1,0 +1,44 @@
+DictusAppTests/ExpiredMicRequestTests.swift:133: error: -[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard] : XCTAssertEqual failed: ("requested") is not equal to ("idle") - back on « Démarrage… » for the cancelled tap: its 500 ms callback would open Dictus
+DictusAppTests/ExpiredMicRequestTests.swift:135: error: -[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard] : XCTAssertEqual failed: ("recording") is not equal to ("keys")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard]' failed (2.515 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting]' passed (0.439 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardBackBeforeTheDeadlineStillStarts]' passed (0.066 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:94: error: -[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys] : XCTAssertEqual failed: ("requested") is not equal to ("idle") - « Démarrage… » for a tap made an hour ago
+DictusAppTests/ExpiredMicRequestTests.swift:95: error: -[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys] : XCTAssertEqual failed: ("recording") is not equal to ("keys") - the overlay hides the keys
+DictusAppTests/ExpiredMicRequestTests.swift:96: error: -[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys] : XCTAssertEqual failed: ("Optional("requested")") is not equal to ("Optional("idle")")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys]' failed (0.084 seconds).
+Test Suite 'ExpiredMicRequestTests' failed at 2026-12-29 13:42:20.171.
+	 Executed 4 tests, with 5 failures (0 unexpected) in 3.105 (3.107) seconds
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.072 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.084 seconds).
+Test Suite 'LateKeyboardCancelTests' passed at 2026-12-29 13:42:20.328.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.156 (0.157) seconds
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testACancelJustAfterTheDecisionStillEndsOnIdle]' passed (0.474 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle]' passed (0.356 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAnIdleTheKeyboardWritesAfterTheDecisionStands]' passed (0.347 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle]' passed (0.383 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle]' passed (0.453 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle]' passed (0.272 seconds).
+Test Suite 'MicTapDuringReleaseTests' passed at 2026-12-29 13:42:22.615.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 2.284 (2.286) seconds
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (0.430 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.092 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (0.450 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' passed (0.436 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' passed (0.242 seconds).
+Test Suite 'ParkedStartAfterIdleReleaseTests' passed at 2026-12-29 13:42:24.268.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.650 (1.653) seconds
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' passed (0.277 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' passed (0.020 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.026 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' passed (0.007 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.006 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.018 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.007 seconds).
+Test Suite 'WordBoundaryStaleSuggestionsTests' passed at 2026-12-29 13:42:24.632.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.361 (0.364) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-29 13:42:24.632.
+	 Executed 24 tests, with 5 failures (0 unexpected) in 7.556 (7.569) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 13:42:24.633.
+	 Executed 24 tests, with 5 failures (0 unexpected) in 7.556 (7.570) seconds
+** TEST EXECUTE FAILED **

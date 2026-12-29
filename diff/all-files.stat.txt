@@ -1,0 +1,15 @@
+ .../features/dictation.keyboard.md                 |   2 +
+ .../skills/verify-dictus-ios/features/screens.md   |   6 +-
+ DictusApp/ColdStartResolution.swift                |   4 +-
+ .../DictationCoordinator+KeyboardSignals.swift     |   5 +
+ DictusAppTests/ExpiredMicRequestTests.swift        | 121 ++++++++++++++++++---
+ DictusAppTests/KeyGridWidthTests.swift             |  26 +++--
+ .../ParkedStartAfterIdleReleaseTests.swift         |   4 +-
+ .../DictusCore/KeyboardDictationRequest.swift      |  17 ++-
+ DictusCore/Sources/DictusCore/SharedKeys.swift     |   3 +
+ .../KeyboardDictationRequestTests.swift            |  37 +++++++
+ .../DictusCoreTests/KeyboardEdgeGlassTests.swift   |  27 +++++
+ DictusKeyboard/KeyboardState.swift                 |   9 +-
+ DictusKeyboard/Views/RecordingOverlay.swift        |   4 +-
+ DictusKeyboard/Views/VoiceNoteReaderView.swift     |   5 +-
+ 14 files changed, 235 insertions(+), 35 deletions(-)

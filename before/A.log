@@ -1,0 +1,12 @@
+[2026-12-29T14:02:20Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:02:20Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=79271D18 action=markRequested details=sessionID=3FB6AE1A status=idle energyCount=0
+[2026-12-29T14:03:10Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=init details=
+[2026-12-29T14:03:10Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=requested visible=false sessionID=none status=idle energyCount=0
+[2026-12-29T14:03:11Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T14:03:11Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=registerControllerAppearance details=controllerID=EB57570B previousOwner=none ownership=none wasVisible=false sessionID=none status=requested ene
+[2026-12-29T14:03:11Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=requested visible=true sessionID=none status=requested energyCount=0
+[2026-12-29T14:03:17Z] WARNING [dictation] <KBD> watchdogReset source=keyboard staleState=requested
+[2026-12-29T14:03:17Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog-stale staleStatus=requested heartbeatAgeMs=-1
+[2026-12-29T14:03:17Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T14:03:17Z] INFO    [keyboard] <KBD> dictationMessageSet reason=reconciled-keyboard-watchdog-stale owner=EB57570B visible=true
+[2026-12-29T14:03:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0

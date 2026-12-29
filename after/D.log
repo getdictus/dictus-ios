@@ -1,0 +1,6 @@
+[2026-12-29T14:14:57Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:14:57Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=markRequested details=sessionID=DEC13CF9 status=failed energyCount=0
+[2026-12-29T14:14:57Z] INFO    [dictation] <KBD> statusChanged from=failed to=requested source=keyboardState
+[2026-12-29T14:14:57Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=7A346609 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:15:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=refreshFromDefaults details=storedStatus=requested visible=true sessionID=DEC13CF9 status=requested energyCount=0
+[2026-12-29T14:15:39Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState

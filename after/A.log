@@ -1,0 +1,6 @@
+[2026-12-29T14:12:00Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:12:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=5DAB8946 action=markRequested details=sessionID=F4C49E5A status=idle energyCount=0
+[2026-12-29T14:12:50Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=init details=
+[2026-12-29T14:12:50Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=refreshFromDefaults details=storedStatus=requested visible=false sessionID=none status=idle energyCount=0
+[2026-12-29T14:12:51Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=registerControllerAppearance details=controllerID=61598C76 previousOwner=none ownership=none wasVisible=false sessionID=none status=idle energyCo
+[2026-12-29T14:12:51Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=refreshFromDefaults details=storedStatus=requested visible=true sessionID=none status=idle energyCount=0

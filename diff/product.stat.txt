@@ -1,0 +1,8 @@
+ DictusApp/ColdStartResolution.swift                     |  4 +++-
+ DictusApp/DictationCoordinator+KeyboardSignals.swift    |  5 +++++
+ .../Sources/DictusCore/KeyboardDictationRequest.swift   | 17 ++++++++++++++++-
+ DictusCore/Sources/DictusCore/SharedKeys.swift          |  3 +++
+ DictusKeyboard/KeyboardState.swift                      |  9 ++++++++-
+ DictusKeyboard/Views/RecordingOverlay.swift             |  4 +++-
+ DictusKeyboard/Views/VoiceNoteReaderView.swift          |  5 +++--
+ 7 files changed, 41 insertions(+), 6 deletions(-)

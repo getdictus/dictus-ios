@@ -1,0 +1,21 @@
+[2026-12-29T14:04:33Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:04:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=markRequested details=sessionID=1A5D9233 status=failed energyCount=0
+[2026-12-29T14:04:33Z] INFO    [dictation] <KBD> statusChanged from=failed to=requested source=keyboardState
+[2026-12-29T14:04:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=CF644B12 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:04:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=requestCancel details=sessionID=1A5D9233 status=requested energyCount=0
+[2026-12-29T14:04:33Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T14:04:38Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:04:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=markRequested details=sessionID=FC03D5A0 status=idle energyCount=0
+[2026-12-29T14:04:38Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T14:04:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FF85D45A action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:04:38Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=520 status=requested
+[2026-12-29T14:04:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=fallbackOpenURL details=sessionID=FC03D5A0 status=requested energyCount=0
+[2026-12-29T14:04:40Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:04:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=232DCD75 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=FC03D5A0 status=requested energyCount=0
+[2026-12-29T14:04:41Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T14:04:41Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T14:04:41Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:04:41Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=1DB1A7BA visible=true
+[2026-12-29T14:04:41Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T14:04:41Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T14:04:41Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
