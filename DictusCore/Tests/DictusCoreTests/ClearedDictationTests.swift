@@ -361,4 +361,32 @@ final class ClearedDictationTests: XCTestCase {
 
         XCTAssertTrue(PolishEventStore.readAll(applyingRetention: false, from: journal).isEmpty)
     }
+
+    /// The keyboard still reads the old number after the clear: the App Group's settings reach it
+    /// late. Its line lands in the journal just emptied, DictusApp never shows it, and the next
+    /// prune takes it off the disk (#1448).
+    func testAKeyboardThatReadsTheNumberLateWritesALineThatIsNeverShownAndGoesAtTheNextPrune() async throws {
+        let suiteOfTheKeyboard = "\(suite).keyboard"
+        let late = try XCTUnwrap(UserDefaults(suiteName: suiteOfTheKeyboard))
+        defer { late.removePersistentDomain(forName: suiteOfTheKeyboard) }
+        for old in [nil, 4] as [Int?] {
+            let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+            defer { try? FileManager.default.removeItem(at: journal) }
+            for settings in [defaults, late] { settings?.set(old, forKey: SharedKeys.clearNumber) }
+
+            ClearHistory.deleteDictatedText(in: defaults)
+            XCTAssertTrue(PolishEventStore.clear(at: journal))
+            let sink = AppendOnlyPolishEventSink(url: journal, defaults: late)
+            await AppendOnlyPolishEventSink.$clearNumber.withValue(old) { await sink.record(event(dictated)) }
+
+            XCTAssertTrue(try String(contentsOf: journal, encoding: .utf8).contains(dictated), "old=\(String(describing: old))")
+            for applyingRetention in [true, false] {
+                XCTAssertTrue(PolishEventStore.readAll(applyingRetention: applyingRetention, from: journal, defaults: defaults)
+                    .isEmpty, "old=\(String(describing: old))")
+            }
+
+            PolishEventStore.pruneOldEntries(at: journal, defaults: defaults)
+            XCTAssertEqual(try String(contentsOf: journal, encoding: .utf8), "", "old=\(String(describing: old))")
+        }
+    }
 }
