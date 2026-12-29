@@ -1,0 +1,10 @@
+$ git diff -U0 -- DictusKeyboard/Views/VoiceNoteReaderView.swift
+-                .dictusFlatGlass(in: Capsule())
++                .glassEffect(.regular, in: Capsule())
+$ swift test --filter KeyboardEdgeGlassTests
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.065 (0.065) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.065 (0.066) seconds
+DictusCore/Tests/DictusCoreTests/KeyboardEdgeGlassTests.swift:21: error: -[DictusCoreTests.KeyboardEdgeGlassTests testButtonsAlongTheKeyboardEdgesUseFlatGlass] : XCTAssertFalse failed - VoiceNoteReaderView calls glassEffect directly
+DictusCore/Tests/DictusCoreTests/KeyboardEdgeGlassTests.swift:23: error: -[DictusCoreTests.KeyboardEdgeGlassTests testButtonsAlongTheKeyboardEdgesUseFlatGlass] : XCTAssertEqual failed: ("1") is not equal to ("2") - VoiceNoteReaderView: flat glass call sites
+Test Case '-[DictusCoreTests.KeyboardEdgeGlassTests testButtonsAlongTheKeyboardEdgesUseFlatGlass]' failed (0.065 seconds).
+Test Case '-[DictusCoreTests.KeyboardEdgeGlassTests testButtonsAlongTheKeyboardEdgesUseFlatGlass]' started.

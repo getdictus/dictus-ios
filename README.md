@@ -11,6 +11,7 @@ The recording state is written into the App Group: no microphone, no dictation.
 - `fan-ipad-26-unchanged.png`: Smart Mode fan, light, not changed.
 - `left-ipad-26-*`: what remains of #1336 at rest, after build. Left honey accent, right blue accent.
 - `kbd.recording-after.png`: candidate for the repo's reference screen `kbd.recording`, which still shows the old shadow.
+- `test-red-green/`: `KeyboardEdgeGlassTests` on e3116d08e, with the reader's open button changed (red), its header buttons changed (red), then unchanged (green).
 - `captures/`: whole screens. `measures.txt`: raw numbers. `scripts/`: how they were taken.
 
 ## iOS's microphone, under the keyboard
