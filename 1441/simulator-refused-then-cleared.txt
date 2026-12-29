@@ -1,0 +1,17 @@
+A refused dictation, then Clear history (6523bd84f)
+== before
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedClearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "marqueur 1471 le code du portail est quatre deux sept et que il faut le donner \\U00e0 C
+    "dictus.lastPolishedWasInserted" = 0;
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798548097;
+    "dictus.recoveredTranscription" = "marqueur 1471 le code du portail est quatre deux sept et que il faut le donner \\U00e0 Cami
+    "dictus.recoveredTranscriptionClearNumber" = 1;
+    "dictus.recoveredTranscriptionStoredAt" = "1798548105.93014";
+== after: journal        0 bytes
+    "dictus.clearNumber" = 2;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798548097;

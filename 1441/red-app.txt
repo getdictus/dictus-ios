@@ -1,0 +1,101 @@
+App tests on the tests alone (8e3daafc1), before the fix. iOS 26.5 simulator.
+
+DictusAppTests/ClearedDictationHandoffTests.swift:234: error: -[DictusAppTests.ClearedDictationHandoffTests testADictationStillBeingTranscribedAtTheClearIsNew] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+DictusAppTests/ClearedDictationHandoffTests.swift:234: error: -[DictusAppTests.ClearedDictationHandoffTests testADictationStillBeingTranscribedAtTheClearIsNew] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testADictationStillBeingTranscribedAtTheClearIsNew]' failed (0.592 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:186: error: -[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds] : XCTAssertEqual failed: ("["dictus.lastTranscription"]") is not equal to ("[]") - nobody took it
+DictusAppTests/ClearedDictationHandoffTests.swift:186: error: -[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds] : XCTAssertNil failed: "Bonjour." - Home: nobody took it
+DictusAppTests/ClearedDictationHandoffTests.swift:188: error: -[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds] : XCTAssertNil failed: "Bonjour." - Home: nor does the timer offer it
+DictusAppTests/ClearedDictationHandoffTests.swift:188: error: -[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds] : XCTAssertEqual failed: ("paste") is not equal to ("none") - pill: nor does the timer offer it
+DictusAppTests/ClearedDictationHandoffTests.swift:188: error: -[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds] : XCTAssertEqual failed: ("openInApp") is not equal to ("none") - banner: nor does the timer offer it
+DictusAppTests/ClearedDictationHandoffTests.swift:189: error: -[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.notKept, afterParking: false, preview: nil)]")
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds]' failed (9.922 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:139: error: -[DictusAppTests.ClearedDictationHandoffTests testARelaunchDeletesAHandOffNoKeyboardTook] : XCTAssertEqual failed: ("["dictus.lastTranscription"]") is not equal to ("[]") - relaunched after 2.0 s
+DictusAppTests/ClearedDictationHandoffTests.swift:139: error: -[DictusAppTests.ClearedDictationHandoffTests testARelaunchDeletesAHandOffNoKeyboardTook] : XCTAssertEqual failed: ("["dictus.lastTranscription"]") is not equal to ("[]") - relaunched after 10.0 s
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testARelaunchDeletesAHandOffNoKeyboardTook]' failed (9.558 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:257: error: -[DictusAppTests.ClearedDictationHandoffTests testTheNextDictationSurvivesTheEndOfTheOldOne] : XCTAssertEqual failed: ("inserted("Ancienne.")") is not equal to ("nothing") - the old text
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheNextDictationSurvivesTheEndOfTheOldOne]' failed (0.083 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:120: error: -[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone] : XCTAssertEqual failed: ("["dictus.lastPolishedTranscription"]") is not equal to ("[]") - inserted
+DictusAppTests/ClearedDictationHandoffTests.swift:120: error: -[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone] : XCTAssertEqual failed: ("["dictus.lastPolishedTranscription"]") is not equal to ("[]") - refused-with-text
+DictusAppTests/ClearedDictationHandoffTests.swift:120: error: -[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone] : XCTAssertNil failed: "Bonjour." - Home: refused-with-text
+DictusAppTests/ClearedDictationHandoffTests.swift:120: error: -[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone] : XCTAssertEqual failed: ("paste") is not equal to ("none") - pill: refused-with-text
+DictusAppTests/ClearedDictationHandoffTests.swift:120: error: -[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone] : XCTAssertEqual failed: ("openInApp") is not equal to ("none") - banner: refused-with-text
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone]' failed (0.115 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:174: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerDeletesAnExpiredClaim] : XCTAssertNil failed: "Bonjour." - Home: expired
+DictusAppTests/ClearedDictationHandoffTests.swift:175: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerDeletesAnExpiredClaim] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.notKept, afterParking: false, preview: nil)]")
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheTimerDeletesAnExpiredClaim]' failed (0.064 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:154: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(DictusCore.PendingDictation(raw: "Bonjour.", engineRaw: nil, policy: DictusCore.TranscriptionLanguagePolicy(mode: DictusCore.TranscriptionLanguageMode.followKeyboard, keyboardLanguage: DictusCore.SupportedLanguage.french, engine: DictusCore.SpeechEngine.parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"), smartMode: nil, skippedSmartMode: nil, recordingDuration: 3.0, documentIdentifier: Optional("field"), claimedAt: 1798546627.495666, claimedUptime: Optional(86715.986965166), clearNumber: nil))")
+DictusAppTests/ClearedDictationHandoffTests.swift:75: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(DictusCore.PendingDictation(raw: "Bonjour.", engineRaw: nil, policy: DictusCore.TranscriptionLanguagePolicy(mode: DictusCore.TranscriptionLanguageMode.followKeyboard, keyboardLanguage: DictusCore.SupportedLanguage.french, engine: DictusCore.SpeechEngine.parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"), smartMode: nil, skippedSmartMode: nil, recordingDuration: 3.0, documentIdentifier: Optional("field"), claimedAt: 1798546627.495666, claimedUptime: Optional(86715.986965166), clearNumber: nil))") - the keyboard keeps the right to end it
+DictusAppTests/ClearedDictationHandoffTests.swift:158: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood] : XCTAssertEqual failed: ("["dictus.lastPolishedTranscription"]") is not equal to ("[]") - typed after the timer
+DictusAppTests/ClearedDictationHandoffTests.swift:158: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood] : XCTAssertNil failed: "Bonjour." - Home: typed after the timer
+DictusAppTests/ClearedDictationHandoffTests.swift:159: error: -[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: nil)]")
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood]' failed (0.095 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testWithoutAClearALaunchKeepsWhatItKept]' passed (0.089 seconds).
+DictusAppTests/ClearedDictationHandoffTests.swift:199: error: -[DictusAppTests.ClearedDictationHandoffTests testWithoutAClearTheTimerDoesWhatItDid] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: Optional("Bonjour."))]")
+DictusAppTests/ClearedDictationHandoffTests.swift:207: error: -[DictusAppTests.ClearedDictationHandoffTests testWithoutAClearTheTimerDoesWhatItDid] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: Optional("Bonjour."))]")
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testWithoutAClearTheTimerDoesWhatItDid]' failed (0.077 seconds).
+	 Executed 9 tests, with 25 failures (0 unexpected) in 20.594 (20.597) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testACancelledDictationKeepsNothing]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationClearedThenExpiredIsNeitherKeptNorOffered]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAFailedDeletionIsNotLoggedAsDeleted]' passed (0.149 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testALostRecordingDoesNotOfferTheOneThatFailedBeforeIt]' passed (0.094 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMissingModelKeepsTheRecordingAndItsOwnSentence]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAnEngineErrorKeepsTheRecordingAndNoWordsDoesNot]' passed (0.034 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAPassingReadErrorKeepsTheRecording]' passed (0.033 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecordingThatCannotBeReadEndsOnAMessageAndLeavesTheList]' passed (0.034 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryKeepsTheTranslationItWasDictatedFor]' passed (0.595 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryOfANormalDictationStaysNormal]' passed (0.477 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryThatFailsKeepsTheOneRecordingAndSaysItFailed]' passed (0.215 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' passed (0.492 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeOnlyGivesTheTextAsDictatedKeepsTheAudio]' passed (0.052 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStuckTranscriptionKeepsTheRecordingAndSaysSo]' passed (0.049 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testATextThatCannotBeWrittenKeepsTheAudio]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testCancellingARetryKeepsTheRecording]' passed (0.210 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheTextTheKeyboardOffers]' passed (0.067 seconds).
+DictusAppTests/FailedRecordingRetryTests.swift:479: error: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesADictationOnItsWayToTheKeyboard] : XCTAssertNil failed: "Bonjour à tous."
+DictusAppTests/FailedRecordingRetryTests.swift:488: error: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesADictationOnItsWayToTheKeyboard] : XCTAssertNil failed: "Bonjour à tous."
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesADictationOnItsWayToTheKeyboard]' failed (0.117 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort]' passed (0.116 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextKeptForARetryIsTheOneAfterThePasses]' passed (0.250 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextOfARetryStaysInTheApp]' passed (0.213 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testWithoutHistoryARetrysTextIsOnDiskBeforeItsAudioGoes]' passed (0.107 seconds).
+	 Executed 22 tests, with 2 failures (0 unexpected) in 3.462 (3.467) seconds
+	 Executed 45 tests, with 45 tests skipped and 0 failures (0 unexpected) in 0.083 (0.091) seconds
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.070 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' passed (0.082 seconds).
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:154: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertNil failed: "rendez-vous demain dix heures"
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:160: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertNil failed: "Rendez-vous demain à 10 h." - inserted
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:161: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertEqual failed: ("inserted("Rendez-vous demain à 10 h.")") is not equal to ("nothing") - inserted
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:162: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertEqual failed: ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: Optional("Rendez-vous demain à 10 h."))]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: nil)]")
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:154: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertNil failed: "Rendez-vous demain à 10 h."
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:160: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertNil failed: "Rendez-vous demain à 10 h." - refused-with-text
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:161: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertEqual failed: ("refused("Rendez-vous demain à 10 h.")") is not equal to ("nothing") - refused-with-text
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:162: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertEqual failed: ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.keptInDictus, afterParking: false, preview: Optional("Rendez-vous demain à 10 h."))]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.notKept, afterParking: false, preview: nil)]")
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:154: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertNil failed: "Rendez-vous demain à 10 h."
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:160: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertNil failed: "Rendez-vous demain à 10 h." - not-inserted
+DictusAppTests/PolishHandoffDisplayConcludedTests.swift:162: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome] : XCTAssertEqual failed: ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: Optional("rendez-vous demain dix heures"))]") is not equal to ("[DictusAppTests.IslandRecorder.Call.ending(DictusCore.LiveActivityReadyEnding.result, afterParking: false, preview: nil)]")
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome]' failed (0.119 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' passed (0.069 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' passed (0.102 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' passed (0.095 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' passed (0.071 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' passed (0.071 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.060 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' passed (0.096 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' passed (0.085 seconds).
+	 Executed 11 tests, with 11 failures (0 unexpected) in 0.920 (0.923) seconds
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testAnInsertedHandoffKeepsTheOrdinaryReadyContentAndOneSecond]' passed (0.000 seconds).
+DictusAppTests/RefusedInsertionLiveActivityTests.swift:52: error: -[DictusAppTests.RefusedInsertionLiveActivityTests testARefusalAfterAClearIsItsOwnNotice] : XCTAssertTrue failed
+DictusAppTests/RefusedInsertionLiveActivityTests.swift:53: error: -[DictusAppTests.RefusedInsertionLiveActivityTests testARefusalAfterAClearIsItsOwnNotice] : XCTAssertEqual failed: ("Optional("Text kept in Dictus, not inserted")") is not equal to ("Optional("Text not inserted, history cleared")")
+DictusAppTests/RefusedInsertionLiveActivityTests.swift:54: error: -[DictusAppTests.RefusedInsertionLiveActivityTests testARefusalAfterAClearIsItsOwnNotice] : XCTAssertEqual failed: ("Optional("Texte gardé dans Dictus, pas inséré")") is not equal to ("Optional("Texte pas inséré, historique effacé")")
+DictusAppTests/RefusedInsertionLiveActivityTests.swift:55: error: -[DictusAppTests.RefusedInsertionLiveActivityTests testARefusalAfterAClearIsItsOwnNotice] : XCTAssertEqual failed: ("Optional("Text in Dictus behalten, nicht eingefügt")") is not equal to ("Optional("Text nicht eingefügt, Verlauf gelöscht")")
+DictusAppTests/RefusedInsertionLiveActivityTests.swift:56: error: -[DictusAppTests.RefusedInsertionLiveActivityTests testARefusalAfterAClearIsItsOwnNotice] : XCTAssertEqual failed: ("Optional("Texto guardado en Dictus, no insertado")") is not equal to ("Optional("Texto no insertado, historial borrado")")
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusalAfterAClearIsItsOwnNotice]' failed (0.005 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusedHandoffProducesTheNotInsertedReadyContent]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testContentWithoutTheFieldDecodesAsTheOrdinaryResult]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheFlagMeansNothingOutsideReady]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheOrdinaryResultEncodesNoNewField]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testThePreviewIsStillTruncated]' passed (0.000 seconds).
+	 Executed 7 tests, with 5 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 94 tests, with 45 tests skipped and 43 failures (0 unexpected) in 25.068 (25.089) seconds
+	 Executed 94 tests, with 45 tests skipped and 43 failures (0 unexpected) in 25.068 (25.090) seconds

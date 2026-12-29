@@ -1,0 +1,30 @@
+BEFORE. Simulator, on an earlier head of #1369, without the #1441 fix.
+
+== before the tap 11:30:40: keyboard Ts  
+       2 <App Group>/polish_events.jsonl
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "deuxi\\U00e8me essai euh je voulais te dire que la r\\U00e9union de mardi est d\\U00e9pl
+    "dictus.lastPolishedWasInserted" = 1;
+    "dictus.lastTranscriptionTimestamp" = "1798543828.695888";
+    "dictus.pendingDictation" = {length = 400, bytes = 0x7b226861 6e646564 4f666641 74223a31 ... 2e343831 3739367d };
+== after the clear 11:30:42: keyboard Ts  
+0 <App Group>/polish_events.jsonl
+marker lines: 0
+    "dictus.historyClearedAt" = "1798543841.755139";
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "deuxi\\U00e8me essai euh je voulais te dire que la r\\U00e9union de mardi est d\\U00e9pl
+    "dictus.lastPolishedWasInserted" = 1;
+    "dictus.lastTranscriptionTimestamp" = "1798543828.695888";
+    "dictus.pendingDictation" = {length = 400, bytes = 0x7b226861 6e646564 4f666641 74223a31 ... 2e343831 3739367d };
+== keyboard resumed, back in Safari 11:30:47
+733
+marker lines: 1
+{"timestamp":"2026-12-29T11:30:44Z","writer":"<KBD>","raw":"marqueur 1441 le code du portail est quatre deux sept et que il faut le donner à Camille avant ce soir parce que elle arrive la première","id":"F6251BD4-4024-487D-A2E6-DB0F98E0DBB2","metrics":{"targetLanguage":"fr","timings":{"postprocessMs":0,"preprocessMs":14961,"engineMs":33},"latencyMs":15003,"mode":"natural","polishedCharCount":136,"outcome":"cancelled","languageResolution":{"targetSource":"proportion","keyboardLanguage":"fr","sttLanguageCode":"fr","languageMix":{"fr":1},"sttLanguageIsEffective":false,"transcriptionMode":"followKeyboard"},"rawCharCount":136,"detectedLanguage":"fr","sttEngine":"PK","engine":"passthrough","sttModelID":"parakeet-tdt-0.6b-v3"}}
+
+    "dictus.historyClearedAt" = "1798543841.755139";
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "marqueur 1441 le code du portail est quatre deux sept et que il faut le donner \\U00e0 C
+    "dictus.lastPolishedWasInserted" = 0;
+    "dictus.lastTranscriptionTimestamp" = "1798543828.695888";
+232-[2026-12-29T11:30:44Z] INFO    [transcription] <KBD> polishHandoff step=watchdog outcome=stage-stuck chars=136
+236-[2026-12-29T11:30:44Z] INFO    [transcription] <KBD> polishInsertionRefused reason=superseded ageMs=15012

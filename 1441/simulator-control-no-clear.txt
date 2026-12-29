@@ -1,0 +1,43 @@
+CONTROL. Same build, the history NOT cleared: the text is kept, as it should be.
+(The "after the clear" step below is only the time of the step: clearNumber stays 1.)
+
+Marker: marqueur 1471, handed over under number 1
+== keyboard suspended 12:41:38: journal      538 bytes, marker lines 0
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedClearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "marqueur 1461 le code du portail est quatre deux sept et que il faut le donner \\U00e0 C
+    "dictus.lastPolishedWasInserted" = 0;
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798548097;
+    "dictus.pendingDictation" = {length = 379, bytes = 0x7b227261 77223a22 6d617271 75657572 ... 2e393932 3131367d };
+    "dictus.recoveredTranscription" = "marqueur 1461 le code du portail est quatre deux sept et que il faut le donner \\U00e0 Cami
+    "dictus.recoveredTranscriptionClearNumber" = 1;
+    "dictus.recoveredTranscriptionStoredAt" = "1798548066.75654";
+== after the clear 12:41:45, keyboard still suspended: journal      538 bytes
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedClearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "marqueur 1461 le code du portail est quatre deux sept et que il faut le donner \\U00e0 C
+    "dictus.lastPolishedWasInserted" = 0;
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798548097;
+    "dictus.pendingDictation" = {length = 379, bytes = 0x7b227261 77223a22 6d617271 75657572 ... 2e393932 3131367d };
+    "dictus.recoveredTranscription" = "marqueur 1461 le code du portail est quatre deux sept et que il faut le donner \\U00e0 Cami
+    "dictus.recoveredTranscriptionClearNumber" = 1;
+    "dictus.recoveredTranscriptionStoredAt" = "1798548066.75654";
+== keyboard resumed, back in Safari 12:41:49: journal     1076 bytes, marker lines 1
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedClearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "marqueur 1471 le code du portail est quatre deux sept et que il faut le donner \\U00e0 C
+    "dictus.lastPolishedWasInserted" = 0;
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798548097;
+    "dictus.recoveredTranscription" = "marqueur 1471 le code du portail est quatre deux sept et que il faut le donner \\U00e0 Cami
+    "dictus.recoveredTranscriptionClearNumber" = 1;
+    "dictus.recoveredTranscriptionStoredAt" = "1798548105.93014";
+[2026-12-29T12:41:37Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=102
+[2026-12-29T12:41:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=1 action=afterPolish details=mb=31
+[2026-12-29T12:41:45Z] INFO    [transcription] <KBD> polishInsertionRefused reason=off-screen ageMs=7937
+[2026-12-29T12:41:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=1 action=finishedNoInsert details=mb=31

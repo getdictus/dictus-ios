@@ -1,0 +1,31 @@
+DictusCore, swift test, at 3335bcd07 (same files as d73a3cd3e). Touched classes, then the total of the whole suite.
+
+Test Case '-[DictusCoreTests.ClearedDictationTests testAClaimedDictationIsTypedOnceThenGoes]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAClaimIsLeftForAsLongAsItsPolishMayTake]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAClearCutShortLeavesTheButtonAndASecondOneFinishes]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAClockSetBackAfterTheClearDoesNotBringTheTextBack]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAClockSetBackDoesNotCostTheNextDictation]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAClockSetBackDuringTheFiveSecondsLeavesTheHandOff]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAHandOffIsLeftFiveSecondsThenGoes]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAJournalLineWrittenDuringTheClearGoesAtTheNextPrune]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testAKeyboardTypesATextFromBeforeTheClearForFiveSecondsOnly]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testARefusalWrittenDuringTheClearIsNeverOffered]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testARestartEndsTheFiveSeconds]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testATextOfAFinishedDictationGoesAtOnce]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testTheJournalKeepsNoDictationFromBeforeTheClear]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testTheNextDictationKeepsItsText]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.ClearedDictationTests testWithoutAClearNothingChanges]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testAClearChangesNoOtherEnding]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testAnInsertedDictationAddsNothingToTheContent]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testAnInsertedDictationKeepsTheOneSecondFlash]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testAParkedPillCanShowTheDeferredOutcome]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testARefusalAfterAClearDoesNotSayTheTextIsKept]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testARefusedInsertionIsKeptInDictus]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testARefusedInsertionMarksTheContentNotInserted]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testARefusedInsertionStaysLongerThanTheSuccessFlash]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testNothingProducedKeepsTheOrdinaryEnding]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testOnlyARefusalAlerts]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testStandbyToReadyIsStillRejectedForOrdinaryResults]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testTheDeferredOutcomeLeavesAnyOtherPhaseAlone]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LiveActivityReadyEndingTests testTheLogStillHasThreeValuesAndOnlyAnInsertionSaysInserted]' passed (0.000 seconds).
+	 Executed 5592 tests, with 9 tests skipped and 0 failures (0 unexpected) in 50.719 (50.966) seconds
