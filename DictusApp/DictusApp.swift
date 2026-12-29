@@ -903,8 +903,8 @@ struct DictusApp: App {
                 break
             }
 
-            // iOS can deliver the URL long after the tap, or after its ✕ (#1393). Dictus is in
-            // front by now and stays there, but nothing starts.
+            // iOS can deliver the URL long after the tap, or after its ✕ (#1393), or while a retry
+            // runs (#933). Dictus is in front by now and stays there, but nothing starts.
             if coordinator.refusesDictateURL(intent: keyboardIntent) {
                 coordinator.endColdStartDisplay()
                 Self.hasBeenActive = true
