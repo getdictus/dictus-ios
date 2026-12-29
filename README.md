@@ -12,6 +12,8 @@ portrait, docked keyboard, iOS 26.5, slimmed with simslim. Debug builds, French 
 - `tests/cancelled-return.txt`: a held return UIKit cancels, on #1435's head, on that head without its reset, and with
   the fix (`d4166b94d`, which only adds this test to `b90bd0caa`).
 - `tests/rebased-*.txt`: the runs on `66cdc13e9`, the branch moved to develop `c81737ec7`.
+- `tests/slid-over-tab-red.txt`, `tests/slid-over-tab-green-*.txt`: a held return slid over Tab, without its fix
+  (`1e99df986`) then with it (`45d19fac9`, the whole class on both devices).
 - `removed-no-other-use.txt`: the search for each removed name, before and after.
 - `harness/`: the host app and the scripts. Gestures are played with `axe`.
 

@@ -1,0 +1,8 @@
+testAHeldReturnSlidOverTabTriggersNoHold on 1e99df986, the test without the fix. iPad Air 11", iOS 26.5
+DictusAppTests/KeyGridWidthTests.swift:1601: error: -[DictusAppTests.KeyGridWidthTests testAHeldReturnSlidOverTabTriggersNoHold] : XCTAssertEqual failed: ("[DictusAppTests.KeyType.tab]") is not equal to ("[]") - back on return
+DictusAppTests/KeyGridWidthTests.swift:1601: error: -[DictusAppTests.KeyGridWidthTests testAHeldReturnSlidOverTabTriggersNoHold] : XCTAssertEqual failed: ("[DictusAppTests.KeyType.tab, DictusAppTests.KeyType.tab]") is not equal to ("[]") - cancelled on Tab
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnSlidOverTabTriggersNoHold]' failed (2.002 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 2.002 (2.004) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 2.002 (2.005) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 2.002 (2.005) seconds
+** TEST EXECUTE FAILED **
