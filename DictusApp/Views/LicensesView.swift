@@ -10,14 +10,15 @@ import DictusCore
 /// Placing them in Settings > A propos > Licences follows the standard iOS
 /// convention (e.g., Settings > General > Legal & Regulatory).
 ///
-/// All 19 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio,
+/// All 20 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio,
 /// FrequencyWords, German wordlist, giellakbd-ios, Google Books Ngram, Google Books Ngram
-/// Corpus, Grammalecte, Hex, Lexique 3.83,
-/// Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data and CLDR, VivaDicta, WhisperKit,
-/// Wikidata. FluidAudio uses Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open
-/// Font License, the German wordlist and Wikidata CC0 1.0, both Google Books Ngram entries
-/// CC BY 3.0, FrequencyWords and Lexique 3.83 CC BY-SA 4.0, Grammalecte MPL 2.0, RLA-ES
-/// MPL 1.1, SCOWL its own notice, the Unicode data the Unicode licence; all others use MIT.
+/// Corpus, Grammalecte, Hex, Lexique 3.83, Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data
+/// and CLDR, VivaDicta, WhisperKit, Wikidata, Wikimedia projects. FluidAudio uses Apache 2.0,
+/// Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open Font License, the German wordlist and
+/// Wikidata CC0 1.0, both Google Books Ngram entries CC BY 3.0, FrequencyWords and Lexique 3.83
+/// CC BY-SA 4.0, the Wikimedia projects CC BY-SA 4.0,
+/// CC BY 4.0 and CC BY 2.5, Grammalecte MPL 2.0, RLA-ES MPL 1.1, SCOWL its own notice, the
+/// Unicode data the Unicode licence; all others use MIT.
 ///
 /// The two Google Books entries credit two different routes to the same corpus (#1143):
 /// "Google Books Ngram" is the Hex models (*.hextm) and the English word list, built from
@@ -37,6 +38,8 @@ import DictusCore
 ///
 /// Wikidata is the source of the brand names swipe typing reads (`SwipeBrands`, #1090). CC0
 /// asks for no attribution; it is credited anyway, as the German wordlist is.
+///
+/// The Wikimedia projects are another source of the next-word models, through tools/ngram_builder.py (#1430).
 ///
 /// Nemotron 3.5 ASR is a MODEL, not code (#558): NVIDIA's weights, converted to Core ML by
 /// FluidInference and downloaded by the user from HuggingFace. It is listed because its
@@ -213,6 +216,13 @@ struct LicensesView: View {
                     license: Self.wikidataNotice
                 )
 
+                licenseBlock(
+                    name: "Wikimedia projects",
+                    author: "Wikimedia contributors",
+                    url: "https://dumps.wikimedia.org/other/cirrussearch/",
+                    license: Self.wikimediaNotice
+                )
+
                 Spacer(minLength: 32)
             }
             .padding()
@@ -296,6 +306,33 @@ struct LicensesView: View {
         from Wikidata (https://www.wikidata.org), queried on 2026-11-27 at \
         https://query.wikidata.org/sparql. Wikidata's data is dedicated to the public domain \
         under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+        """
+
+    private static let wikimediaNotice = """
+        The keyboard's next-word prediction and word-split models (fr_ngrams.dict, \
+        en_ngrams.dict, es_ngrams.dict, de_ngrams.dict) are derived in part from the text of \
+        the French, English, Spanish and German editions of Wikinews \
+        (https://www.wikinews.org), Wikiquote (https://www.wikiquote.org), Wikibooks \
+        (https://www.wikibooks.org) and Wikivoyage (https://www.wikivoyage.org), by their \
+        contributors, taken from the Wikimedia search dumps of 2025-12-29.
+
+        Wikiquote, Wikibooks and Wikivoyage text is licensed under the Creative Commons \
+        Attribution-ShareAlike 4.0 International License \
+        (https://creativecommons.org/licenses/by-sa/4.0/).
+
+        Wikinews text is licensed under the Creative Commons Attribution 2.5 License \
+        (https://creativecommons.org/licenses/by/2.5/). Recent text is under the Creative \
+        Commons Attribution 4.0 International License \
+        (https://creativecommons.org/licenses/by/4.0/) in English and Spanish, and under the \
+        Creative Commons Attribution-ShareAlike 4.0 International License in French. Text \
+        published before 2005-09-25 (2005-09-24 in French) is in the public domain.
+
+        Changes: up to 50,000 pages per language were split into words and lowercased, and \
+        only counts of two- and three-word sequences seen at least twice were kept. The \
+        counts were merged with those from other sources, capped at 16 next words per entry, \
+        limited to the 50,000 one-word and 30,000 two-word entries with the highest total \
+        counts, rescaled to scores, and converted to Dictus's NGRM v1 format. The build is \
+        tools/ngram_builder.py in the Dictus repository.
         """
 
     private static let hexNotice = """

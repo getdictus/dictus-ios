@@ -389,6 +389,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugTrackpadApplePace") { KeyboardFeatureSettings().trackpadApplePace = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
@@ -421,6 +422,7 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
+    /// - `DictusDebugTrackpadApplePace`: the trackpad goes at Apple's pace (#1279).
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
     /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
     /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
@@ -592,6 +594,11 @@ struct DictusApp: App {
                         // stay until the app happens to record a polish event itself.
                         // Off the main actor: the file coordinator blocks its thread.
                         Task.detached(priority: .utility) { PolishEventStore.pruneOldEntries() }
+                        // And the recordings of failed dictations: those whose text is
+                        // already saved, then those past their seven days (#933).
+                        FailedRecordingStore.shared.deleteTranscribed(
+                            isInHistory: TranscriptionHistoryStore.shared.isOnDisk(id:))
+                        FailedRecordingStore.shared.deleteExpired()
                     case .inactive:
                         PersistentLog.log(.appWillResignActive)
                     case .background:
@@ -896,6 +903,14 @@ struct DictusApp: App {
                 break
             }
 
+            // iOS can deliver the URL long after the tap, or after its ✕ (#1393). Dictus is in
+            // front by now and stays there, but nothing starts.
+            if coordinator.refusesDictateURL(intent: keyboardIntent) {
+                coordinator.endColdStartDisplay()
+                Self.hasBeenActive = true
+                return
+            }
+
             // Did this dictation take the foreground away from the app the user was
             // typing in? Two shapes do — a true cold start, where the URL launched the
             // process, and an engine-dead restart, where the process was alive but its
@@ -1031,6 +1046,9 @@ extension Notification.Name {
     static let dictusKeyboardPreparationRequested = Notification.Name(
         "DictusKeyboardPreparationRequested"
     )
+
+    /// Posted when the dictation « Dictée en cours » was shown for will not start (#1393).
+    static let dictusColdStartRefused = Notification.Name("DictusColdStartRefused")
 
     /// Posted by a `ModelManager` whenever a model's preparation state or download
     /// progress changes, so the other instance in this process draws the same thing

@@ -32,14 +32,12 @@ extension KeySound {
         case .backspace:
             return .delete
 
-        case .shift, .symbols, .shiftSymbols, .spacebar, .returnkey, .keyboard,
-             .keyboardMode, .splitKeyboard, .normalKeyboard,
-             .sideKeyboardLeft, .sideKeyboardRight:
+        case .shift, .caps, .symbols, .shiftSymbols, .spacebar, .returnkey, .keyboard,
+             .keyboardMode:
             return .modifier
 
-        case .spacer, .caps:
-            // Spacer is a layout element and caps is reached through double-tap shift;
-            // neither ever played a sound.
+        case .spacer:
+            // A layout element, not a key.
             return nil
         }
     }

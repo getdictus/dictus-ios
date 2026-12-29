@@ -78,6 +78,9 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
+        /// An experiment (#1279, Pierre, 2026-12-16): off, on the Experiments menu only (test
+        /// builds), until a device test says fast drags and slants feel like Apple's.
+        public static let trackpadApplePace = false
         /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
         /// plane, still to be checked on a device.
         public static let duoKeyPlane = false
@@ -182,6 +185,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
     }
 
+    /// The user's choice only. Whether it acts is `isTrackpadApplePaceEffective`.
+    public var trackpadApplePace: Bool {
+        get { bool(SharedKeys.keyboardTrackpadApplePace, default: Defaults.trackpadApplePace) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadApplePace) }
+    }
+
     /// The user's choice only. Whether it acts is `isDuoKeyPlaneEffective`.
     public var duoKeyPlane: Bool {
         get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
@@ -219,6 +228,18 @@ public struct KeyboardFeatureSettings {
         stored: Bool, in configuration: BuildConfiguration = .current
     ) -> Bool {
         alwaysOnInRelease(stored, in: configuration)
+    }
+
+    /// Whether the space-bar trackpad goes at Apple's pace (#1279, `TrackpadCursor.Pace.apple`):
+    /// its Experiments switch, off by default, the user's choice in Debug and TestFlight builds
+    /// and its default in the App Store build, as every Experiments switch
+    /// (`ExperimentsMenu.value`). Off, the trackpad moves as develop did before the switch
+    /// existed (`TrackpadCursor.Pace.hex`).
+    ///
+    /// WHY the Experiments menu and not `offInRelease`: the feel of a fast drag is judged on a
+    /// device, on a TestFlight build, where an `offInRelease` switch would do nothing.
+    public var isTrackpadApplePaceEffective: Bool {
+        ExperimentsMenu.value(trackpadApplePace, default: Defaults.trackpadApplePace, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store

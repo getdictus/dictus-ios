@@ -38,5 +38,23 @@ extension DictationCoordinator {
         ))
         return samples
     }
+
+    /// Failures `-DictusDebugFailTranscriptions <count>` still owes this launch.
+    private static var failuresLeft = UserDefaults.standard.integer(forKey: "DictusDebugFailTranscriptions")
+
+    /// `-DictusDebugFailTranscriptions <count>` on the launch line makes the first `count`
+    /// transcriptions of this launch throw what Whisper Turbo throws on the iPad Pro M4
+    /// (#931), after a real recording and in place of the engine call. The next ones run.
+    ///
+    /// Unlike `-DictusDebugInjectDictationFailure`, which plays the ending alone, this one
+    /// goes through the recording and the whole of `stopDictation` (#933).
+    static func throwInjectedTranscriptionFailure() throws {
+        guard failuresLeft > 0 else { return }
+        failuresLeft -= 1
+        PersistentLog.log(.dictationFailed(error: "injected transcription failure (left=\(failuresLeft))"))
+        throw NSError(domain: "com.apple.CoreML", code: 0, userInfo: [
+            NSLocalizedDescriptionKey: "Unable to compute the asynchronous prediction using ML Program"
+        ])
+    }
 }
 #endif

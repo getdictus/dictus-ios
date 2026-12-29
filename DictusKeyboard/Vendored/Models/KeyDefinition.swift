@@ -21,10 +21,6 @@ public enum KeyType: Codable, Hashable {
     case shiftSymbols
     case keyboard
     case keyboardMode
-    case splitKeyboard
-    case normalKeyboard
-    case sideKeyboardLeft
-    case sideKeyboardRight
     case comma
     case fullStop
     case tab
@@ -69,9 +65,6 @@ public enum KeyType: Codable, Hashable {
             raw = RawKeyType(id: "_caps", name: nil, alternate: nil)
         case .keyboardMode:
             raw = RawKeyType(id: "_keyboardMode", name: nil, alternate: nil)
-        default:
-            try encoder.encodeNil()
-            return
         }
 
         try encoder.encode(raw)
@@ -121,7 +114,7 @@ public enum KeyType: Codable, Hashable {
 
     var triggersOnTouchDown: Bool {
         switch self {
-        case .shift, .backspace, .symbols, .shiftSymbols:
+        case .shift, .caps, .backspace, .symbols, .shiftSymbols:
             return true
         default:
             return false
@@ -190,15 +183,6 @@ public struct KeyDefinition: Codable {
         self.size = size
     }
 
-    init(input: RawKeyDefinition, alternate: String? = nil, spaceName: String, returnName: String) {
-        if input.id == alternate {
-            type = KeyType(string: input.id, alternate: nil, spaceName: spaceName, returnName: returnName)
-        } else {
-            type = KeyType(string: input.id, alternate: alternate, spaceName: spaceName, returnName: returnName)
-        }
-        size = CGSize(width: input.width, height: input.height)
-    }
-
     public func accessibilityLabel(for page: KeyboardPage) -> String? {
         switch self.type {
         case let .input(keyText, _):
@@ -209,6 +193,11 @@ public struct KeyDefinition: Codable {
             return NSLocalizedString("accessibility.backspace", comment: "")
         case .shift:
             return NSLocalizedString("accessibility.shift", comment: "")
+        case .caps:
+            // Dictus (#1355): the iPad's caps lock and tab keys.
+            return NSLocalizedString("accessibility.capsLock", comment: "")
+        case .tab:
+            return NSLocalizedString("accessibility.tab", comment: "")
         case .keyboardMode:
             // Dictus (#934): the iPad hide-keyboard key.
             return NSLocalizedString("accessibility.hideKeyboard", comment: "")

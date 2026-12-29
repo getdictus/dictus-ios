@@ -37,7 +37,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 22 features first, then their 162 sub-features (in the order of the feature files), then the 65 screens of [screens.md](screens.md) — 249 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 22 features first, then their 165 sub-features (in the order of the feature files), then the 67 screens of [screens.md](screens.md) — 254 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -77,9 +77,13 @@ Every ID in this map, in one table: the 22 features first, then their 162 sub-fe
 | `app.card-hover` | Gratuit | oui |
 | `dictation.start-in-app` | Gratuit | non |
 | `dictation.copy-last` | Gratuit | non |
+| `dictation.retry-failed` | Gratuit | non |
+| `dictation.recovered-text` | Gratuit | non |
 | `dictation.download-prompt` | Gratuit | non |
 | `dictation.from-widget` | Gratuit | non |
 | `dictation.microphone` | Gratuit | non |
+| `dictation.microphone-in-use` | Gratuit | non |
+| `dictation.hesitations` | Gratuit | non |
 | `return.swipe-back` | Gratuit | oui |
 | `return.auto-return` | Gratuit | oui |
 | `stats.home-figure` | Gratuit | non |
@@ -94,6 +98,7 @@ Every ID in this map, in one table: the 22 features first, then their 162 sub-fe
 | `models.languages` | Gratuit | non |
 | `models.preparation` | Gratuit | non |
 | `models.ipad-grid` | Gratuit | non |
+| `models.compare` | Gratuit | non |
 | `models.device-gating` | Gratuit | non |
 | `polish.toggle` | Gratuit | oui |
 | `polish.clean-up` | Gratuit | oui |
@@ -144,6 +149,7 @@ Every ID in this map, in one table: the 22 features first, then their 162 sub-fe
 | `typing.refused-correction` | Gratuit | non |
 | `typing.auto-full-stop` | Gratuit | non |
 | `typing.accents` | Gratuit | non |
+| `typing.accents-ipad` | Gratuit | non |
 | `typing.dead-keys` | Gratuit | non |
 | `typing.autocorrect-toggle` | Gratuit | non |
 | `typing.contacts-and-replacements` | Gratuit | non |
@@ -156,6 +162,8 @@ Every ID in this map, in one table: the 22 features first, then their 162 sub-fe
 | `typing.delete-swipe` | Gratuit | non |
 | `learned-words.learn` | Gratuit | non |
 | `learned-words.casing` | Gratuit | non |
+| `learned-words.list` | Gratuit | non |
+| `learned-words.forget-one` | Gratuit | non |
 | `learned-words.reset` | Gratuit | non |
 | `typing.swipe-gesture` | Gratuit | non |
 | `typing.swipe-trail` | Gratuit | non |
@@ -250,8 +258,10 @@ Every ID in this map, in one table: the 22 features first, then their 162 sub-fe
 | `app.history.detail` | Pro | non |
 | `app.models` | Gratuit | non |
 | `app.models.ipad-grid` | Gratuit | non |
+| `app.models.compare` | Gratuit | non |
 | `app.models.languages` | Gratuit | non |
 | `app.models.loading` | Gratuit | non |
+| `app.models.loading.failed` | Gratuit | non |
 | `app.settings` | Gratuit | non |
 | `app.settings.appearance` | Pro | non |
 | `app.settings.app-icon` | Pro | non |

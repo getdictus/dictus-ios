@@ -263,8 +263,12 @@ public final class AdaptiveTouch {
         }
         sync(keys)
         guard let geometry else { return spans.untracked() }
-        spans.typed(AdaptiveTouchTap(x: Float(point.x), y: Float(point.y), letter: first, usable: !slid),
-                    geometry: geometry.key, now: clock())
+        // The decoder reads « é » from a key of its own on « e »'s centre: that is no measured
+        // tap, and the real one says nothing about where « e » is aimed at (#1355).
+        let elsewhere = keys.tap(letter, at: point) != point
+        var tap = AdaptiveTouchTap(x: Float(point.x), y: Float(point.y), letter: first, usable: !slid && !elsewhere)
+        tap.onAnotherKey = elsewhere
+        spans.typed(tap, geometry: geometry.key, now: clock())
     }
 
     /// Backspace is about to delete the last character of `before`.

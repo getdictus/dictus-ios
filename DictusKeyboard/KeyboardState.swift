@@ -386,7 +386,8 @@ class KeyboardState: ObservableObject {
 
     /// Tracks when waveform energy was last refreshed from App Group.
     /// Used by the watchdog to detect stale states (no updates for 5s).
-    private var lastWaveformUpdate: Date = Date()
+    /// Not `private`, so a hosted test makes it old instead of waiting (#1393).
+    var lastWaveformUpdate: Date = Date()
 
     /// When set, the watchdog uses a longer threshold (15s) to account for
     /// the app→keyboard transition during cold start. The app needs time to
@@ -495,6 +496,8 @@ class KeyboardState: ObservableObject {
         defaults.removeObject(forKey: SharedKeys.recordingHeartbeat)
         defaults.removeObject(forKey: SharedKeys.waveformEnergy)
         defaults.removeObject(forKey: SharedKeys.recordingElapsedSeconds)
+        // An app iOS killed never cleared it, and a headset's name is often its owner's (#1327).
+        MicrophoneInUse.publish(nil, in: defaults)
         defaults.set(false, forKey: SharedKeys.coldStartActive)
         defaults.synchronize()
         DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
@@ -528,7 +531,10 @@ class KeyboardState: ObservableObject {
             // watchdog's own is unreachable — the reset below lands first and the guard
             // above then stops the timer. That is defect 1 of the device run in one
             // sentence, and it is why the two numbers are now coupled on purpose.
-            if self.reconcileIfOrphaned(source: "keyboard-watchdog") { return }
+            //
+            // First, a request that is over: resumed late, this tick can run before the 500 ms
+            // callback (#1393).
+            if self.leavesRequestThatIsOver() || self.reconcileIfOrphaned(source: "keyboard-watchdog") { return }
 
             // During cold start, the app transitions foreground→background while
             // setting up audio. Waveform data may not flow for ~10s. Use 15s threshold.
@@ -714,7 +720,11 @@ class KeyboardState: ObservableObject {
         if reconcileIfOrphaned(source: "keyboard-refresh") { return }
 
         if let rawStatus = defaults.string(forKey: SharedKeys.dictationStatus),
-           let status = DictationStatus(rawValue: rawStatus) {
+           let stored = DictationStatus(rawValue: rawStatus) {
+            // A request that is over reads as `idle` (#1393). Here only: writing `idle` to the
+            // App Group could end a newer request, or the dictation DictusApp just started.
+            let isOver = stored == .requested && !KeyboardDictationRequest.mayTakeUp(in: defaults)
+            let status = isOver ? .idle : stored
             // The `.ready` DictusApp writes when it hands a dictation over is true
             // about the app and false about the dictation, which is not over until
             // this process has typed it (#361). See `holdsHandoffStage(against:)`.
@@ -1501,6 +1511,9 @@ class KeyboardState: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self = self else { return }
             let elapsedMs = Int(Date().timeIntervalSince(darwinPostTime) * 1000)
+            // iOS can hold this callback while the keyboard is suspended: back to the keys if the
+            // request is over by now (#1393).
+            self.leavesRequestThatIsOver()
             if self.dictationStatus == .requested {
                 if let deferral = self.preparationDeferral() {
                     self.forceResetToIdle()
@@ -1645,6 +1658,18 @@ private extension KeyboardState {
             heartbeatAgeMs: reading.heartbeatAgeMs
         )
         return true
+    }
+
+    /// Stop waiting for a request that is over, in silence and without writing to the App Group
+    /// (#1393).
+    ///
+    /// Returns whether the wait ended. It has not when the shared status is missing or
+    /// unreadable: the watchdog must then go on, or « Démarrage… » would never end.
+    @discardableResult
+    func leavesRequestThatIsOver() -> Bool {
+        guard dictationStatus == .requested, !KeyboardDictationRequest.mayTakeUp(in: defaults) else { return false }
+        refreshFromDefaults()
+        return dictationStatus != .requested
     }
 
     /// Give up on the current dictation, leave both sides consistent, and tell the

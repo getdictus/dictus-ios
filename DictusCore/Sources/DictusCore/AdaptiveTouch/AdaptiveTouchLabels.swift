@@ -24,6 +24,9 @@ public struct AdaptiveTouchTap: Equatable {
     public var letter: Character
     /// False when the touch slid onto its key: its point says nothing about where you aim.
     public var usable: Bool
+    /// True when the letter has no key of its own here and was typed on another one, the 13"
+    /// iPad's « é » beside « e » (#1355): neither this tap nor one it replaced aimed at that letter.
+    public var onAnotherKey = false
     public var erasedX: Float = 0
     public var erasedY: Float = 0
     public var erasedLetter: Character?
@@ -135,11 +138,12 @@ public struct AdaptiveTouchSpans: Equatable {
         }
         var tap = tap
         if let i = erased.lastIndex(where: { $0.position == word.count }) {
-            let gone = erased[i].tap
-            tap.erasedX = gone.x
-            tap.erasedY = gone.y
-            tap.erasedLetter = gone.letter
-            erased.remove(at: i)
+            let gone = erased.remove(at: i).tap
+            if !tap.onAnotherKey {
+                tap.erasedX = gone.x
+                tap.erasedY = gone.y
+                tap.erasedLetter = gone.letter
+            }
         }
         word.append(tap)
     }

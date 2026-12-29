@@ -26,8 +26,13 @@ import Foundation
 /// taps ✕ is not always the instance that tapped the mic.
 public enum KeyboardDictationRequest {
 
+    /// How long a request can be taken up, by the keyboard and by DictusApp (#1393). Above the
+    /// 15 s the keyboard's watchdog gives a cold start.
+    public static let lifetime: TimeInterval = 30
+
     /// Mark a new dictation as requested under `requestID`, then write `requested`.
-    public static func markRequested(in defaults: UserDefaults, requestID: String) {
+    public static func markRequested(in defaults: UserDefaults, requestID: String, now: Date = Date()) {
+        defaults.set(now.timeIntervalSince1970, forKey: SharedKeys.keyboardRequestedAt)
         defaults.set(requestID, forKey: SharedKeys.keyboardRequestID)
         defaults.set(DictationStatus.requested.rawValue, forKey: SharedKeys.dictationStatus)
         defaults.synchronize()
@@ -47,6 +52,16 @@ public enum KeyboardDictationRequest {
         }
         defaults.set(true, forKey: SharedKeys.cancelRequested)
         defaults.synchronize()
+    }
+
+    /// Whether the latest request may still start a dictation (#1393): not the one ✕ was tapped
+    /// on, and at most `lifetime` old. One with no date, or a date in the future, is too old.
+    public static func mayTakeUp(in defaults: UserDefaults, now: Date = Date()) -> Bool {
+        defaults.synchronize()
+        guard let latest = latestRequestID(in: defaults), latest != cancelledRequestID(in: defaults),
+              let requestedAt = defaults.object(forKey: SharedKeys.keyboardRequestedAt) as? Double
+        else { return false }
+        return (0...lifetime).contains(now.timeIntervalSince1970 - requestedAt)
     }
 
     /// The id of the keyboard's latest mic tap, or `nil` when none was written.

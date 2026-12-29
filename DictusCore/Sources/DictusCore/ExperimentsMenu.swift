@@ -23,7 +23,8 @@ import Foundation
 /// documented. Every doubt (no receipt URL, a name StoreKit does not use, nothing recorded)
 /// reads as the App Store: the menu is hidden and the switches are at their default.
 ///
-/// WHO GOES THROUGH IT: no switch at the moment; it stays for the next one. The dictation
+/// WHO GOES THROUGH IT: the keyboard's trackpad pace (#1279,
+/// `KeyboardFeatureSettings.isTrackpadApplePaceEffective`). The dictation
 /// stats (#728) and the Pro accent colours (#1186) went through it until their switches were
 /// removed (Pierre, 2026-12-18), numbers in digits (#1068) until 2026-12-21, and the app's
 /// « iPad layout » (#1174) until 2026-12-23, when every iPad got it (#1346).
