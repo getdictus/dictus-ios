@@ -1,8 +1,8 @@
 #!/bin/bash
-# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV REVIEWED4_REV REVIEWED5_REV WORK — run the release script at BEFORE_REV (before
-# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV, REVIEWED4_REV, REVIEWED5_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
+# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV REVIEWED4_REV REVIEWED5_REV REVIEWED6_REV WORK — run the release script at BEFORE_REV (before
+# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV, REVIEWED4_REV, REVIEWED5_REV, REVIEWED6_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
 set -u
-REPO=$1 REV=$2 REVIEWED1=$3 REVIEWED2=$4 REVIEWED3=$5 REVIEWED4=$6 REVIEWED5=$7 WORK=$8
+REPO=$1 REV=$2 REVIEWED1=$3 REVIEWED2=$4 REVIEWED3=$5 REVIEWED4=$6 REVIEWED5=$7 REVIEWED6=$8 WORK=$9
 BENCH=$(cd "$(dirname "$0")" && pwd)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
@@ -201,18 +201,19 @@ case_E() { # $2 newer fork PRs before the open release PR, which is at another c
 
 # The review of the follow-up. $1 is reviewed (the defect shows) or after (fixed).
 paste() { # bash|zsh COMMANDS — paste them in an interactive shell, exactly as they are
-  local sh="bash --norc --noprofile -i"; [ "$1" = bash ] || sh="zsh -f -i"
+  local sh="bash --norc --noprofile -i"; [ "$1" = bash ] || sh="zsh -f -i +o promptsp"
   [ -n "$2" ] && [ "$(git remote get-url --push origin)" = "$BARE" ] && [ "$(command -v gh)" = "$BENCH/bin/gh" ] || { echo "=== BAD: no commands, or origin or gh is not the local one"; BAD=1; return; }
   echo "--- pasted in $1:"; printf '%s\n' "$2"; echo "--- output:"
-  printf '%s\n' "$2" | HOME=$D HISTFILE=/dev/null PS1='$ ' PS2='> ' BASH_SILENCE_DEPRECATION_WARNING=1 $sh 2>&1; echo
+  printf '%s\n' "$2" | HOME=$D HISTFILE=/dev/null COLUMNS=500 LC_ALL=${PASTE_LC:-en_US.UTF-8} PS1='$ ' PS2='> ' BASH_SILENCE_DEPRECATION_WARNING=1 $sh 2>&1 | tr -d '\r'; echo
 }
 printed() { awk '/^    git fetch origin/{p=1} p; /git push origin develop/{p=0}' "$D/out"; }
 pasted() { if [ "$1" = reviewed ]; then note "$(calls RELEASED)" 1 "releases created by the pasted commands"; else published no; fi; }
 case_F() { # the tag push is refused
   export MOVE_BEFORE_MERGE=1; merge_fails "$1" "next-F-$2"; published no
   printf '#!/bin/sh\ncase "$1" in refs/tags/v*) echo "tag refused (fake)"; exit 1 ;; esac\n' >"$BARE/hooks/update"; chmod +x "$BARE/hooks/update"
-  paste "$2" "$(printed)"; pasted "$1"
+  paste "$2" "$(message)"; pasted "$1"
 }
+message() { awk '/^error: /{p=1} /^--- exit code/{exit} p' "$D/out"; } # all the script says after the merge
 case_G() { export MERGE_ERROR=1 STATE_UNREADABLE=1; merge_fails "$1" "next-G-$2"; published no; paste "$2" "$(printed)"; pasted "$1"; } # placeholder left as it is
 case_H() { # the same commands with the merge commit filled in: they do finish the release
   export MERGE_ERROR=1 STATE_UNREADABLE=1; merge_fails after "next-H-$1"; local c; c=$(jq -r .pr.merge_commit "$GH_STATE/state.json")
@@ -229,6 +230,52 @@ case_J() { # OPEN, and GitHub merges just after that answer
 }
 case_K() { export REFUSE_MERGE=1; merge_fails "$1" next-K; expect unmerged; if [ "$1" = reviewed ]; then says 1 "Not merged"; note "$(calls 'pr view')" 1 "reads of the state"; else maybe; fi; } # OPEN three times
 
+# merged_untested: everything it prints is pasted, words included. The wait is the real
+# wait-for.sh, asking the fake gh. $1 is reviewed or after.
+watch_pushes() { printf '#!/bin/sh\necho "PUSH $1" >>"%s"\n' "$GH_STATE/calls.log" >"$BARE/hooks/update"; chmod +x "$BARE/hooks/update"; }
+untested() { # reviewed|after NAME SHELL — nothing has been published when the paste starts
+  export MOVE_BEFORE_MERGE=1; merge_fails "$1" "next-$2-$3"; published no; cmp "$REPO/scripts/wait-for.sh" scripts/wait-for.sh || BAD=1
+  watch_pushes; paste "$3" "$(message)" >"$D/pasted"; cat "$D/pasted"
+}
+answered() { note "$(grep -cE -- "^[\$> ]*$1" "$D/pasted")" 1 "lines of wait-for.sh with \"$1\""; }
+stopped() { note "$(calls PUSH), $(calls RELEASED)" "0, 0" "pushes, releases"; published no; }
+all_done() {
+  note "$(grep -oE 'MAIN CI READ: success|PUSH .*|RELEASED .*' "$GH_STATE/calls.log" | tr '\n' ' ')" "MAIN CI READ: success PUSH refs/tags/v1.1 RELEASED v1.1 PUSH refs/heads/develop " "in this order"
+  RC=0; published yes; note "$(git -C "$BARE" rev-parse 'v1.1^{commit}')" "$(jq -r .pr.merge_commit "$GH_STATE/state.json")" "the tag is on the merge commit"
+}
+defect() { note "$(calls PUSH), $(calls RELEASED)" "2, 1" "pushes, releases, although the wait failed"; }
+case_L() { export MAIN_CI=failure; untested "$1" L "$2"; answered "RED: CI failure"; if [ "$1" = reviewed ]; then defect; else stopped; fi; }
+case_M() { # the wait starts 3 s before its time limit: BASH_ENV sets the clock of wait-for.sh
+  echo "SECONDS=3597" >"$WORK/clock-$1-$2"; export MAIN_CI=pending
+  export MOVE_BEFORE_MERGE=1; merge_fails "$1" "next-M-$2"; published no; watch_pushes
+  BASH_ENV=$WORK/clock-$1-$2 paste "$2" "$(message)" >"$D/pasted"; cat "$D/pasted"
+  answered "TIMEOUT: 3600s, run 2001 is in_progress"; if [ "$1" = reviewed ]; then defect; else stopped; fi
+}
+case_N() { export MERGE_UNREADABLE=1; untested "$1" N "$2"; [ "$1" = reviewed ] || answered "USAGE: '<merge commit>' is neither"; stopped; }
+case_O() { untested after O "$1"; answered "EVENT: CI green, run 2001"; all_done; }
+case_P() { export MAIN_CI_HIDDEN=1; untested after P "$1"; answered "EVENT: CI green, run 2001"; note "$(grep -o 'MAIN CI READ: .*' "$GH_STATE/calls.log" | tr '\n' ' ')" "MAIN CI READ: no run yet MAIN CI READ: success " "reads"; all_done; }
+case_Q() { # maybe_merged prints the same bytes as before
+  local v s; D=$WORK/next-Q; mkdir "$D"
+  for s in "" OPEN; do for v in before after; do
+    { if [ $v = before ]; then git -C "$REPO" show "$REVIEWED6:scripts/promote-to-appstore.sh"; else cat "$REPO/scripts/promote-to-appstore.sh"; fi; } |
+      awk '/^(finish_by_hand|maybe_merged)\(\)/{p=1} p{print} p&&/^}/{p=0}' >"$D/$v.sh"
+    echo maybe_merged >>"$D/$v.sh"
+    N=7 VTAG=v1.1 PR_URL=https://github.example/pr/900 TESTED_MAIN=1111 COMMIT=2222 STATE=$s sh "$D/$v.sh" >"$D/$v-$s" 2>&1
+  done
+  cat "$D/after-$s"; [ -s "$D/after-$s" ] && cmp "$D/before-$s" "$D/after-$s" && echo "=== OK: the same $(wc -c <"$D/after-$s" | tr -d ' ') bytes, state read: ${s:-none}" || { echo "=== BAD: maybe_merged changed"; BAD=1; }; done
+}
+case_R() { # docs/GIT_WORKFLOW.md, "Doing it by hand". $3: refused|accepted, the push of the tag
+  setup "$1" "next-R-$2-$3"; git tag build/18 "$X"; git push -q origin build/18; watch_pushes
+  [ "$3" = accepted ] || printf '#!/bin/sh\ncase "$1" in refs/tags/v*) echo "tag refused (fake)"; exit 1 ;; esac\n' >"$BARE/hooks/update"
+  { if [ "$1" = reviewed ]; then git -C "$REPO" show "$REVIEWED:docs/GIT_WORKFLOW.md"; else cat "$REPO/docs/GIT_WORKFLOW.md"; fi; } |
+    awk '/^### Doing it by hand/{s=1} s&&/^```$/{exit} p{print} s&&/^```sh$/{p=1}' >"$D/block"
+  [ "$1" = reviewed ] || export PASTE_LC=C   # stricter: bash then mangles anything but ASCII
+  paste "$2" "$(cat "$D/block")"
+  if [ "$1" = reviewed ]; then note "$(calls RELEASED)" 1 "releases created although the tag push was refused"
+  elif [ "$3" = refused ]; then note "$(calls RELEASED)" 0 "releases created"; note "$(git -C "$BARE" tag -l 'v1.8.0' | wc -l | tr -d ' ')" 0 "tags v1.8.0 on origin"; note "$(git -C "$BARE" merge-base --is-ancestor main develop && echo yes || echo no)" no "back-merge"
+  else note "$(grep -oE 'PUSH .*|RELEASED .*' "$GH_STATE/calls.log" | tr '\n' ' ')" "PUSH refs/heads/main PUSH refs/tags/v1.8.0 RELEASED v1.8.0 PUSH refs/heads/develop " "in this order"; fi
+}
+
 # Every case has its own repositories and state, so they run at the same time and their output
 # is printed in order. The timed ones (o, p, q) start first; the others at most 14 at once,
 # because a busy Mac distorts the times.
@@ -236,7 +283,7 @@ PIDS=() TITLES=() CALLS=()
 run() { TITLES+=("$1"); shift; CALLS+=("$*"); } # TITLE FUNCTION ARGS...
 launch() { # INDEX
   local title=${TITLES[$1]} call
-  case "$title" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; reviewed4*) REVIEWED=$REVIEWED4 ;; reviewed5*) REVIEWED=$REVIEWED5 ;; *) REVIEWED=$REVIEWED1 ;; esac
+  case "$title" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; reviewed4*) REVIEWED=$REVIEWED4 ;; reviewed5*) REVIEWED=$REVIEWED5 ;; reviewed6*) REVIEWED=$REVIEWED6 ;; *) REVIEWED=$REVIEWED1 ;; esac
   read -r -a call <<<"${CALLS[$1]}"
   (echo "######## $title"; "${call[@]}"; echo; exit "$BAD") >"$WORK/$((100 + $1)).log" 2>&1 &
   PIDS+=($!)
@@ -303,6 +350,20 @@ for V in reviewed5 after; do
   run "$V / J. gh pr merge fails, the PR reads as open, then merged" case_J $A
   run "$V / K. gh pr merge fails, the PR reads as open three times" case_K $A
 done
+for SH in bash zsh; do
+  for V in reviewed6 after; do
+    A=$V; [ $V = after ] || A=reviewed
+    run "$V / L. all of merged_untested pasted in $SH, CI of the merge commit red" case_L $A $SH
+    run "$V / M. same in $SH, the wait for CI times out" case_M $A $SH
+    run "$V / N. same in $SH, merge commit not read" case_N $A $SH
+  done
+  run "after / O. same in $SH, CI green" case_O $SH
+  run "after / P. same in $SH, no CI run at the first read, then green" case_P $SH
+  run "after / R. the commands of GIT_WORKFLOW.md pasted in $SH, tag push refused" case_R after $SH refused
+  run "after / R. the commands of GIT_WORKFLOW.md pasted in $SH, tag push accepted" case_R after $SH accepted
+done
+run "reviewed6 / R. the commands of GIT_WORKFLOW.md pasted in bash, tag push refused" case_R reviewed bash refused
+run "after / Q. maybe_merged prints the same bytes as before" case_Q
 run "after / t. the merge commit cannot be read" case_t
 run "after / u. merged with one parent (squash)" case_u
 for I in "${!TITLES[@]}"; do case "${CALLS[$I]}" in case_[opq]*) launch "$I" ;; esac; done
@@ -313,6 +374,6 @@ for I in "${!TITLES[@]}"; do
   launch "$I"
 done
 for P in "${PIDS[@]}"; do wait "$P" || BAD=1; done
-cat "$WORK"/1??.log
+cat "$WORK"/[1-9][0-9][0-9].log
 if [ $BAD = 0 ]; then echo "ALL CASES AS EXPECTED (${#PIDS[@]})"; else echo "SOME CASES FAILED"; fi
 exit $BAD

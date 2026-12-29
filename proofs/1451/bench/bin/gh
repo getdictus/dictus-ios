@@ -113,7 +113,18 @@ elif A[:2] == ["release", "create"]:
     log("RELEASED " + A[2])
 elif A[0:1] == ["api"] and len(A) == 4 and A[2] == "--jq":
     p = A[1].replace("{owner}/{repo}", "getdictus/dictus-ios").replace("repos/getdictus/dictus-ios/actions/", "")
-    if p.startswith("workflows/ci.yml/runs?event=pull_request&head_sha="):
+    if p.startswith("workflows/ci.yml/runs?head_sha=") and p.endswith("&per_page=20"):
+        # what the real wait-for.sh asks for a full SHA: here, the push run of a commit of main
+        sha = p.split("head_sha=")[1].split("&")[0]
+        d["reads"] = d.get("reads", 0) + 1
+        if d["reads"] > int(os.environ.get("MAIN_CI_HIDDEN", 0)) and not any(r["head_sha"] == sha for r in d["runs"]):
+            ci = os.environ.get("MAIN_CI", "success")
+            d["runs"].append({"id": 2001, "created_at": tick(d), "event": "push", "head_branch": "main", "head_sha": sha,
+                              "path": ".github/workflows/ci.yml", "hidden": 0, "polls": 99999 if ci == "pending" else 0, "ios": ci, "run_conclusion": ci})
+        found = [view(r) for r in reversed(d["runs"]) if r["head_sha"] == sha]
+        log("MAIN CI READ: " + (str(found[0]["conclusion"] or found[0]["status"]) if found else "no run yet"))
+        save(d); jq({"workflow_runs": found})
+    elif p.startswith("workflows/ci.yml/runs?event=pull_request&head_sha="):
         if pr: time.sleep(float(os.environ.get("GH_DELAY", 0)))
         sha = p.split("head_sha=")[1].split("&")[0]
         out = [view(r) for r in reversed(d["runs"]) if not r["hidden"] and r["head_sha"] == sha]

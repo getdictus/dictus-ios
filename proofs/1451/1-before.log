@@ -1,12 +1,12 @@
 ######## reviewed4 / A. gh pr merge fails, but the PR is merged
-origin = WORK/w2/reviewed-next-A/origin.git
+origin = WORK/w4/reviewed-next-A/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : b562efb0a73e0b1420d783df5c2efa299dae6219
+→ commit     : 9d68b0231b0153e0322ddd9e86bd940c3236b8d3
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-A/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-A/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -19,7 +19,7 @@ failed to delete remote branch (fake error, after the merge)
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `b562efb0a73e0...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `9d68b0231b015...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -27,24 +27,24 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "b56...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "9d6...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit b562efb0a73e0b1420d783df5c2efa299dae6219
-MERGED b562efb0a73e0b1420d783df5c2efa299dae6219
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 9d68b0231b0153e0322ddd9e86bd940c3236b8d3
+MERGED 9d68b0231b0153e0322ddd9e86bd940c3236b8d3
 === OK: after the merge (exit 1): tag no, release no, back-merge no
 === OK: exit code 0: no
 
 ######## reviewed4 / B. same, and main had just moved
-origin = WORK/w2/reviewed-next-B/origin.git
+origin = WORK/w4/reviewed-next-B/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : aff8c767695d356b3d8a6bc66cf7aa563721fcfc
+→ commit     : 5810330861e241992e1dc910ce103468e386939d
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-B/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-B/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -57,7 +57,7 @@ failed to delete remote branch (fake error, after the merge)
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `aff8c767695d3...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `5810330861e24...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -65,26 +65,26 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "aff...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "581...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit aff8c767695d356b3d8a6bc66cf7aa563721fcfc
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 5810330861e241992e1dc910ce103468e386939d
 (someone pushes to main)
-MERGED aff8c767695d356b3d8a6bc66cf7aa563721fcfc
+MERGED 5810330861e241992e1dc910ce103468e386939d
 === OK: after the merge (exit 1): tag no, release no, back-merge no
 === OK: exit code 0: no
 === OK: lines with "is merged": 0
 
 ######## reviewed4 / C. gh pr merge fails, the PR is open
-origin = WORK/w2/reviewed-next-C/origin.git
+origin = WORK/w4/reviewed-next-C/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 8b7287a4a44a67123bd7952417a32ab9fee927f0
+→ commit     : 5810330861e241992e1dc910ce103468e386939d
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-C/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-C/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -97,7 +97,7 @@ At least 1 approving review is required (fake refusal)
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `8b7287a4a44a6...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `5810330861e24...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -105,23 +105,23 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "8b7...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "581...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 8b7287a4a44a67123bd7952417a32ab9fee927f0
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 5810330861e241992e1dc910ce103468e386939d
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 === OK: lines with "error:": 0
 
 ######## reviewed4 / D. gh pr merge fails after the merge, state unreadable
-origin = WORK/w2/reviewed-next-D-MERGE_ERROR/origin.git
+origin = WORK/w4/reviewed-next-D-MERGE_ERROR/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : fda995d60160cc7ae55d7ea962522ff40a597182
+→ commit     : 05b95fa836d99f144ecc7f726a81ff8593dcbfe6
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-D-MERGE_ERROR/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-D-MERGE_ERROR/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -134,7 +134,7 @@ failed to delete remote branch (fake error, after the merge)
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `fda995d60160c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `05b95fa836d99...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -142,26 +142,26 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "fda...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "05b...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit fda995d60160cc7ae55d7ea962522ff40a597182
-MERGED fda995d60160cc7ae55d7ea962522ff40a597182
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 05b95fa836d99f144ecc7f726a81ff8593dcbfe6
+MERGED 05b95fa836d99f144ecc7f726a81ff8593dcbfe6
 === OK: after the merge (exit 1): tag no, release no, back-merge no
 === OK: exit code 0: no
 === OK: lines with "Not merged": 0
 === OK: lines with "error:": 0
 
 ######## reviewed4 / D. gh pr merge fails without a merge, state unreadable
-origin = WORK/w2/reviewed-next-D-REFUSE_MERGE/origin.git
+origin = WORK/w4/reviewed-next-D-REFUSE_MERGE/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : fda995d60160cc7ae55d7ea962522ff40a597182
+→ commit     : f7792bed037403b1368640bfe83764d627b4cbdc
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-D-REFUSE_MERGE/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-D-REFUSE_MERGE/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -174,7 +174,7 @@ At least 1 approving review is required (fake refusal)
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `fda995d60160c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f7792bed03740...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -182,64 +182,64 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "fda...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f77...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit fda995d60160cc7ae55d7ea962522ff40a597182
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit f7792bed037403b1368640bfe83764d627b4cbdc
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 === OK: lines with "Not merged": 0
 === OK: lines with "error:": 0
 
 ######## reviewed4 / E. 30 newer fork PRs hide an open release PR at another commit
-origin = WORK/w2/reviewed-next-E-30/origin.git
+origin = WORK/w4/reviewed-next-E-30/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : fda995d60160cc7ae55d7ea962522ff40a597182
+→ commit     : f7792bed037403b1368640bfe83764d627b4cbdc
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-E-30/origin.git
- + e36e6a3...fda995d release/1.1 -> release/1.1 (forced update)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-E-30/origin.git
+ + 08bc1c1...f7792be release/1.1 -> release/1.1 (forced update)
 a pull request for branch "release/1.1" into branch "main" already exists:
 https://github.example/pr/900
 --- exit code: 1
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `fda995d60160c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f7792bed03740...
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 === OK: the release branch was overwritten
 
 ######## reviewed4 / E. 99 newer fork PRs, so 100 in all: the list may be cut
-origin = WORK/w2/reviewed-next-E-99/origin.git
+origin = WORK/w4/reviewed-next-E-99/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : fda995d60160cc7ae55d7ea962522ff40a597182
+→ commit     : f7792bed037403b1368640bfe83764d627b4cbdc
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-E-99/origin.git
- + e36e6a3...fda995d release/1.1 -> release/1.1 (forced update)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-E-99/origin.git
+ + 08bc1c1...f7792be release/1.1 -> release/1.1 (forced update)
 a pull request for branch "release/1.1" into branch "main" already exists:
 https://github.example/pr/900
 --- exit code: 1
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.baseRefName) \(...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `fda995d60160c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f7792bed03740...
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 === OK: the release branch was overwritten
 
 ######## reviewed5 / F. printed commands pasted in bash, the tag push is refused
-origin = WORK/w2/reviewed-next-F-bash/origin.git
+origin = WORK/w4/reviewed-next-F-bash/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : cfb19fdd32b7e55994984fe750641bb874950cfe
+→ commit     : 6daf7e706174a85aff10ea2af5465317d35f695d
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-F-bash/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-F-bash/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -248,15 +248,15 @@ EVENT: CI green, run 1002 (pull_request)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): success
 error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
-  merge commit : cf76441e07f668125e0961f94ef1531875a5860e
-  its parents  : 1470be80fd648d6448f232fdac008d5dfc586685 cfb19fdd32b7e55994984fe750641bb874950cfe
-  expected     : 207cbdaf0a28c193c293dca0c68805fefe98c973 cfb19fdd32b7e55994984fe750641bb874950cfe
+  merge commit : a958920ce927ca4a929a0cbcf76cc8aca318b13a
+  its parents  : 548dc154d455aed154fa9f4d1f2ef73941cf6a86 6daf7e706174a85aff10ea2af5465317d35f695d
+  expected     : 24b03b092d7ab68b74f8d23e4547b476346e941a 6daf7e706174a85aff10ea2af5465317d35f695d
   Nothing is tagged, no GitHub Release, main is not merged back into develop.
   Do not run this script again for build 7: it cannot resume a merged PR.
   Look at what is on main now, and wait for its CI:
-    scripts/wait-for.sh ci cf76441e07f668125e0961f94ef1531875a5860e
+    scripts/wait-for.sh ci a958920ce927ca4a929a0cbcf76cc8aca318b13a
   Green, and the content is right: finish by hand.
-    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" cf76441e07f668125e0961f94ef1531875a5860e && git push origin v1.1
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" a958920ce927ca4a929a0cbcf76cc8aca318b13a && git push origin v1.1
     gh release create v1.1 --title v1.1 --notes "Build 7."
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
   Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
@@ -264,7 +264,7 @@ error: https://github.example/pr/900 is merged, but it is not the merge that CI 
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `cfb19fdd32b7e...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `6daf7e706174a...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -272,53 +272,83 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "cfb...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "6da...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit cfb19fdd32b7e55994984fe750641bb874950cfe
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 6daf7e706174a85aff10ea2af5465317d35f695d
 (someone pushes to main)
-MERGED cfb19fdd32b7e55994984fe750641bb874950cfe
+MERGED 6daf7e706174a85aff10ea2af5465317d35f695d
 gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
-gh api repos/{owner}/{repo}/git/commits/cf76441e07f668125e0961f94ef1531875a5860e --jq [.parents[].sha] | join(" ")
+gh api repos/{owner}/{repo}/git/commits/a958920ce927ca4a929a0cbcf76cc8aca318b13a --jq [.parents[].sha] | join(" ")
 === OK: after the merge (exit 1): tag no, release no, back-merge no
 === OK: exit code 0: no
 --- pasted in bash:
-    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" cf76441e07f668125e0961f94ef1531875a5860e && git push origin v1.1
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : a958920ce927ca4a929a0cbcf76cc8aca318b13a
+  its parents  : 548dc154d455aed154fa9f4d1f2ef73941cf6a86 6daf7e706174a85aff10ea2af5465317d35f695d
+  expected     : 24b03b092d7ab68b74f8d23e4547b476346e941a 6daf7e706174a85aff10ea2af5465317d35f695d
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci a958920ce927ca4a929a0cbcf76cc8aca318b13a
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" a958920ce927ca4a929a0cbcf76cc8aca318b13a && git push origin v1.1
     gh release create v1.1 --title v1.1 --notes "Build 7."
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
 --- output:
 bash: no job control in this shell
-$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" cf76441e07f6681<it tag -a v1.1 -m "v1.1 (build 7)" cf76441e07f66812                         5e0961f94ef1531875a5860e <uild 7)" cf76441e07f668125e0961f94ef1531875a5860e &                         & git push origin v1.1
-From WORK/w2/reviewed-next-F-bash/origin
-   207cbda..cf76441  main       -> origin/main
+$ error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+bash: error:: command not found
+$   merge commit : a958920ce927ca4a929a0cbcf76cc8aca318b13a
+bash: merge: command not found
+$   its parents  : 548dc154d455aed154fa9f4d1f2ef73941cf6a86 6daf7e706174a85aff10ea2af5465317d35f695d
+bash: its: command not found
+$   expected     : 24b03b092d7ab68b74f8d23e4547b476346e941a 6daf7e706174a85aff10ea2af5465317d35f695d
+bash: expected: command not found
+$   Nothing is tagged, no GitHub Release, main is not merged back into develop.
+bash: Nothing: command not found
+$   Do not run this script again for build 7: it cannot resume a merged PR.
+bash: Do: command not found
+$   Look at what is on main now, and wait for its CI:
+Look: what: No such file or directory
+$     scripts/wait-for.sh ci a958920ce927ca4a929a0cbcf76cc8aca318b13a
+EVENT: CI green, run 2001 (push)
+$   Green, and the content is right: finish by hand.
+bash: Green,: command not found
+$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" a958920ce927ca4a929a0cbcf76cc8aca318b13a && git push origin v1.1
+From WORK/w4/reviewed-next-F-bash/origin
+   24b03b0..a958920  main       -> origin/main
 remote: tag refused (fake)        
 remote: error: hook declined to update refs/tags/v1.1        
-To WORK/w2/reviewed-next-F-bash/origin.git
+To WORK/w4/reviewed-next-F-bash/origin.git
  ! [remote rejected] v1.1 -> v1.1 (hook declined)
-error: failed to push some refs to 'WORK/w2/reviewed-next-F-bash/origin.git'
+error: failed to push some refs to 'WORK/w4/reviewed-next-F-bash/origin.git'
 $     gh release create v1.1 --title v1.1 --notes "Build 7."
-$     git checkout develop && git pull origin develop && git merge origin/mai<&& git pull origin develop && git merge origin/main                          && git push origin devel< && git merge origin/main && git push origin develo                         p
+$     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
 Already on 'develop'
-From WORK/w2/reviewed-next-F-bash/origin
+From WORK/w4/reviewed-next-F-bash/origin
  * branch            develop    -> FETCH_HEAD
 Already up to date.
 Merge made by the 'ort' strategy.
-To WORK/w2/reviewed-next-F-bash/origin.git
-   c228849..88996bd  develop -> develop
+To WORK/w4/reviewed-next-F-bash/origin.git
+   f9f7019..e9dc2d3  develop -> develop
+$   Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+bash: Otherwise:: command not found
 $ exit
 
 === OK: releases created by the pasted commands: 1
 
 ######## reviewed5 / G. printed commands pasted in bash, <merge commit> left as it is
-origin = WORK/w2/reviewed-next-G-bash/origin.git
+origin = WORK/w4/reviewed-next-G-bash/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : cfb19fdd32b7e55994984fe750641bb874950cfe
+→ commit     : bb4db2941895652091d5a75d6d3ec55b832b89f0
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-G-bash/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-G-bash/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -335,7 +365,7 @@ error: gh pr merge failed (above), and GitHub did not say whether https://github
   Look at the PR first.
   Still open: run scripts/promote-to-appstore.sh 7 again, it resumes the PR.
   Merged: do not run it again. The parents of the merge commit must be exactly
-    207cbdaf0a28c193c293dca0c68805fefe98c973 cfb19fdd32b7e55994984fe750641bb874950cfe
+    08193bcbd80b09f41bbffa737378611caff0dac6 bb4db2941895652091d5a75d6d3ec55b832b89f0
   If they are, finish by hand:
     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" <merge commit> && git push origin v1.1
     gh release create v1.1 --title v1.1 --notes "Build 7."
@@ -345,7 +375,7 @@ error: gh pr merge failed (above), and GitHub did not say whether https://github
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `cfb19fdd32b7e...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `bb4db29418956...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -353,12 +383,12 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "cfb...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "bb4...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit cfb19fdd32b7e55994984fe750641bb874950cfe
-MERGED cfb19fdd32b7e55994984fe750641bb874950cfe
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit bb4db2941895652091d5a75d6d3ec55b832b89f0
+MERGED bb4db2941895652091d5a75d6d3ec55b832b89f0
 gh pr view https://github.example/pr/900 --json state --jq .state
 gh pr view https://github.example/pr/900 --json state --jq .state
 gh pr view https://github.example/pr/900 --json state --jq .state
@@ -370,12 +400,12 @@ gh pr view https://github.example/pr/900 --json state --jq .state
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
 --- output:
 bash: no job control in this shell
-$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" <merge commit> <it tag -a v1.1 -m "v1.1 (build 7)" <merge commit> &                         & git push origin v1.1
+$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" <merge commit> && git push origin v1.1
 bash: syntax error near unexpected token `&&'
 $     gh release create v1.1 --title v1.1 --notes "Build 7."
-$     git checkout develop && git pull origin develop && git merge origin/mai<&& git pull origin develop && git merge origin/main                          && git push origin devel< && git merge origin/main && git push origin develo                         p
+$     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
 Already on 'develop'
-From WORK/w2/reviewed-next-G-bash/origin
+From WORK/w4/reviewed-next-G-bash/origin
  * branch            develop    -> FETCH_HEAD
 Already up to date.
 Already up to date.
@@ -385,14 +415,14 @@ $ exit
 === OK: releases created by the pasted commands: 1
 
 ######## reviewed5 / F. printed commands pasted in zsh, the tag push is refused
-origin = WORK/w2/reviewed-next-F-zsh/origin.git
+origin = WORK/w4/reviewed-next-F-zsh/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : cb3dd00b9aed2b6972e6bc17431a504bdeed8b43
+→ commit     : bb4db2941895652091d5a75d6d3ec55b832b89f0
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-F-zsh/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-F-zsh/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -401,15 +431,15 @@ EVENT: CI green, run 1002 (pull_request)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): success
 error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
-  merge commit : 0d3a570253ecf5be8e2f77ca8b26f7e3f59872d3
-  its parents  : 8dec1c9d448421c0b7c3edccb8de2a4fac650b63 cb3dd00b9aed2b6972e6bc17431a504bdeed8b43
-  expected     : 481f95bd3d7e667b314c7046f4b9481d476d7d8f cb3dd00b9aed2b6972e6bc17431a504bdeed8b43
+  merge commit : 64d338a4f33e8a50c79ab00c7f1e10ca04afb847
+  its parents  : 27e3ccafc05f578ef8ec583e6fa78d0f49da5e66 bb4db2941895652091d5a75d6d3ec55b832b89f0
+  expected     : 08193bcbd80b09f41bbffa737378611caff0dac6 bb4db2941895652091d5a75d6d3ec55b832b89f0
   Nothing is tagged, no GitHub Release, main is not merged back into develop.
   Do not run this script again for build 7: it cannot resume a merged PR.
   Look at what is on main now, and wait for its CI:
-    scripts/wait-for.sh ci 0d3a570253ecf5be8e2f77ca8b26f7e3f59872d3
+    scripts/wait-for.sh ci 64d338a4f33e8a50c79ab00c7f1e10ca04afb847
   Green, and the content is right: finish by hand.
-    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" 0d3a570253ecf5be8e2f77ca8b26f7e3f59872d3 && git push origin v1.1
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" 64d338a4f33e8a50c79ab00c7f1e10ca04afb847 && git push origin v1.1
     gh release create v1.1 --title v1.1 --notes "Build 7."
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
   Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
@@ -417,7 +447,7 @@ error: https://github.example/pr/900 is merged, but it is not the merge that CI 
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `cb3dd00b9aed2...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `bb4db29418956...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -425,48 +455,68 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "cb3...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "bb4...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit cb3dd00b9aed2b6972e6bc17431a504bdeed8b43
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit bb4db2941895652091d5a75d6d3ec55b832b89f0
 (someone pushes to main)
-MERGED cb3dd00b9aed2b6972e6bc17431a504bdeed8b43
+MERGED bb4db2941895652091d5a75d6d3ec55b832b89f0
 gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
-gh api repos/{owner}/{repo}/git/commits/0d3a570253ecf5be8e2f77ca8b26f7e3f59872d3 --jq [.parents[].sha] | join(" ")
+gh api repos/{owner}/{repo}/git/commits/64d338a4f33e8a50c79ab00c7f1e10ca04afb847 --jq [.parents[].sha] | join(" ")
 === OK: after the merge (exit 1): tag no, release no, back-merge no
 === OK: exit code 0: no
 --- pasted in zsh:
-    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" 0d3a570253ecf5be8e2f77ca8b26f7e3f59872d3 && git push origin v1.1
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 64d338a4f33e8a50c79ab00c7f1e10ca04afb847
+  its parents  : 27e3ccafc05f578ef8ec583e6fa78d0f49da5e66 bb4db2941895652091d5a75d6d3ec55b832b89f0
+  expected     : 08193bcbd80b09f41bbffa737378611caff0dac6 bb4db2941895652091d5a75d6d3ec55b832b89f0
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 64d338a4f33e8a50c79ab00c7f1e10ca04afb847
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" 64d338a4f33e8a50c79ab00c7f1e10ca04afb847 && git push origin v1.1
     gh release create v1.1 --title v1.1 --notes "Build 7."
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
 --- output:
-%   $ From WORK/w2/reviewed-next-F-zsh/origin
-   481f95b..0d3a570  main       -> origin/main
+$ zsh: command not found: error:
+$ zsh: command not found: merge
+$ zsh: command not found: its
+$ zsh: command not found: expected
+$ zsh: command not found: Nothing
+$ zsh: command not found: Do
+$ Look: what: No such file or directory
+$ EVENT: CI green, run 2001 (push)
+$ zsh: command not found: Green,
+$ From WORK/w4/reviewed-next-F-zsh/origin
+   08193bc..64d338a  main       -> origin/main
 remote: tag refused (fake)        
 remote: error: hook declined to update refs/tags/v1.1        
-To WORK/w2/reviewed-next-F-zsh/origin.git
+To WORK/w4/reviewed-next-F-zsh/origin.git
  ! [remote rejected] v1.1 -> v1.1 (hook declined)
-error: failed to push some refs to 'WORK/w2/reviewed-next-F-zsh/origin.git'
-%   $ %   $ Already on 'develop'
-From WORK/w2/reviewed-next-F-zsh/origin
+error: failed to push some refs to 'WORK/w4/reviewed-next-F-zsh/origin.git'
+$ $ Already on 'develop'
+From WORK/w4/reviewed-next-F-zsh/origin
  * branch            develop    -> FETCH_HEAD
 Already up to date.
 Merge made by the 'ort' strategy.
-To WORK/w2/reviewed-next-F-zsh/origin.git
-   f0b0453..5b11eca  develop -> develop
-%   $ 
+To WORK/w4/reviewed-next-F-zsh/origin.git
+   242afa8..01f54e4  develop -> develop
+$ zsh: command not found: Otherwise:
+$ 
 === OK: releases created by the pasted commands: 1
 
 ######## reviewed5 / G. printed commands pasted in zsh, <merge commit> left as it is
-origin = WORK/w2/reviewed-next-G-zsh/origin.git
+origin = WORK/w4/reviewed-next-G-zsh/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 7577e29c9110b2cf0292c007dff663cbc0254e1a
+→ commit     : bb4db2941895652091d5a75d6d3ec55b832b89f0
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-G-zsh/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-G-zsh/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -483,7 +533,7 @@ error: gh pr merge failed (above), and GitHub did not say whether https://github
   Look at the PR first.
   Still open: run scripts/promote-to-appstore.sh 7 again, it resumes the PR.
   Merged: do not run it again. The parents of the merge commit must be exactly
-    9dcf3a988fe816a86a3e82b01e887cd4ef03ed33 7577e29c9110b2cf0292c007dff663cbc0254e1a
+    08193bcbd80b09f41bbffa737378611caff0dac6 bb4db2941895652091d5a75d6d3ec55b832b89f0
   If they are, finish by hand:
     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" <merge commit> && git push origin v1.1
     gh release create v1.1 --title v1.1 --notes "Build 7."
@@ -493,7 +543,7 @@ error: gh pr merge failed (above), and GitHub did not say whether https://github
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `7577e29c9110b...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `bb4db29418956...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -501,12 +551,12 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "757...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "bb4...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 7577e29c9110b2cf0292c007dff663cbc0254e1a
-MERGED 7577e29c9110b2cf0292c007dff663cbc0254e1a
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit bb4db2941895652091d5a75d6d3ec55b832b89f0
+MERGED bb4db2941895652091d5a75d6d3ec55b832b89f0
 gh pr view https://github.example/pr/900 --json state --jq .state
 gh pr view https://github.example/pr/900 --json state --jq .state
 gh pr view https://github.example/pr/900 --json state --jq .state
@@ -517,25 +567,25 @@ gh pr view https://github.example/pr/900 --json state --jq .state
     gh release create v1.1 --title v1.1 --notes "Build 7."
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
 --- output:
-%   $ zsh: parse error near `&&'
-%   $ %   $ Already on 'develop'
-From WORK/w2/reviewed-next-G-zsh/origin
+$ zsh: parse error near `&&'
+$ $ Already on 'develop'
+From WORK/w4/reviewed-next-G-zsh/origin
  * branch            develop    -> FETCH_HEAD
 Already up to date.
 Already up to date.
 Everything up-to-date
-%   $ 
+$ 
 === OK: releases created by the pasted commands: 1
 
 ######## reviewed5 / I. gh pr merge fails, the PR is closed
-origin = WORK/w2/reviewed-next-I/origin.git
+origin = WORK/w4/reviewed-next-I/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 47e724023b75c2c37169fedeb97e05e287b2cc92
+→ commit     : 2088c79fad444ebe4e93a3b6cc4560f818671fff
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-I/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-I/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -551,7 +601,7 @@ error: gh pr merge failed (above), and the PR is CLOSED.
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `47e724023b75c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `2088c79fad444...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -559,19 +609,19 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "47e...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "208...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 47e724023b75c2c37169fedeb97e05e287b2cc92
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 2088c79fad444ebe4e93a3b6cc4560f818671fff
 gh pr view https://github.example/pr/900 --json state --jq .state
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 === OK: lines with "To try again on the same PR: scripts/promote": 1
-origin = WORK/w2/reviewed-next-I/origin.git
+origin = WORK/w4/reviewed-next-I/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 47e724023b75c2c37169fedeb97e05e287b2cc92
+→ commit     : 2088c79fad444ebe4e93a3b6cc4560f818671fff
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
 Proceed with the App Store promotion of build 7? [y/N] Everything up-to-date
@@ -582,12 +632,12 @@ EVENT: CI green, run 1004 (pull_request)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): success
 Switched to branch 'main'
-To WORK/w2/reviewed-next-I/origin.git
+To WORK/w4/reviewed-next-I/origin.git
  * [new tag]         v1.1 -> v1.1
 Switched to branch 'develop'
 Merge made by the 'ort' strategy.
-To WORK/w2/reviewed-next-I/origin.git
-   d4f6248..7d1a59c  develop -> develop
+To WORK/w4/reviewed-next-I/origin.git
+   113c369..dc4bdf2  develop -> develop
 
 ✅ Source promoted: v1.1 tagged on main, GitHub Release created, main merged back into develop.
 
@@ -605,7 +655,7 @@ To WORK/w2/reviewed-next-I/origin.git
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `47e724023b75c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `2088c79fad444...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -613,28 +663,28 @@ gh api repos/{owner}/{repo}/actions/runs/1004 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1004 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1004 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1004/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "47e...
+gh api repos/{owner}/{repo}/actions/runs/1004/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "208...
 gh api repos/{owner}/{repo}/actions/runs/1004/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1004 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 47e724023b75c2c37169fedeb97e05e287b2cc92
-MERGED 47e724023b75c2c37169fedeb97e05e287b2cc92
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 2088c79fad444ebe4e93a3b6cc4560f818671fff
+MERGED 2088c79fad444ebe4e93a3b6cc4560f818671fff
 gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
-gh api repos/{owner}/{repo}/git/commits/0f53a7cd7575f8f684f29d2abfb75e190807a748 --jq [.parents[].sha] | join(" ")
+gh api repos/{owner}/{repo}/git/commits/d5b5971fc1c0ebce24b3a94feb19cbf42ab0319e --jq [.parents[].sha] | join(" ")
 gh release create v1.1 --title v1.1 --notes Build 7. Edit these notes with the user-facing changelog.
 RELEASED v1.1
 === OK: expected merged, got merged; exit 0; tag v1.1: yes; back-merge: yes
 === OK: new PRs opened by the second run: 1
 
 ######## reviewed5 / J. gh pr merge fails, the PR reads as open, then merged
-origin = WORK/w2/reviewed-next-J/origin.git
+origin = WORK/w4/reviewed-next-J/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 47e724023b75c2c37169fedeb97e05e287b2cc92
+→ commit     : 2088c79fad444ebe4e93a3b6cc4560f818671fff
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-J/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-J/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -650,7 +700,7 @@ error: gh pr merge failed (above), and the PR is OPEN.
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `47e724023b75c...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `2088c79fad444...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -658,26 +708,26 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "47e...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "208...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 47e724023b75c2c37169fedeb97e05e287b2cc92
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 2088c79fad444ebe4e93a3b6cc4560f818671fff
 gh pr view https://github.example/pr/900 --json state --jq .state
-MERGED 47e724023b75c2c37169fedeb97e05e287b2cc92
+MERGED 2088c79fad444ebe4e93a3b6cc4560f818671fff
 === OK: after the merge (exit 1): tag no, release no, back-merge no
 === OK: exit code 0: no
 === OK: lines with "Not merged": 1
 
 ######## reviewed5 / K. gh pr merge fails, the PR reads as open three times
-origin = WORK/w2/reviewed-next-K/origin.git
+origin = WORK/w4/reviewed-next-K/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 0fc5a4abaabf73d6a39adebc1ab86cebb3c6d153
+→ commit     : 2088c79fad444ebe4e93a3b6cc4560f818671fff
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
-Proceed with the App Store promotion of build 7? [y/N] To WORK/w2/reviewed-next-K/origin.git
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-K/origin.git
  * [new branch]      release/1.1 -> release/1.1
 PR: https://github.example/pr/900
 marked as ready for review
@@ -693,7 +743,7 @@ error: gh pr merge failed (above), and the PR is OPEN.
 --- calls to the fake gh:
 gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `0fc5a4abaabf7...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `2088c79fad444...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
@@ -701,13 +751,639 @@ gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "0fc...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "208...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
 gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 0fc5a4abaabf73d6a39adebc1ab86cebb3c6d153
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 2088c79fad444ebe4e93a3b6cc4560f818671fff
 gh pr view https://github.example/pr/900 --json state --jq .state
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 === OK: lines with "Not merged": 1
 === OK: reads of the state: 1
+
+######## reviewed6 / L. all of merged_untested pasted in bash, CI of the merge commit red
+origin = WORK/w4/reviewed-next-L-bash/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : f3822d5c0bc99d603def9a7707d20c43b995efc7
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-L-bash/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+marked as ready for review
+Waiting for CI run 1002 (SwiftLint + iOS (build + DictusCore + App Tests)), 7200 s at most…
+EVENT: CI green, run 1002 (pull_request)
+  SwiftLint: success
+  iOS (build + DictusCore + App Tests): success
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 738e73c4f8740aece9942ca9a480f4a7f663a9e4
+  its parents  : 87f1dc95350cd0a92359915831db162df52a3044 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  expected     : a7b8a8389c285b0fc24a57047e293dfe99abf4c6 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 738e73c4f8740aece9942ca9a480f4a7f663a9e4
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "738e73c4f8740aece9942ca9a480f4a7f663a9e4" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- exit code: 1
+--- calls to the fake gh:
+gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f3822d5c0bc99...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr ready https://github.example/pr/900
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f38...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit f3822d5c0bc99d603def9a7707d20c43b995efc7
+(someone pushes to main)
+MERGED f3822d5c0bc99d603def9a7707d20c43b995efc7
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/git/commits/738e73c4f8740aece9942ca9a480f4a7f663a9e4 --jq [.parents[].sha] | join(" ")
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+--- pasted in bash:
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 738e73c4f8740aece9942ca9a480f4a7f663a9e4
+  its parents  : 87f1dc95350cd0a92359915831db162df52a3044 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  expected     : a7b8a8389c285b0fc24a57047e293dfe99abf4c6 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 738e73c4f8740aece9942ca9a480f4a7f663a9e4
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "738e73c4f8740aece9942ca9a480f4a7f663a9e4" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- output:
+bash: no job control in this shell
+$ error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+bash: error:: command not found
+$   merge commit : 738e73c4f8740aece9942ca9a480f4a7f663a9e4
+bash: merge: command not found
+$   its parents  : 87f1dc95350cd0a92359915831db162df52a3044 f3822d5c0bc99d603def9a7707d20c43b995efc7
+bash: its: command not found
+$   expected     : a7b8a8389c285b0fc24a57047e293dfe99abf4c6 f3822d5c0bc99d603def9a7707d20c43b995efc7
+bash: expected: command not found
+$   Nothing is tagged, no GitHub Release, main is not merged back into develop.
+bash: Nothing: command not found
+$   Do not run this script again for build 7: it cannot resume a merged PR.
+bash: Do: command not found
+$   Look at what is on main now, and wait for its CI:
+Look: what: No such file or directory
+$     scripts/wait-for.sh ci 738e73c4f8740aece9942ca9a480f4a7f663a9e4
+RED: CI failure, run 2001 (push): iOS (build + DictusCore + App Tests) > Guard: iOS job not run on this push
+$   Green, and the content is right: finish by hand.
+bash: Green,: command not found
+$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "738e73c4f8740aece9942ca9a480f4a7f663a9e4" && git push origin v1.1 &&
+>     gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+>     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+From WORK/w4/reviewed-next-L-bash/origin
+   a7b8a83..738e73c  main       -> origin/main
+To WORK/w4/reviewed-next-L-bash/origin.git
+ * [new tag]         v1.1 -> v1.1
+Already on 'develop'
+From WORK/w4/reviewed-next-L-bash/origin
+ * branch            develop    -> FETCH_HEAD
+Already up to date.
+Merge made by the 'ort' strategy.
+To WORK/w4/reviewed-next-L-bash/origin.git
+   3f08138..000f719  develop -> develop
+$   Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+bash: Otherwise:: command not found
+$ exit
+
+=== OK: lines of wait-for.sh with "RED: CI failure": 1
+=== OK: pushes, releases, although the wait failed: 2, 1
+
+######## reviewed6 / M. same in bash, the wait for CI times out
+origin = WORK/w4/reviewed-next-M-bash/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : f3822d5c0bc99d603def9a7707d20c43b995efc7
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-M-bash/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+marked as ready for review
+Waiting for CI run 1002 (SwiftLint + iOS (build + DictusCore + App Tests)), 7200 s at most…
+EVENT: CI green, run 1002 (pull_request)
+  SwiftLint: success
+  iOS (build + DictusCore + App Tests): success
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : b520c7bdd3765fb7f445d33eb3cbe42d7a816746
+  its parents  : a9e4c0d715154b9a92e4fce0a32f63e25b351355 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  expected     : a7b8a8389c285b0fc24a57047e293dfe99abf4c6 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci b520c7bdd3765fb7f445d33eb3cbe42d7a816746
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "b520c7bdd3765fb7f445d33eb3cbe42d7a816746" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- exit code: 1
+--- calls to the fake gh:
+gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f3822d5c0bc99...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr ready https://github.example/pr/900
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f38...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit f3822d5c0bc99d603def9a7707d20c43b995efc7
+(someone pushes to main)
+MERGED f3822d5c0bc99d603def9a7707d20c43b995efc7
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/git/commits/b520c7bdd3765fb7f445d33eb3cbe42d7a816746 --jq [.parents[].sha] | join(" ")
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+--- pasted in bash:
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : b520c7bdd3765fb7f445d33eb3cbe42d7a816746
+  its parents  : a9e4c0d715154b9a92e4fce0a32f63e25b351355 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  expected     : a7b8a8389c285b0fc24a57047e293dfe99abf4c6 f3822d5c0bc99d603def9a7707d20c43b995efc7
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci b520c7bdd3765fb7f445d33eb3cbe42d7a816746
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "b520c7bdd3765fb7f445d33eb3cbe42d7a816746" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- output:
+bash: no job control in this shell
+$ error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+bash: error:: command not found
+$   merge commit : b520c7bdd3765fb7f445d33eb3cbe42d7a816746
+bash: merge: command not found
+$   its parents  : a9e4c0d715154b9a92e4fce0a32f63e25b351355 f3822d5c0bc99d603def9a7707d20c43b995efc7
+bash: its: command not found
+$   expected     : a7b8a8389c285b0fc24a57047e293dfe99abf4c6 f3822d5c0bc99d603def9a7707d20c43b995efc7
+bash: expected: command not found
+$   Nothing is tagged, no GitHub Release, main is not merged back into develop.
+bash: Nothing: command not found
+$   Do not run this script again for build 7: it cannot resume a merged PR.
+bash: Do: command not found
+$   Look at what is on main now, and wait for its CI:
+Look: what: No such file or directory
+$     scripts/wait-for.sh ci b520c7bdd3765fb7f445d33eb3cbe42d7a816746
+TIMEOUT: 3600s, run 2001 is in_progress
+$   Green, and the content is right: finish by hand.
+bash: Green,: command not found
+$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "b520c7bdd3765fb7f445d33eb3cbe42d7a816746" && git push origin v1.1 &&
+>     gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+>     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+From WORK/w4/reviewed-next-M-bash/origin
+   a7b8a83..b520c7b  main       -> origin/main
+To WORK/w4/reviewed-next-M-bash/origin.git
+ * [new tag]         v1.1 -> v1.1
+Already on 'develop'
+From WORK/w4/reviewed-next-M-bash/origin
+ * branch            develop    -> FETCH_HEAD
+Already up to date.
+Merge made by the 'ort' strategy.
+To WORK/w4/reviewed-next-M-bash/origin.git
+   3f08138..dbf832d  develop -> develop
+$   Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+bash: Otherwise:: command not found
+$ exit
+
+=== OK: lines of wait-for.sh with "TIMEOUT: 3600s, run 2001 is in_progress": 1
+=== OK: pushes, releases, although the wait failed: 2, 1
+
+######## reviewed6 / N. same in bash, merge commit not read
+origin = WORK/w4/reviewed-next-N-bash/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : a591e93d4dc179af1aa7436819484ed51da1d996
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-N-bash/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+marked as ready for review
+Waiting for CI run 1002 (SwiftLint + iOS (build + DictusCore + App Tests)), 7200 s at most…
+EVENT: CI green, run 1002 (pull_request)
+  SwiftLint: success
+  iOS (build + DictusCore + App Tests): success
+HTTP 502 (fake)
+HTTP 502 (fake)
+HTTP 502 (fake)
+error: https://github.example/pr/900 is merged, but its merge commit could not be read.
+  merge commit : not read, see the PR
+  its parents  : not read
+  expected     : eaecf288bcdb3d3a83eb93182af581297d616139 a591e93d4dc179af1aa7436819484ed51da1d996
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci <merge commit>
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "<merge commit>" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- exit code: 1
+--- calls to the fake gh:
+gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `a591e93d4dc17...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr ready https://github.example/pr/900
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "a59...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit a591e93d4dc179af1aa7436819484ed51da1d996
+(someone pushes to main)
+MERGED a591e93d4dc179af1aa7436819484ed51da1d996
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+--- pasted in bash:
+error: https://github.example/pr/900 is merged, but its merge commit could not be read.
+  merge commit : not read, see the PR
+  its parents  : not read
+  expected     : eaecf288bcdb3d3a83eb93182af581297d616139 a591e93d4dc179af1aa7436819484ed51da1d996
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci <merge commit>
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "<merge commit>" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- output:
+bash: no job control in this shell
+$ error: https://github.example/pr/900 is merged, but its merge commit could not be read.
+bash: error:: command not found
+$   merge commit : not read, see the PR
+bash: merge: command not found
+$   its parents  : not read
+bash: its: command not found
+$   expected     : eaecf288bcdb3d3a83eb93182af581297d616139 a591e93d4dc179af1aa7436819484ed51da1d996
+bash: expected: command not found
+$   Nothing is tagged, no GitHub Release, main is not merged back into develop.
+bash: Nothing: command not found
+$   Do not run this script again for build 7: it cannot resume a merged PR.
+bash: Do: command not found
+$   Look at what is on main now, and wait for its CI:
+Look: what: No such file or directory
+$     scripts/wait-for.sh ci <merge commit>
+bash: syntax error near unexpected token `newline'
+$   Green, and the content is right: finish by hand.
+bash: Green,: command not found
+$     git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "<merge commit>" && git push origin v1.1 &&
+>     gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+>     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+From WORK/w4/reviewed-next-N-bash/origin
+   eaecf28..7231eed  main       -> origin/main
+fatal: Failed to resolve '<merge commit>' as a valid ref.
+$   Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+bash: Otherwise:: command not found
+$ exit
+
+=== OK: pushes, releases: 0, 0
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+
+######## reviewed6 / L. all of merged_untested pasted in zsh, CI of the merge commit red
+origin = WORK/w4/reviewed-next-L-zsh/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-L-zsh/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+marked as ready for review
+Waiting for CI run 1002 (SwiftLint + iOS (build + DictusCore + App Tests)), 7200 s at most…
+EVENT: CI green, run 1002 (pull_request)
+  SwiftLint: success
+  iOS (build + DictusCore + App Tests): success
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 367483b5210304401f566b3c64d009b9e9661e6c
+  its parents  : 54053e40140d1601e527b53398894e68caffc3af d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  expected     : 064e2f429c630712baecda6305360b76c6c0dccb d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 367483b5210304401f566b3c64d009b9e9661e6c
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "367483b5210304401f566b3c64d009b9e9661e6c" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- exit code: 1
+--- calls to the fake gh:
+gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `d8e9d5c074c41...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr ready https://github.example/pr/900
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "d8e...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+(someone pushes to main)
+MERGED d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/git/commits/367483b5210304401f566b3c64d009b9e9661e6c --jq [.parents[].sha] | join(" ")
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+--- pasted in zsh:
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 367483b5210304401f566b3c64d009b9e9661e6c
+  its parents  : 54053e40140d1601e527b53398894e68caffc3af d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  expected     : 064e2f429c630712baecda6305360b76c6c0dccb d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 367483b5210304401f566b3c64d009b9e9661e6c
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "367483b5210304401f566b3c64d009b9e9661e6c" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- output:
+$ zsh: command not found: error:
+$ zsh: command not found: merge
+$ zsh: command not found: its
+$ zsh: command not found: expected
+$ zsh: command not found: Nothing
+$ zsh: command not found: Do
+$ Look: what: No such file or directory
+$ RED: CI failure, run 2001 (push): iOS (build + DictusCore + App Tests) > Guard: iOS job not run on this push
+$ zsh: command not found: Green,
+$ > > From WORK/w4/reviewed-next-L-zsh/origin
+   064e2f4..367483b  main       -> origin/main
+To WORK/w4/reviewed-next-L-zsh/origin.git
+ * [new tag]         v1.1 -> v1.1
+Already on 'develop'
+From WORK/w4/reviewed-next-L-zsh/origin
+ * branch            develop    -> FETCH_HEAD
+Already up to date.
+Merge made by the 'ort' strategy.
+To WORK/w4/reviewed-next-L-zsh/origin.git
+   d288d92..51d3945  develop -> develop
+$ zsh: command not found: Otherwise:
+$ 
+=== OK: lines of wait-for.sh with "RED: CI failure": 1
+=== OK: pushes, releases, although the wait failed: 2, 1
+
+######## reviewed6 / M. same in zsh, the wait for CI times out
+origin = WORK/w4/reviewed-next-M-zsh/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-M-zsh/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+marked as ready for review
+Waiting for CI run 1002 (SwiftLint + iOS (build + DictusCore + App Tests)), 7200 s at most…
+EVENT: CI green, run 1002 (pull_request)
+  SwiftLint: success
+  iOS (build + DictusCore + App Tests): success
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 7689a78dc6f7ca0dc1083f42d85664d0e72b7638
+  its parents  : f026e47a89adabe8ca7d5025c85b0e57061f1f08 d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  expected     : 064e2f429c630712baecda6305360b76c6c0dccb d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 7689a78dc6f7ca0dc1083f42d85664d0e72b7638
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "7689a78dc6f7ca0dc1083f42d85664d0e72b7638" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- exit code: 1
+--- calls to the fake gh:
+gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `d8e9d5c074c41...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr ready https://github.example/pr/900
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "d8e...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+(someone pushes to main)
+MERGED d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/git/commits/7689a78dc6f7ca0dc1083f42d85664d0e72b7638 --jq [.parents[].sha] | join(" ")
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+--- pasted in zsh:
+error: https://github.example/pr/900 is merged, but it is not the merge that CI tested.
+  merge commit : 7689a78dc6f7ca0dc1083f42d85664d0e72b7638
+  its parents  : f026e47a89adabe8ca7d5025c85b0e57061f1f08 d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  expected     : 064e2f429c630712baecda6305360b76c6c0dccb d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci 7689a78dc6f7ca0dc1083f42d85664d0e72b7638
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "7689a78dc6f7ca0dc1083f42d85664d0e72b7638" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- output:
+$ zsh: command not found: error:
+$ zsh: command not found: merge
+$ zsh: command not found: its
+$ zsh: command not found: expected
+$ zsh: command not found: Nothing
+$ zsh: command not found: Do
+$ Look: what: No such file or directory
+$ TIMEOUT: 3600s, run 2001 is in_progress
+$ zsh: command not found: Green,
+$ > > From WORK/w4/reviewed-next-M-zsh/origin
+   064e2f4..7689a78  main       -> origin/main
+To WORK/w4/reviewed-next-M-zsh/origin.git
+ * [new tag]         v1.1 -> v1.1
+Already on 'develop'
+From WORK/w4/reviewed-next-M-zsh/origin
+ * branch            develop    -> FETCH_HEAD
+Already up to date.
+Merge made by the 'ort' strategy.
+To WORK/w4/reviewed-next-M-zsh/origin.git
+   2960a8a..767cb2e  develop -> develop
+$ zsh: command not found: Otherwise:
+$ 
+=== OK: lines of wait-for.sh with "TIMEOUT: 3600s, run 2001 is in_progress": 1
+=== OK: pushes, releases, although the wait failed: 2, 1
+
+######## reviewed6 / N. same in zsh, merge commit not read
+origin = WORK/w4/reviewed-next-N-zsh/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/w4/reviewed-next-N-zsh/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+marked as ready for review
+Waiting for CI run 1002 (SwiftLint + iOS (build + DictusCore + App Tests)), 7200 s at most…
+EVENT: CI green, run 1002 (pull_request)
+  SwiftLint: success
+  iOS (build + DictusCore + App Tests): success
+HTTP 502 (fake)
+HTTP 502 (fake)
+HTTP 502 (fake)
+error: https://github.example/pr/900 is merged, but its merge commit could not be read.
+  merge commit : not read, see the PR
+  its parents  : not read
+  expected     : 064e2f429c630712baecda6305360b76c6c0dccb d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci <merge commit>
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "<merge commit>" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- exit code: 1
+--- calls to the fake gh:
+gh pr list --head release/1.1 --state all --limit 100 --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository --jq if length >= 100 then "TRUNCATED" else .[] | select(.isCross...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `d8e9d5c074c41...
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh pr ready https://github.example/pr/900
+gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "d8e...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
+gh api repos/{owner}/{repo}/actions/runs/1002 --jq .created_at
+gh api repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100 --jq def at: if test("^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]...
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+(someone pushes to main)
+MERGED d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+gh api repos/{owner}/{repo}/pulls/900 --jq select(.merged) | .merge_commit_sha // empty
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+--- pasted in zsh:
+error: https://github.example/pr/900 is merged, but its merge commit could not be read.
+  merge commit : not read, see the PR
+  its parents  : not read
+  expected     : 064e2f429c630712baecda6305360b76c6c0dccb d8e9d5c074c4195aafc3b4aa7de40fb230ef630b
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build 7: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci <merge commit>
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a v1.1 -m "v1.1 (build 7)" "<merge commit>" && git push origin v1.1 &&
+    gh release create v1.1 --verify-tag --title v1.1 --notes "Build 7." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+--- output:
+$ zsh: command not found: error:
+$ zsh: command not found: merge
+$ zsh: command not found: its
+$ zsh: command not found: expected
+$ zsh: command not found: Nothing
+$ zsh: command not found: Do
+$ Look: what: No such file or directory
+$ zsh: parse error near `\n'
+$ zsh: command not found: Green,
+$ > > From WORK/w4/reviewed-next-N-zsh/origin
+   064e2f4..7689a78  main       -> origin/main
+fatal: Failed to resolve '<merge commit>' as a valid ref.
+$ zsh: command not found: Otherwise:
+$ 
+=== OK: pushes, releases: 0, 0
+=== OK: after the merge (exit 1): tag no, release no, back-merge no
+=== OK: exit code 0: no
+
+######## reviewed6 / R. the commands of GIT_WORKFLOW.md pasted in bash, tag push refused
+--- pasted in bash:
+git checkout main && git pull origin main
+git merge build/18 --no-ff -m "release: v1.8.0 (build 18)"   # brings ONLY X's history
+git tag -a v1.8.0 -m "v1.8.0 — short one-liner" && git push origin main v1.8.0
+gh release create v1.8.0 --title "v1.8.0 — …" --notes "…"
+git checkout develop && git merge main --no-edit && git push origin develop   # resync
+--- output:
+bash: no job control in this shell
+$ git checkout main && git pull origin main
+Switched to branch 'main'
+From WORK/w4/reviewed-next-R-bash-refused/origin
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+$ git merge build/18 --no-ff -m "release: v1.8.0 (build 18)"   # brings ONLY X's history
+Merge made by the 'ort' strategy.
+ DictusApp/Info.plist | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag -a v1.8.0 -m "v1.8.0 — short one-liner" && git push origin main v1.8.0
+remote: tag refused (fake)        
+remote: error: hook declined to update refs/tags/v1.8.0        
+To WORK/w4/reviewed-next-R-bash-refused/origin.git
+   024be97..181945a  main -> main
+ ! [remote rejected] v1.8.0 -> v1.8.0 (hook declined)
+error: failed to push some refs to 'WORK/w4/reviewed-next-R-bash-refused/origin.git'
+$ gh release create v1.8.0 --title "v1.8.0 — …" --notes "…"
+$ git checkout develop && git merge main --no-edit && git push origin develop   # resync
+Switched to branch 'develop'
+Merge made by the 'ort' strategy.
+To WORK/w4/reviewed-next-R-bash-refused/origin.git
+   4c917f1..9eaf2f5  develop -> develop
+$ exit
+
+=== OK: releases created although the tag push was refused: 1
 
