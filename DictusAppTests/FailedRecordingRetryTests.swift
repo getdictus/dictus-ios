@@ -452,6 +452,35 @@ final class FailedRecordingRetryTests: XCTestCase {
         AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
     }
 
+    /// Too short for the mode (Summary, List) is an answer and not a failure: the same words are
+    /// declined every time, and any dictation then ends on its text.
+    func testARetryTooShortForItsModeGivesItsTextLikeAnyDictation() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        for id in [SmartModeCatalogue.summaryIdentifier, SmartModeCatalogue.notesIdentifier] {
+            let mode = try XCTUnwrap(SmartModeCatalogue.mode(withIdentifier: id))
+            let recording = try XCTUnwrap(store.keep(speech, smartModeID: id))
+            let run = DictationRun(retrying: recording.id)
+            coordinator.dictationRun = run
+
+            coordinator.finishInApp(
+                outcome: PolishOutcome(degradedTo: "Bonjour à tous.", failure: SmartModeFailure(
+                    modeIdentifier: id, modeDisplayName: mode.displayName,
+                    outcome: PolishMetrics.Outcome.smartModeSkippedShortInput.rawValue, reason: "shortInput")),
+                transcript: DictationTranscript(engine: "Bonjour à tous.", corrected: "Bonjour à tous."),
+                languagePolicy: policy, audioDuration: 3, session: coordinator.dictationGeneration)
+            if coordinator.status == .ready { coordinator.forgetRetriedRecording(of: run) }
+
+            XCTAssertEqual(coordinator.status, .ready, id)
+            XCTAssertEqual(coordinator.lastResult?.trimmingCharacters(in: .whitespaces), "Bonjour à tous.", id)
+            XCTAssertNil(DictationErrorChannel.current, id)
+            XCTAssertTrue(store.recordings.isEmpty, id)
+            XCTAssertEqual(store.texts.count, 1, id)
+            store.deleteAll()
+            coordinator.resetStatus()
+            DictationErrorChannel.clear()
+        }
+    }
+
     // MARK: - Clear history and the keyboard's dictations
 
     private func claimed(ago age: TimeInterval) -> PendingDictation {
