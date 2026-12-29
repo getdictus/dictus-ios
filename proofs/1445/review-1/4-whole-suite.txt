@@ -1,0 +1,2 @@
+swift test, whole suite, on 4d968b9a8df777ee7ec44cf2f262a7c6b27c7a98
+	 Executed 5552 tests, with 9 tests skipped and 0 failures (0 unexpected) in 68.101 (68.528) seconds

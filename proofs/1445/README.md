@@ -39,6 +39,12 @@ Before is develop `b7c26256f`, after is `33e25f24f`; `TrackpadCursor.swift` and 
 - `ipad-field-fix-off-extra` is an extra switch-off series: it was meant to be the switch-on one, but its trace shows `pace=hex`.
   `switch.sh` was corrected and both series were run again.
 
-The branch head is now `b222ccd67` (merge of develop `c81737ec7`); every measurement here is older than that merge.
+The branch head was then `b222ccd67` (merge of develop `c81737ec7`); every measurement here is older than that merge.
 On that head: `swift test` 5,549 tests, 0 failures, 9 skipped; app build succeeded; SwiftLint 0.63.2 `--strict`, 0 violations.
-The trackpad will be measured again once, on the final head after #1437, because #1435 changed `KeyboardView.swift`.
+The trackpad will be measured again once, on the final head after #1444, because #1435 changed `KeyboardView.swift`.
+
+## After the first review (`review-1/`)
+
+Head `4d968b9a8`. `swift test --filter TrackpadSlantTests`, new tests on the code before the correction (`1-red-before-the-fix.log`, 8 failures);
+the trackpad suites on the corrected code (`2-green-after.log`, 51 tests, 0 failures); the slant tests on the corrected code without its
+10 pt condition (`3-red-without-the-10-pt.log`, 2 failures). `4-whole-suite.txt`, `5-build.txt`: the whole suite and the app build. No simulator measurement yet.

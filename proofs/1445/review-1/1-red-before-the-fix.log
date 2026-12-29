@@ -1,0 +1,33 @@
+Test Suite 'Selected tests' started at 2026-12-29 13:53:53.384.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 13:53:53.386.
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 13:53:53.386.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:133: error: -[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("5")") is not equal to ("Optional("3")") - hex, side -1.0: 5:9
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:133: error: -[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("5")") is not equal to ("Optional("3")") - hex, side 1.0: 5:20
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:133: error: -[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0: 4:13
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:133: error: -[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0: 4:24
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' failed (0.599 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:148: error: -[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine] : XCTAssertEqual failed: ("Optional("3")") is not equal to ("Optional("4")") - hex, side -1.0, slant: 3:6
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:148: error: -[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine] : XCTAssertEqual failed: ("Optional("3")") is not equal to ("Optional("4")") - hex, side 1.0, slant: 3:19
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:148: error: -[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine] : XCTAssertEqual failed: ("Optional("3")") is not equal to ("Optional("4")") - apple, side -1.0, slant: 3:6
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:148: error: -[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine] : XCTAssertEqual failed: ("Optional("3")") is not equal to ("Optional("4")") - apple, side 1.0, slant: 3:19
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' failed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.002 seconds).
+Test Suite 'TrackpadSlantTests' failed at 2026-12-29 13:53:54.022.
+	 Executed 7 tests, with 8 failures (0 unexpected) in 0.635 (0.636) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 13:53:54.022.
+	 Executed 7 tests, with 8 failures (0 unexpected) in 0.635 (0.636) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 13:53:54.022.
+	 Executed 7 tests, with 8 failures (0 unexpected) in 0.635 (0.638) seconds
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)

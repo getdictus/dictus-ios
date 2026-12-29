@@ -1,0 +1,27 @@
+Test Suite 'Selected tests' started at 2026-12-29 13:54:06.634.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 13:54:06.634.
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 13:54:06.634.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.014 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:161: error: -[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0: 4:0
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:161: error: -[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0: 4:26
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' failed (0.559 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.002 seconds).
+Test Suite 'TrackpadSlantTests' failed at 2026-12-29 13:54:07.228.
+	 Executed 7 tests, with 2 failures (0 unexpected) in 0.593 (0.594) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 13:54:07.228.
+	 Executed 7 tests, with 2 failures (0 unexpected) in 0.593 (0.594) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 13:54:07.228.
+	 Executed 7 tests, with 2 failures (0 unexpected) in 0.593 (0.595) seconds
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)

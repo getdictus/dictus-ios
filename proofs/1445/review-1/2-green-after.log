@@ -1,0 +1,120 @@
+Test Suite 'Selected tests' started at 2026-12-29 13:54:14.902.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 13:54:14.903.
+Test Suite 'TrackpadCursorTests' started at 2026-12-29 13:54:14.903.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureDownPastTheKnownTextReadsTheNextLineOnRefresh]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureDownPastTheKnownTextReadsTheNextLineOnRefresh]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureUpGoesALineAtATime]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureUpGoesALineAtATime]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAlongALineMoreTextNeverJumpsTheCursor]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAlongALineMoreTextNeverJumpsTheCursor]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testASlowDragFollowsTheTextsOwnWidths]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testASlowDragFollowsTheTextsOwnWidths]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testEightyPointsGoFurtherTheFasterTheyAreCovered]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testEightyPointsGoFurtherTheFasterTheyAreCovered]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testOnlyAStillHoldStartsTheTrackpad]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testOnlyAStillHoldStartsTheTrackpad]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheCursorStopsWithTheFinger]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheCursorStopsWithTheFinger]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheGainIsContinuousAndRising]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheGainIsContinuousAndRising]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadFollowsRowsTheFieldWraps]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadFollowsRowsTheFieldWraps]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadGoesFurtherTheFasterTheFinger]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadGoesFurtherTheFasterTheFinger]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesOverAnEmojiInOneStep]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesOverAnEmojiInOneStep]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesThroughLinesAtTheTextsOwnScale]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesThroughLinesAtTheTextsOwnScale]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadStepsPastTheTextItKnowsForTheHostToShowMore]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadStepsPastTheTextItKnowsForTheHostToShowMore]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheWrapWidthFollowsTheKeyboard]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheWrapWidthFollowsTheKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTravelBeforeTheHoldDoesNotMoveTheCursor]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTravelBeforeTheHoldDoesNotMoveTheCursor]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testUpOntoALineTheHostSharesFromItsMiddle]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testUpOntoALineTheHostSharesFromItsMiddle]' passed (0.001 seconds).
+Test Suite 'TrackpadCursorTests' passed at 2026-12-29 13:54:14.912.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'TrackpadFingerTests' started at 2026-12-29 13:54:14.912.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnotherFingerNeitherMovesNorEndsTheTrackpad]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnotherFingerNeitherMovesNorEndsTheTrackpad]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnUnknownFingerIsLatchedOnce]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnUnknownFingerIsLatchedOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOneFingerAloneMovesAsWithTheOldRule]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOneFingerAloneMovesAsWithTheOldRule]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOnlyALiftAtTheThumbsPointIsTheThumbs]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOnlyALiftAtTheThumbsPointIsTheThumbs]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheHeldSecondFingerMovesNothing]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheHeldSecondFingerMovesNothing]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheOldRuleMadeTheHeldSecondFingerJumpTheCursor]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheOldRuleMadeTheHeldSecondFingerJumpTheCursor]' passed (0.001 seconds).
+Test Suite 'TrackpadFingerTests' passed at 2026-12-29 13:54:14.921.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'TrackpadPaceTests' started at 2026-12-29 13:54:14.921.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAFastDragAlongALineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAFastDragAlongALineStaysOnIt]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveStraightUpWithNoRestChangesRow]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveStraightUpWithNoRestChangesRow]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpAfterARestIsNotTakenForTheDragBeforeIt]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpAfterARestIsNotTakenForTheDragBeforeIt]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAOnePointJitterBackIsNotATurn]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAOnePointJitterBackIsNotATurn]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testApplesPaceGainFollowsTheStudy]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testApplesPaceGainFollowsTheStudy]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testASampleAtTheSameTimeKeepsTheSpeed]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testASampleAtTheSameTimeKeepsTheSpeed]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAShortWayBackFromAMoveUpIsNotDamped]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAShortWayBackFromAMoveUpIsNotDamped]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testComingBackFromAMoveUpIsNotDamped]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testComingBackFromAMoveUpIsNotDamped]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testDriftSplitAcrossSamplesStaysDamped]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testDriftSplitAcrossSamplesStaysDamped]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testShakesWithinAPointNeverAddUpToATurn]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testShakesWithinAPointNeverAddUpToATurn]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testSlowDriftStaysDampedOnceTheDragHasLeftThePath]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testSlowDriftStaysDampedOnceTheDragHasLeftThePath]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheFirstMoveAfterTheHoldReadsTheFingerNotTheHold]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheFirstMoveAfterTheHoldReadsTheFingerNotTheHold]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureGoesAtDevelopsPaceUnlessTold]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureGoesAtDevelopsPaceUnlessTold]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureReportsTheGainsItMovedBy]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureReportsTheGainsItMovedBy]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheRowDoesNotChangeOnTheWayBack]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheRowDoesNotChangeOnTheWayBack]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysDragsGoAsFarAsApplesAtApplesPace]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysDragsGoAsFarAsApplesAtApplesPace]' passed (0.021 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysSlantGoesUpOneRowAsOnApples]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysSlantGoesUpOneRowAsOnApples]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheSwitchIsOffByDefaultOnEveryBuild]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheSwitchIsOffByDefaultOnEveryBuild]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndAlongALineTheSlantRuleChangesNothing]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndAlongALineTheSlantRuleChangesNothing]' passed (1.520 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndDownKeepDevelopsGain]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndDownKeepDevelopsGain]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown]' passed (0.490 seconds).
+Test Suite 'TrackpadPaceTests' passed at 2026-12-29 13:54:16.968.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 2.046 (2.048) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 13:54:16.968.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.013 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.002 seconds).
+Test Suite 'TrackpadSlantTests' passed at 2026-12-29 13:54:17.005.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.036 (0.037) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-29 13:54:17.005.
+	 Executed 51 tests, with 0 failures (0 unexpected) in 2.098 (2.102) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 13:54:17.006.
+	 Executed 51 tests, with 0 failures (0 unexpected) in 2.098 (2.103) seconds
