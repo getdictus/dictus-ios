@@ -1,0 +1,4 @@
+== an audio without its sidecar, dated yesterday, just copied; Settings stays open, nothing is touched
+19:34:25 row: Clear history | None | 16 408 370 52 | False
+19:35:32 row: Clear history | None | 16 402 370 52 | True
+INJECTED-ORPHAN.m4a

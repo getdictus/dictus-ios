@@ -1,0 +1,51 @@
+== BEFORE the clear, History off (376A7350, 25FA696A and the Inbox note injected; 8EA7CC8B and 1321429E real)
+129 VoiceNotes/Inbox/127CEFE1-D3B3-4718-AE16-0FD91D1A6936.json
+17992 VoiceNotes/Inbox/127CEFE1-D3B3-4718-AE16-0FD91D1A6936.m4a
+17992 VoiceNotes/Audio/25FA696A-E6E2-455B-A7D4-56F62A62FF37.m4a
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+947 VoiceNotes/queue.json
+80 VoiceNotes/KeyboardDelivery/Uses/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B.json
+0 VoiceNotes/KeyboardDelivery/Presented/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B
+222 VoiceNotes/KeyboardDelivery/Deliveries/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B.json
+-- queue.json
+25FA696A {'kind': 'waiting'} audio=25FA696A-E6E2-455B-A7D4-56F62A62FF37.m4a transcript=None
+376A7350 {'kind': 'done'} audio=None transcript=INJECTEE On se voit demain a midi
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'failure': 'transcriptionFailed', 'kind': 'failed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+absent
+== AFTER the clear, History off
+129 VoiceNotes/Inbox/127CEFE1-D3B3-4718-AE16-0FD91D1A6936.json
+17992 VoiceNotes/Inbox/127CEFE1-D3B3-4718-AE16-0FD91D1A6936.m4a
+17992 VoiceNotes/Audio/25FA696A-E6E2-455B-A7D4-56F62A62FF37.m4a
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+947 VoiceNotes/queue.json
+80 VoiceNotes/KeyboardDelivery/Uses/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B.json
+0 VoiceNotes/KeyboardDelivery/Presented/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B
+222 VoiceNotes/KeyboardDelivery/Deliveries/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B.json
+-- queue.json
+25FA696A {'kind': 'waiting'} audio=25FA696A-E6E2-455B-A7D4-56F62A62FF37.m4a transcript=None
+376A7350 {'kind': 'done'} audio=None transcript=INJECTEE On se voit demain a midi
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'failure': 'transcriptionFailed', 'kind': 'failed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+absent
+== AFTER a relaunch, History off
+17992 VoiceNotes/Audio/25FA696A-E6E2-455B-A7D4-56F62A62FF37.m4a
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/127CEFE1-D3B3-4718-AE16-0FD91D1A6936.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+1156 VoiceNotes/queue.json
+80 VoiceNotes/KeyboardDelivery/Uses/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B.json
+0 VoiceNotes/KeyboardDelivery/Presented/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B
+222 VoiceNotes/KeyboardDelivery/Deliveries/376A7350-EF0F-4BB9-852E-EE20C8CF5A6B.json
+-- queue.json
+127CEFE1 {'kind': 'waiting'} audio=127CEFE1-D3B3-4718-AE16-0FD91D1A6936.m4a transcript=None
+25FA696A {'kind': 'waiting'} audio=25FA696A-E6E2-455B-A7D4-56F62A62FF37.m4a transcript=None
+376A7350 {'kind': 'done'} audio=None transcript=INJECTEE On se voit demain a midi
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'failure': 'transcriptionFailed', 'kind': 'failed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+absent

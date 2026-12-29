@@ -1,0 +1,34 @@
+== BEFORE the clear, History on (History records, keyboard copy and Inbox injected; 8EA7CC8B and 1321429E real)
+17992 VoiceNotes/Inbox/303C2497-2DD9-497E-8D4E-D0EC6C09076E.m4a
+129 VoiceNotes/Inbox/303C2497-2DD9-497E-8D4E-D0EC6C09076E.json
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+488 VoiceNotes/queue.json
+200 VoiceNotes/KeyboardDelivery/Deliveries/2164E5F3-5A19-432D-B78D-1844E0925277.json
+-- queue.json
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'failure': 'transcriptionFailed', 'kind': 'failed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+[('2164E5F3', 'INJECTEE note finie'), ('80B61460', 'INJECTEE dictee')]
+== AFTER the clear, History on
+17992 VoiceNotes/Inbox/303C2497-2DD9-497E-8D4E-D0EC6C09076E.m4a
+129 VoiceNotes/Inbox/303C2497-2DD9-497E-8D4E-D0EC6C09076E.json
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+488 VoiceNotes/queue.json
+-- queue.json
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'failure': 'transcriptionFailed', 'kind': 'failed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+[]
+== AFTER a relaunch, History on
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/303C2497-2DD9-497E-8D4E-D0EC6C09076E.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+697 VoiceNotes/queue.json
+-- queue.json
+303C2497 {'kind': 'waiting'} audio=303C2497-2DD9-497E-8D4E-D0EC6C09076E.m4a transcript=None
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'kind': 'failed', 'failure': 'transcriptionFailed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+[]

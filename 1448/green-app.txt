@@ -1,0 +1,67 @@
+2026-12-29 19:35:53.791824+0100 DictusApp[38685:8070762] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testADictationStillBeingTranscribedAtTheClearIsNew]' passed (0.132 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testAHandOffNoKeyboardTakesGoesAfterFiveSeconds]' passed (3.520 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testAnEndingWrittenBeforeTheClearAndReportedAfterItShowsNothing]' passed (0.068 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testARelaunchDeletesAHandOffNoKeyboardTook]' passed (3.224 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheNextDictationSurvivesTheEndOfTheOldOne]' passed (0.075 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheNextLaunchDeletesWhatTheKeyboardFinishedAlone]' passed (0.078 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheTimerDeletesAnExpiredClaim]' passed (0.047 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testTheTimerLeavesAClaimThatIsStillGood]' passed (0.047 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testWithoutAClearALaunchKeepsWhatItKept]' passed (0.069 seconds).
+Test Case '-[DictusAppTests.ClearedDictationHandoffTests testWithoutAClearTheTimerDoesWhatItDid]' passed (0.062 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 7.324 (7.327) seconds
+Test Case '-[DictusAppTests.ClearedVoiceNoteSmartModeTests testARunThatEndsAfterTheClearLeavesNothingInTheJournal]' passed (0.322 seconds).
+Test Case '-[DictusAppTests.ClearedVoiceNoteSmartModeTests testARunWritesTheTranscriptUnderTheCurrentNumber]' passed (0.548 seconds).
+Test Case '-[DictusAppTests.ClearedVoiceNoteSmartModeTests testASecondRunOnATranscriptReadBeforeTheClearLeavesNothingEither]' passed (0.149 seconds).
+Test Case '-[DictusAppTests.ClearedVoiceNoteSmartModeTests testASkippedModeLeavesNothingAfterTheClear]' passed (0.032 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.050 (1.052) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testACancelledDictationKeepsNothing]' passed (0.031 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAColdStartWhoseModelDoesNotLoadKeepsTheAudioAndSaysSo]' passed (0.167 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationClearedThenExpiredIsNeitherKeptNorOffered]' passed (0.023 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationRefusedAfterTheTapIsStillOffered]' passed (0.373 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAFailedDeletionIsNotLoggedAsDeleted]' passed (0.037 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testALostRecordingDoesNotOfferTheOneThatFailedBeforeIt]' passed (0.086 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMissingModelKeepsTheRecordingAndItsOwnSentence]' passed (0.028 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAnEngineErrorKeepsTheRecordingAndNoWordsDoesNot]' passed (0.030 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAPassingReadErrorKeepsTheRecording]' passed (0.031 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecordingThatCannotBeReadEndsOnAMessageAndLeavesTheList]' passed (0.030 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecoveredTextThatCannotBeDeletedKeepsItsPreview]' passed (0.101 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARefusedRetryKeepsTheLastTranscription]' passed (0.106 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileNoKeyboardHasTakenTheNewerDictation]' passed (0.281 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileTheKeyboardIsFinishingTheNewerDictation]' passed (0.274 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileTheKeyboardIsTakingTheNewerDictation]' passed (0.269 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryKeepsTheTranslationItWasDictatedFor]' passed (0.355 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryOfANormalDictationStaysNormal]' passed (0.305 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryThatFailsKeepsTheOneRecordingAndSaysItFailed]' passed (0.194 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryTooShortForItsModeGivesItsTextLikeAnyDictation]' passed (0.127 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseListHasTooFewItemsGivesItsText]' passed (0.031 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' passed (0.445 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeOnlyGivesTheTextAsDictatedKeepsTheAudio]' passed (0.084 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStopWhileTheModelLoadsTranscribesTheWholeRecording]' passed (0.975 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStuckTranscriptionKeepsTheRecordingAndSaysSo]' passed (0.088 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testATextThatCannotBeWrittenKeepsTheAudio]' passed (0.090 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testCancellingARetryKeepsTheRecording]' passed (0.172 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheTextTheKeyboardOffers]' passed (0.052 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesADictationOnItsWayToTheKeyboard]' passed (0.071 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistorySaysTheRecordingsAreLeftAndCanBeTriedAgain]' passed (0.062 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testDeletingARecoveredTextEmptiesItsPreviewOnly]' passed (0.169 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort]' passed (0.095 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextKeptForARetryIsTheOneAfterThePasses]' passed (0.160 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextOfARetryStaysInTheApp]' passed (0.069 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testWithoutHistoryARetrysTextIsOnDiskBeforeItsAudioGoes]' passed (0.082 seconds).
+	 Executed 34 tests, with 0 failures (0 unexpected) in 5.494 (5.501) seconds
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.096 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' passed (0.100 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testADictationClearedMeanwhileDoesNotComeBackOnHome]' passed (0.130 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' passed (0.097 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' passed (0.126 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' passed (0.116 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' passed (0.100 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' passed (0.102 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.099 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' passed (0.113 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' passed (0.116 seconds).
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.195 (1.197) seconds
+	 Executed 59 tests, with 0 failures (0 unexpected) in 15.062 (15.077) seconds
+	 Executed 59 tests, with 0 failures (0 unexpected) in 15.062 (15.078) seconds
+** TEST SUCCEEDED **

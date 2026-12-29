@@ -1,0 +1,28 @@
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:289: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteBeingSharedDuringAnIngestIsKept] : XCTAssertEqual failed: ("[]") is not equal to ("[F6E0642D-AC2B-44A0-B420-1F82E0FF1282]")
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteBeingSharedDuringAnIngestIsKept]' failed (0.502 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.502 (0.502) seconds
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testAddingTheSameDropTwiceQueuesItOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testAFailedWriteSweepsNothing]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testAnIngestInterruptedBeforeTheQueueWriteIsTakenUpAgain]' passed (0.002 seconds).
+DictusCoreTests/VoiceNotes/VoiceNoteQueueTests.swift:189: error: -[DictusCoreTests.VoiceNoteQueueTests testAnOldRecordingBeingCopiedHasItsHourToo] : XCTAssertEqual failed: ("false") is not equal to ("true") - after 0.0 minutes
+DictusCoreTests/VoiceNotes/VoiceNoteQueueTests.swift:189: error: -[DictusCoreTests.VoiceNoteQueueTests testAnOldRecordingBeingCopiedHasItsHourToo] : XCTAssertEqual failed: ("false") is not equal to ("true") - after 59.0 minutes
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testAnOldRecordingBeingCopiedHasItsHourToo]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testANoteInterruptedMidTranscriptionGoesBackToWaiting]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testANoteTheHistoryRefusedStaysDoneWithItsTextAndWithoutAudio]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testANoteTheHistoryTookLeavesTheQueue]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testAudioWithoutASidecarIsNeverIngestedAndIsSweptWhenStale]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testCountsReadOneInProgressAndTheRestWaiting]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testDeleteRemovesAWaitingNoteButNotTheOneBeingTranscribed]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testDropThenIngestMovesTheAudioAndQueuesTheNote]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testFailureRawValuesAnOlderBuildDoesNotKnowDegrade]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testFinishedNotesAreCappedAndPendingOnesNeverAre]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testFinishingANoteDeletesItsAudio]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testOldestWaitingNoteGoesFirst]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testOnlyAnEngineFailureKeepsTheAudioAndCanBeRetried]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testStateRoundTrips]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testStorePersistsAndRecoversAcrossProcesses]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.VoiceNoteQueueTests testTheStoreAcknowledgesOnlyAfterItsWrite]' passed (0.002 seconds).
+	 Executed 19 tests, with 2 failures (0 unexpected) in 0.024 (0.024) seconds
+	 Executed 20 tests, with 3 failures (0 unexpected) in 0.526 (0.527) seconds
+	 Executed 20 tests, with 3 failures (0 unexpected) in 0.526 (0.528) seconds
+exit 1

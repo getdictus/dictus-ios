@@ -1,0 +1,22 @@
+== BEFORE the clear, History on (1321429E and 8EA7CC8B real, the rest injected)
+488 VoiceNotes/queue.json
+129 VoiceNotes/Inbox/08414E71-5E48-43BA-A4F0-FEF4B9A4A2A2.json
+17992 VoiceNotes/Inbox/08414E71-5E48-43BA-A4F0-FEF4B9A4A2A2.m4a
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+17992 VoiceNotes/Audio/8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a
+200 VoiceNotes/KeyboardDelivery/Deliveries/04EC3172-78B3-427E-B135-0F1A97A88DC6.json
+-- queue.json
+8EA7CC8B {'kind': 'waiting'} audio=8EA7CC8B-05F4-4C21-9B17-1294D02EAF13.m4a transcript=None
+1321429E {'failure': 'transcriptionFailed', 'kind': 'failed'} audio=1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a transcript=None
+-- transcription_history.json
+[('04EC3172', 'INJECTEE note finie'), ('4B546F16', 'INJECTEE dictee')]
+== AFTER the clear, History on
+2 VoiceNotes/queue.json
+-- queue.json
+-- transcription_history.json
+[]
+== AFTER a relaunch, History on
+2 VoiceNotes/queue.json
+-- queue.json
+-- transcription_history.json
+[]

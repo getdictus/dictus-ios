@@ -1,0 +1,22 @@
+== fr: a locked audio, after the clear
+2 VoiceNotes/queue.json
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+-- queue.json
+-- transcription_history.json
+[]
+== fr: unlocked, after a second clear
+2 VoiceNotes/queue.json
+-- queue.json
+-- transcription_history.json
+[]
+== en: a locked audio, after the clear
+2 VoiceNotes/queue.json
+17992 VoiceNotes/Audio/1321429E-6717-4CF4-9A0D-54C75FED30B2.m4a
+-- queue.json
+-- transcription_history.json
+[]
+== en: unlocked, after a second clear
+2 VoiceNotes/queue.json
+-- queue.json
+-- transcription_history.json
+[]

@@ -1,0 +1,28 @@
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:302: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.keyboard]")
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:302: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed - the row is what a retry starts from
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:302: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:302: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.keyboard]")
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:302: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed - the row is what a retry starts from
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:302: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:294: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.audio]")
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:294: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed - the row is what a retry starts from
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:294: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:294: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.audio]")
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:294: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed - the row is what a retry starts from
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:294: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:298: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.inbox]")
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:298: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed - the row is what a retry starts from
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:298: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:298: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.inbox]")
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:298: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed - the row is what a retry starts from
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:298: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:234: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAQueueThatCannotBeReadKeepsTheRowAvailableAndIsCleared] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:355: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAShareThatNeverEndsCanBeClearedAMinuteLater] : XCTAssertTrue failed
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:166: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForANoteInTheInboxWithHistoryOff] : XCTAssertTrue failed - inbox: the row is unavailable
+DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:171: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForANoteInTheInboxWithHistoryOn] : XCTAssertTrue failed - inbox: the row is unavailable
+	 Executed 35 tests, with 22 failures (0 unexpected) in 0.765 (0.766) seconds
+DictusCoreTests/VoiceNotes/VoiceNoteLedgerTests.swift:300: error: -[DictusCoreTests.VoiceNoteLedgerTests testAClearSaysTheKeyboardStillHasANoteAndASecondOneFinishes] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.keyboard]")
+DictusCoreTests/VoiceNotes/VoiceNoteLedgerTests.swift:303: error: -[DictusCoreTests.VoiceNoteLedgerTests testAClearSaysTheKeyboardStillHasANoteAndASecondOneFinishes] : XCTAssertTrue failed - the button is what a retry starts from
+	 Executed 24 tests, with 2 failures (0 unexpected) in 1.226 (1.228) seconds
+	 Executed 59 tests, with 24 failures (0 unexpected) in 1.991 (1.994) seconds
+	 Executed 59 tests, with 24 failures (0 unexpected) in 1.991 (1.995) seconds

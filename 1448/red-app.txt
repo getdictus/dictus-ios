@@ -1,0 +1,8 @@
+2026-12-29 19:16:46.859631+0100 DictusApp[6084:7911443] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+DictusAppTests/ClearedVoiceNoteSmartModeTests.swift:51: error: -[DictusAppTests.ClearedVoiceNoteSmartModeTests testARunThatEndsAfterTheClearLeavesNothingInTheJournal] : XCTAssertEqual failed: ("["On se retrouve demain midi devant la gare avec les billets. On se retrouve demain midi devant la gare avec les billets. On se retrouve demain midi devant la gare avec les billets. On se retrouve demain midi devant la gare avec les billets. On se retrouve demain midi devant la gare avec les billets. On se retrouve demain midi devant la gare avec les billets. "]") is not equal to ("[]") - the transcript is back for seven days
+Test Case '-[DictusAppTests.ClearedVoiceNoteSmartModeTests testARunThatEndsAfterTheClearLeavesNothingInTheJournal]' failed (0.488 seconds).
+Test Case '-[DictusAppTests.ClearedVoiceNoteSmartModeTests testARunWritesTheTranscriptInTheJournal]' passed (0.131 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.619 (0.620) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.619 (0.620) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.619 (0.620) seconds
+** TEST FAILED **
