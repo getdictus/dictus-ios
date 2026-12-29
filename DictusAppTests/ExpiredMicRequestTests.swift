@@ -3,7 +3,7 @@
 import Combine
 import UIKit
 import XCTest
-import DictusCore
+@testable import DictusCore
 @testable import DictusApp
 
 /// WHY this target compiles the keyboard's own `KeyboardState`: the defect is in what the
@@ -360,8 +360,59 @@ final class ExpiredMicRequestTests: XCTestCase {
 
     // MARK: - The keyboard's URL
 
-    /// The answer `DictusApp.handleIncomingURL` acts on. The keyboard's recording URL is not
-    /// opened here: it raises the swipe-back overlay in the host app for every later test.
+    /// The keyboard's real recording URL, through the two real handlers: `DictusApp` must start
+    /// nothing, and `MainTabView` must not say « Dictée en cours ». One that is accepted is not
+    /// opened here: it raises that overlay in the host app for every later test.
+    func testARefusedRecordingURLOpensDictusOnItsTabs() async throws {
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        let log = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ExpiredMicRequestTests-\(UUID().uuidString).log")
+        PersistentLog.fileURLOverrideForTesting = log
+        defer {
+            PersistentLog.flush()
+            PersistentLog.fileURLOverrideForTesting = nil
+            try? FileManager.default.removeItem(at: log)
+        }
+        let url = try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record))
+        let session = coordinator.dictationGeneration
+
+        for (index, name) in ["too old", "cancelled"].enumerated() {
+            leaveRequestBehind(age: index == 0 ? 31 : 1)
+            if index == 1 { KeyboardDictationRequest.markCancelled(in: defaults) }
+            XCTAssertTrue(Self.hostShowsItsTabs, name)
+
+            let opened = await UIApplication.shared.open(url)
+            XCTAssertTrue(opened, name)
+            let deadline = Date().addingTimeInterval(5)
+            while refusals() <= index, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+            XCTAssertEqual(refusals(), index + 1, name)
+            // Time for SwiftUI to draw the overlay, if it was raised.
+            try await Task.sleep(for: .milliseconds(500))
+
+            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » for a request that is \(name)")
+            XCTAssertEqual(coordinator.dictationGeneration, session, name)
+            XCTAssertFalse(defaults.bool(forKey: SharedKeys.coldStartActive), name)
+            XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus),
+                           DictationStatus.requested.rawValue, name)
+        }
+    }
+
+    private func refusals() -> Int {
+        PersistentLog.flush()
+        return PersistentLog.read().components(separatedBy: "dictate URL refused").count - 1
+    }
+
+    /// Whether the app's own window draws the tabs, which the swipe-back overlay replaces.
+    /// SwiftUI draws the `TabView` with a `UITabBarController`.
+    private static var hostShowsItsTabs: Bool {
+        func hasTabs(_ controller: UIViewController) -> Bool {
+            controller is UITabBarController || controller.children.contains(where: hasTabs)
+        }
+        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).compactMap(\.rootViewController).contains(where: hasTabs)
+    }
+
+    /// The answer `DictusApp.handleIncomingURL` acts on.
     func testARecordingURLDeliveredThirtySecondsLateIsRefused() {
         leaveRequestBehind(age: 31)
         XCTAssertTrue(coordinator.refusesDictateURL(intent: .record))
