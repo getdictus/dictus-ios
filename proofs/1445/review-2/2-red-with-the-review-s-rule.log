@@ -1,0 +1,46 @@
+Test Suite 'Selected tests' started at 2026-12-29 14:09:59.659.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 14:09:59.660.
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 14:09:59.660.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:167: error: -[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes] : XCTAssertTrue failed - 454 of 4536 drags:
+line 4, develop 3, at step 9: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 3.9), then 1 x (3.0, 0.8999999999999999), then 1 x (-3.0, 0.8999999999999999), then 1 x (3.0, 0.8999999999999999), then 1 x (-3.0, 0.8999999999999999), then 1 x (3.0, 0.8999999999999999), then 1 x (-3.0, 0.8999999999999999)
+line 4, develop 3, at step 17: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17)
+line 4, develop 3, at step 17: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (1.0, 0.39), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 19: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 1 x (1.0, 0.39), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 17: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (3.0, 1.17), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 20: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 1 x (3.0, 1.17), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 19: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 3 x (1.3, 0.507), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 22: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 3 x (1.3, 0.507), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 5: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17)
+line 4, develop 3, at step 5: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then 1 x (1.0, 0.39), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 7: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then rest 0.4 s, 1 x (1.0, 0.39), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 5: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then 1 x (3.0, 1.17), then 3 x (-5.0, 1.9500000000000002)
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' failed (2.478 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' passed (0.083 seconds).
+Test Suite 'TrackpadSlantSweepTests' failed at 2026-12-29 14:10:02.221.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 2.561 (2.561) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 14:10:02.221.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.003 seconds).
+Test Suite 'TrackpadSlantTests' passed at 2026-12-29 14:10:02.263.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.041 (0.042) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 14:10:02.263.
+	 Executed 9 tests, with 1 failure (0 unexpected) in 2.602 (2.603) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 14:10:02.263.
+	 Executed 9 tests, with 1 failure (0 unexpected) in 2.602 (2.604) seconds
+TrackpadSlantSweepTests: 4536 drags, 454 off develop's line
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)

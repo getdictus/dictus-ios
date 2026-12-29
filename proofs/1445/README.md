@@ -48,3 +48,11 @@ The trackpad will be measured again once, on the final head after #1444, because
 Head `4d968b9a8`. `swift test --filter TrackpadSlantTests`, new tests on the code before the correction (`1-red-before-the-fix.log`, 8 failures);
 the trackpad suites on the corrected code (`2-green-after.log`, 51 tests, 0 failures); the slant tests on the corrected code without its
 10 pt condition (`3-red-without-the-10-pt.log`, 2 failures). `4-whole-suite.txt`, `5-build.txt`: the whole suite and the app build. No simulator measurement yet.
+
+## After the second review (`review-2/`)
+
+Head `9c82a5e63`. `1-red-on-4d968b9a8.log`: the new tests and the sweep on the code before this correction (978 of 4,536 drags off develop's
+line). `2-red-with-the-review-s-rule.log`: the sweep with the review's suggested rule (454). `3-what-the-new-rule-loses.log`: the new rule
+(0), and real slants with ways back, wandering or trembling (`LOSS` lines; the same lines in `1-…` are the older code's). These three runs
+came just before the last tidying of the code (a small type replaced by a point, for SwiftLint, same rule); `4-whole-suite.log` (5,555 tests,
+0 failures, 9 skipped, the sweep included, 0 drags) and `5-build.txt` are on the head itself. No simulator measurement.

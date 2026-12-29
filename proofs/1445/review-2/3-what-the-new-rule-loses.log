@@ -1,0 +1,73 @@
+Test Suite 'Selected tests' started at 2026-12-29 14:11:24.246.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 14:11:24.247.
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 14:11:24.247.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' passed (1.848 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' passed (0.080 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testZLoss]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testZLoss]' passed (0.047 seconds).
+Test Suite 'TrackpadSlantSweepTests' passed at 2026-12-29 14:11:26.222.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.975 (1.976) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 14:11:26.222.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.003 seconds).
+Test Suite 'TrackpadSlantTests' passed at 2026-12-29 14:11:26.263.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.040 (0.041) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-29 14:11:26.263.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 2.015 (2.016) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 14:11:26.263.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 2.015 (2.017) seconds
+TrackpadSlantSweepTests: 4536 drags, 0 off develop's line
+LOSS hex 60x30 slant with 2.0 pt back in the middle: line 4, develop 3
+LOSS hex 60x30 slant with 4.0 pt back in the middle: line 4, develop 3
+LOSS hex 60x30 slant with 6.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 7.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 8.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 10.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 15.0 pt back in the middle: line 4, develop 4
+LOSS hex 5.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS hex 5.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 10.0 there and back, rest 0.0, then 60x30: line 3, develop 3
+LOSS hex 10.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 20.0 there and back, rest 0.0, then 60x30: line 3, develop 3
+LOSS hex 20.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 40.0 there and back, rest 0.0, then 60x30: line 3, develop 3
+LOSS hex 40.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 60x30, trembling 1.0 pt sideways: line 4, develop 3
+LOSS hex 60x30, trembling 2.0 pt sideways: line 4, develop 3
+LOSS hex 60x30, trembling 3.0 pt sideways: line 3, develop 3
+LOSS hex 60x30, trembling 4.0 pt sideways: line 3, develop 3
+LOSS apple 60x30 slant with 2.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 4.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 6.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 7.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 8.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 10.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 15.0 pt back in the middle: line 4, develop 3
+LOSS apple 5.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS apple 5.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 10.0 there and back, rest 0.0, then 60x30: line 3, develop 3
+LOSS apple 10.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 20.0 there and back, rest 0.0, then 60x30: line 3, develop 3
+LOSS apple 20.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 40.0 there and back, rest 0.0, then 60x30: line 3, develop 3
+LOSS apple 40.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 60x30, trembling 1.0 pt sideways: line 4, develop 3
+LOSS apple 60x30, trembling 2.0 pt sideways: line 4, develop 3
+LOSS apple 60x30, trembling 3.0 pt sideways: line 3, develop 3
+LOSS apple 60x30, trembling 4.0 pt sideways: line 3, develop 3

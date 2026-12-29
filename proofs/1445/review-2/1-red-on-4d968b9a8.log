@@ -1,0 +1,104 @@
+Test Suite 'Selected tests' started at 2026-12-29 14:11:05.610.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 14:11:05.611.
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 14:11:05.611.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:167: error: -[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes] : XCTAssertTrue failed - 978 of 4536 drags:
+line 4, develop 3, at step 8: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 3.9), then 1 x (3.0, 0.8999999999999999), then 1 x (-3.0, 0.8999999999999999), then 1 x (3.0, 0.8999999999999999), then 1 x (-3.0, 0.8999999999999999), then 1 x (3.0, 0.8999999999999999), then 1 x (-3.0, 0.8999999999999999)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17), then 1 x (3.0, 1.17), then 1 x (-3.0, 1.17)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (1.0, 0.39), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 1 x (1.0, 0.39), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (1.0, 0.39), then rest 0.4 s, 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (3.0, 1.17), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 1 x (3.0, 1.17), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 1 x (3.0, 1.17), then rest 0.4 s, 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 3 x (1.3, 0.507), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 3 x (1.3, 0.507), then 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 3 x (1.3, 0.507), then rest 0.4 s, 3 x (-5.0, 1.9500000000000002)
+line 4, develop 3, at step 16: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then 2 x (3.0, 1.17), then 3 x (-5.0, 1.9500000000000002)
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' failed (2.452 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 16.0 pt, 60 Hz: 4 x (-10.0, 0.0), then rest 0.4 s, 3 x (-20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 16.0 pt, 60 Hz: 4 x (10.0, 0.0), then rest 0.4 s, 3 x (20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 16.0 pt, 120 Hz: 4 x (-10.0, 0.0), then rest 0.4 s, 3 x (-20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 16.0 pt, 120 Hz: 4 x (10.0, 0.0), then rest 0.4 s, 3 x (20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 20.3 pt, 60 Hz: 4 x (-10.0, 0.0), then rest 0.4 s, 3 x (-20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 20.3 pt, 60 Hz: 4 x (10.0, 0.0), then rest 0.4 s, 3 x (20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 20.3 pt, 120 Hz: 4 x (-10.0, 0.0), then rest 0.4 s, 3 x (-20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 20.3 pt, 120 Hz: 4 x (10.0, 0.0), then rest 0.4 s, 3 x (20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 26.0 pt, 60 Hz: 4 x (-10.0, 0.0), then rest 0.4 s, 3 x (-20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 26.0 pt, 60 Hz: 4 x (10.0, 0.0), then rest 0.4 s, 3 x (20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 26.0 pt, 120 Hz: 4 x (-10.0, 0.0), then rest 0.4 s, 3 x (-20.0, 10.0)
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:186: error: -[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, rows of 26.0 pt, 120 Hz: 4 x (10.0, 0.0), then rest 0.4 s, 3 x (20.0, 10.0)
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' failed (0.074 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testZLoss]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testZLoss]' passed (0.042 seconds).
+Test Suite 'TrackpadSlantSweepTests' failed at 2026-12-29 14:11:08.180.
+	 Executed 3 tests, with 13 failures (0 unexpected) in 2.568 (2.569) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 14:11:08.180.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.013 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:145: error: -[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0: 4:3
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:145: error: -[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0: 4:23
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:145: error: -[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0: 4:0
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:145: error: -[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0: 4:27
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.002 seconds).
+Test Suite 'TrackpadSlantTests' failed at 2026-12-29 14:11:08.218.
+	 Executed 8 tests, with 4 failures (0 unexpected) in 0.037 (0.038) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 14:11:08.218.
+	 Executed 11 tests, with 17 failures (0 unexpected) in 2.606 (2.607) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 14:11:08.218.
+	 Executed 11 tests, with 17 failures (0 unexpected) in 2.606 (2.608) seconds
+TrackpadSlantSweepTests: 4536 drags, 978 off develop's line
+LOSS hex 60x30 slant with 2.0 pt back in the middle: line 4, develop 3
+LOSS hex 60x30 slant with 4.0 pt back in the middle: line 4, develop 3
+LOSS hex 60x30 slant with 6.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 7.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 8.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 10.0 pt back in the middle: line 4, develop 4
+LOSS hex 60x30 slant with 15.0 pt back in the middle: line 4, develop 4
+LOSS hex 5.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS hex 5.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 10.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS hex 10.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 20.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS hex 20.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 40.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS hex 40.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS hex 60x30, trembling 1.0 pt sideways: line 4, develop 3
+LOSS hex 60x30, trembling 2.0 pt sideways: line 4, develop 3
+LOSS hex 60x30, trembling 3.0 pt sideways: line 4, develop 3
+LOSS hex 60x30, trembling 4.0 pt sideways: line 4, develop 3
+LOSS apple 60x30 slant with 2.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 4.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 6.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 7.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 8.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 10.0 pt back in the middle: line 4, develop 3
+LOSS apple 60x30 slant with 15.0 pt back in the middle: line 4, develop 3
+LOSS apple 5.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS apple 5.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 10.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS apple 10.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 20.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS apple 20.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 40.0 there and back, rest 0.0, then 60x30: line 4, develop 3
+LOSS apple 40.0 there and back, rest 0.4, then 60x30: line 4, develop 3
+LOSS apple 60x30, trembling 1.0 pt sideways: line 4, develop 3
+LOSS apple 60x30, trembling 2.0 pt sideways: line 4, develop 3
+LOSS apple 60x30, trembling 3.0 pt sideways: line 4, develop 3
+LOSS apple 60x30, trembling 4.0 pt sideways: line 4, develop 3
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)
