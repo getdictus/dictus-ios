@@ -513,7 +513,7 @@ class LongPressOverlayController: NSObject,
 
     /// The popup's own option for the held letter: the key's own, which the iPhone popup
     /// adds in front of its accents (`KeyboardView.longpressKeys`). Nil on iPad, whose popup
-    /// lists only the accents, and for the keyboard-mode popup.
+    /// lists only the accents.
     private lazy var heldLetterOption: KeyDefinition? = {
         if let restingOption { return restingOption }
         guard case let .input(held, _) = key.type else { return nil }
@@ -617,22 +617,8 @@ class LongPressOverlayController: NSObject,
         // Font scaled to match the reduced longpressKeySize height (#69).
         cell.label.font = labelFont.withSize(labelFont.pointSize * 0.8)
 
-        func setupKeyboardModeCell(imageName: String) {
-            // Use Bundle.main instead of Bundle.top (Divvun-specific)
-            cell.imageView.image = UIImage(named: imageName, in: Bundle.main, compatibleWith: collectionView.traitCollection)
-        }
-
         if case let .input(string, _) = key.type {
             cell.label.text = string
-            cell.imageView.image = nil
-        } else if case .normalKeyboard = key.type {
-            setupKeyboardModeCell(imageName: "keyboard-mode-normal")
-        } else if case .splitKeyboard = key.type {
-            setupKeyboardModeCell(imageName: "keyboard-mode-split")
-        } else if case .sideKeyboardLeft = key.type {
-            setupKeyboardModeCell(imageName: "keyboard-mode-left")
-        } else if case .sideKeyboardRight = key.type {
-            setupKeyboardModeCell(imageName: "keyboard-mode-right")
         }
 
         if key.type == selectedKey?.type {
@@ -678,21 +664,18 @@ class LongPressOverlayController: NSObject,
 
     class LongpressKeyCell: UICollectionViewCell {
         let label: UILabel
-        let imageView: UIImageView
 
         private(set) var isSelectedKey: Bool = false
 
         func select(theme: Theme) {
             label.textColor = theme.activeTextColor
             label.backgroundColor = theme.longPressActiveColor
-            imageView.tintColor = theme.activeTextColor
             isSelectedKey = true
         }
 
         func deselect(theme: Theme) {
             label.textColor = theme.textColor
             label.backgroundColor = theme.popupColor
-            imageView.tintColor = theme.textColor
             isSelectedKey = false
         }
 
@@ -702,21 +685,14 @@ class LongPressOverlayController: NSObject,
             label.textAlignment = .center
             label.clipsToBounds = true
 
-            imageView = UIImageView()
-            imageView.translatesAutoresizingMaskIntoConstraints = false
-            imageView.contentMode = .scaleAspectFit
-
             super.init(frame: frame)
 
             addSubview(label)
-            addSubview(imageView)
-            imageView.fill(superview: self)
             label.fill(superview: self)
         }
 
         func configure(theme: Theme) {
             label.layer.cornerRadius = theme.keyCornerRadius
-            imageView.tintColor = theme.textColor
         }
 
         required init?(coder _: NSCoder) {
