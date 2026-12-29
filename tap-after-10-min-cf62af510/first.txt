@@ -1,0 +1,71 @@
+[20:23:56.821] Dictus pid [51345]
+[20:24:25.415] keyboard 0 531 402 343
+[20:24:26.305] mic tapped, Dictus pid [51345]
+[20:24:30.141] shot 2-first-started
+[20:24:31.049] Dictus pid [51345]
+[20:24:33.785] shot 3-back-in-safari
+0 531 402 343
+[20:24:34.300] ✓ tapped
+[20:24:47.276] shot 4-first-done
+[20:24:48.934] state:  "dictus.coldStartActive" = 0; "dictus.dictationStatus" = idle; "dictus.keyboardRequestID" = 0DC676EA; "dictus.keyboardRequestedAt" = "1798572266.524391";  pid [51345]
+[2026-12-29T19:24:34Z] INFO    [dictation] <KBD> stopTiming step=keyboardTranscribing sinceTapMs=15 sessionID=0DC676EA
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB046877 action=statusChanged details=newStatus=transcribing energyCount=30
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <KBD> waveformHeartbeat renderTick=481 avgLevel=0.452 energyCount=30 maxGapMs=16
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=466 avgLevel=0.455 energyCount=30 maxGapMs=41
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=shared action=waveformSnapshot details=count=30 min=0.000 max=0.000 spread=0.000 first=0.000 mid=0.000 last=0.000
+[2026-12-29T19:24:34Z] INFO    [dictation] <APP> stopTiming step=postRoll keptAfterTapMs=332 buffers=4 ended=deadline sessionID=0DC676EA
+[2026-12-29T19:24:34Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=132883 engineRunning=true
+[2026-12-29T19:24:34Z] WARNING [audio] <APP> audioInputMuteFailed context=collectSamples muted=true error=not yet implemented
+[2026-12-29T19:24:34Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=collectSamples
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=132883 injectedSamples=38396
+[2026-12-29T19:24:34Z] INFO    [dictation] <APP> stopTiming step=samplesCollected sinceTapMs=360 sessionID=0DC676EA
+[2026-12-29T19:24:34Z] INFO    [dictation] <APP> stopTiming step=stopFeedbackDone sinceTapMs=360 sessionID=0DC676EA
+[2026-12-29T19:24:34Z] INFO    [dictation] <APP> stopTiming step=engineAcquired sinceTapMs=360 sessionID=0DC676EA
+[2026-12-29T19:24:34Z] INFO    [dictation] <APP> stopTiming step=modelReady sinceTapMs=360 sessionID=0DC676EA
+[2026-12-29T19:24:34Z] INFO    [dictation] <APP> stopTiming step=transcriptionStarted sinceTapMs=361 sessionID=0DC676EA
+[2026-12-29T19:24:34Z] INFO    [transcription] <APP> transcriptionStarted model=openai_whisper-small_216MB
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=audio action=transcribing details=audioSec=2.4
+[2026-12-29T19:24:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=WK stt=fr sttEffective=yes
+[2026-12-29T19:24:36Z] DEBUG   [keyboard] <KBD> waveformHeartbeat renderTick=601 avgLevel=0.452 energyCount=30 maxGapMs=16
+[2026-12-29T19:24:36Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=584 avgLevel=0.456 energyCount=30 maxGapMs=47
+[2026-12-29T19:24:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitEngine instanceID=transcribe action=segmentsReturned details=results=1 segments=1 chars=27 audioSec=2.40 sentSec=2.40 lastSegmentEndSec=
+[2026-12-29T19:24:37Z] INFO    [transcription] <APP> transcriptionCompleted duration=2992ms words=5
+[2026-12-29T19:24:37Z] INFO    [transcription] <APP> transcriptionPerformance model=openai_whisper-small_216MB audioMs=2399 transcribeMs=2992 peakMB=0
+[2026-12-29T19:24:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=WhisperKit action=resources details=outcome=completed appState=background elapsedMs=2992 footprintMB=240 peakFootp
+[2026-12-29T19:24:37Z] INFO    [transcription] <APP> vocabularyApplied enabled=yes entries=0 replacements=0 chars=27
+[2026-12-29T19:24:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=27->27
+[2026-12-29T19:24:37Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=27
+[2026-12-29T19:24:37Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=receivedDarwinStatusChanged details=
+[2026-12-29T19:24:37Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=0DC676EA status=transcribing energy
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=handoffStageHeld details=stored=ready handoff=here sessionID=0DC676EA status=transcribing energyCount=30
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=receivedDarwinTranscriptionReady details=
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=handleTranscriptionReady details=sessionID=0DC676EA status=transcribing energyCount=30
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=0DC676EA status=transcribing energy
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=handoffStageHeld details=stored=ready handoff=here sessionID=0DC676EA status=transcribing energyCount=30
+[2026-12-29T19:24:38Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=27
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=1 action=claimed details=mb=225
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=1 action=beforePolish details=mb=225
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=1 action=afterPolish details=mb=225
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> keyboardTextInserted
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=46498D3F action=dictStatusChange_enter details=status=idle mode=keys hasAppeared=true oldHosting=268.0 activeID=
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=46498D3F action=hostingSet_idle details=old=268.0 new=52.0 status=idle mode=keys
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=EC901FBA action=showsOverlayChanged details=isShowing=false mode=keys status=idle visible=true owner=46498D3F controll
+[2026-12-29T19:24:38Z] INFO    [keyboard] <KBD> waveformDisappeared refreshID=680 renderTick=680
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardWaveformDriver instanceID=CD996C5F action=displayLinkStopped details=status=transcribing renderTick=680 visible=false attachedViews=1
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=46498D3F action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=46498D3F
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FB046877 action=onDisappear details=status=transcribing
+[2026-12-29T19:24:38Z] INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
+[2026-12-29T19:24:38Z] INFO    [keyboard] <KBD> overlayHidden status=idle
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=1 action=finishedInserted details=mb=225
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=dictationUndoArmed details=deleteCount=28 verified=28 truncated=false
+[2026-12-29T19:24:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardMemory instanceID=46498D3F action=tick details=mb=225 lang=fr
+[2026-12-29T19:24:39Z] INFO    [keyboard] <APP> waveformDisappeared refreshID=653 renderTick=653
+[2026-12-29T19:24:39Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=28
+[2026-12-29T19:24:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=receivedDarwinStatusChanged details=
+[2026-12-29T19:24:39Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+[2026-12-29T19:24:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T19:24:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=46498D3F action=dictStatusChange_enter details=status=idle mode=keys hasAppeared=true oldHosting=52.0 activeID=4
+[2026-12-29T19:24:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=46498D3F action=hostingSet_idle details=old=52.0 new=52.0 status=idle mode=keys
+[2026-12-29T19:24:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F2CE9144 action=dictationUndoInvalidated details=reason=timeout
+[2026-12-29T19:24:48Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardMemory instanceID=46498D3F action=tick details=mb=225 lang=fr
+[20:24:49.042] setup done; Safari in front, Dictus behind, simulator left on

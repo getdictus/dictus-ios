@@ -1,6 +1,6 @@
 # #1393, PR #1447: an old mic tap no longer starts a dictation
 
-Simulator iPhone 17, iOS 26.5, the Dictus keyboard in Safari, 2026-12-29. No model: nothing was recorded.
+Simulator iPhone 17, iOS 26.5, the Dictus keyboard in Safari, 2026-12-29. No model, so nothing was recorded, except in `tap-after-10-min-cf62af510/`.
 "Starts" means `dictationStarted` in the log, followed by `No model downloaded`.
 
 Before is develop `c2f8ed823`. After is `6be7af471`, built from a clean tree (`build/app.txt`, `build/build.log`).
@@ -44,3 +44,10 @@ In A and D a signal from the Mac ended or froze the keyboard, not iOS. In E and 
   (#1369) leaves "Dictée en cours" up when the retry ends. `test.patch` is the throwaway test, `develop.txt` and `pr1447.txt`
   its output on `489c14844` and `cf62af510`. The pictures show the screen during the retry, then 5 s after its end.
   A voice note holds the speech engine to keep the retry waiting while the tap arrives, and the test's engine gives a fixed text.
+- `build/release-cf62af510.txt`: the unsigned Release build of the head for the simulator, command and end of log.
+- `tap-after-10-min-cf62af510/`: head `cf62af510ee25d670e4b50068f5483da9a41d6bf`, Debug. A first dictation from the real mic key in Safari,
+  finished with ✓, then 12 min 16 s with Dictus in the background and nothing touched, then the mic key again (`tap.mp4`).
+  `lines.txt` has the lines that matter, `dictus_debug.log` all of them (UTC, one hour behind). `wait.txt` notes Dictus's pid
+  every 30 s: it never changed. The log still says "first launch" for that tap, although the process is the same.
+  A model was installed. The first take got a test recording in place of the microphone; the second was closed, not transcribed.
+  An earlier tap at 20:23:22 is in the log: it came while the model was still loading, so Dictus only opened to prepare it.

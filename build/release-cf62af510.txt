@@ -1,0 +1,28 @@
+HEAD cf62af510ee25d670e4b50068f5483da9a41d6bf, clean tree
+start 2026-12-29 20:15:00 CET
+$ scripts/heavy.sh -- xcodebuild build -project Dictus.xcodeproj -scheme DictusApp -configuration Release -destination generic/platform=iOS Simulator -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+exit 0, end 2026-12-29 20:18:33 CET
+--- end of the log
+    cd /Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0
+    /usr/bin/touch -c /Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/build/DerivedData/Build/Products/Release-iphonesimulator/DictusApp.app
+
+PruneExplicitPrecompiledModules /Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/build/DerivedData/SDKExplicitPrecompiledModules
+
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusWidgets' from project 'Dictus')
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusShare' from project 'Dictus')
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusKeyboard' from project 'Dictus')
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusApp' from project 'Dictus')
+** BUILD SUCCEEDED **
+
+{
+  "GitBranch" => "fix/1393-expired-mic-request"
+  "GitCommitSHA" => "cf62af510"
+}
+{
+  "GitBranch" => "fix/1393-expired-mic-request"
+  "GitCommitSHA" => "cf62af510"
+}
