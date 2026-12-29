@@ -155,10 +155,10 @@ last line is the resync of `develop`.
 
 ```sh
 git checkout main && git pull origin main &&
-git merge build/18 --no-ff -m "release: v1.8.0 (build 18)" &&
-git tag -a v1.8.0 -m "v1.8.0: short one-liner" && git push origin main v1.8.0 &&
+git fetch --no-tags origin refs/tags/build/18 && git merge FETCH_HEAD --no-ff -m "release: v1.8.0 (build 18)" &&
+git tag -a v1.8.0 -m "v1.8.0: short one-liner" && git push --atomic origin main refs/tags/v1.8.0 &&
 gh release create v1.8.0 --verify-tag --title "v1.8.0: ..." --notes "..." &&
-git checkout develop && git merge main --no-edit && git push origin develop
+git checkout develop && git pull origin develop && git merge main --no-edit && git push origin develop
 ```
 
 ## Workflow: Hotfix (critical production bug)
