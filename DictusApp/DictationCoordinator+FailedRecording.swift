@@ -16,6 +16,11 @@ extension DictationCoordinator {
         return FailedRecordingStore.shared.recordings.first { $0.id == id }
     }
 
+    /// Whether a retry is under way: until it ends, `startDictation` refuses every start.
+    var isRetryUnderWay: Bool {
+        dictationRun?.isRetry == true && !ColdStartResolutionPolicy.canStartNewDictation(from: status)
+    }
+
     /// The Smart Mode a dictation runs: the armed one, or for a retry the one it was dictated
     /// for, whatever is armed now. The text as dictated must not pass for its translation.
     func resolveSmartMode(of run: DictationRun) -> SmartModeResolution {
