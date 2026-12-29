@@ -85,6 +85,13 @@ enum DictationFailureMessage {
                comment: "Shown on the keyboard and in the app when a dictation fails and its recording was kept, so the user can try again from Dictus (issue #933). Keep it short: the keyboard has two lines.")
     }
 
+    /// A retry of a dictation made for a Smart Mode that cannot run now (#933). The mode's
+    /// name as a label, because a translation's is "→ EN".
+    static func smartModeUnavailable(_ name: String) -> String {
+        String(localized: "\(name): not available right now. Your audio is saved in the Dictus app.",
+               comment: "Shown in the app when the user retries a failed dictation made for a Smart Mode that cannot run right now, for example without Dictus Pro (issue #933). The placeholder is the mode's name, e.g. \"→ EN\".")
+    }
+
     // MARK: - Resolution
 
     /// The sentence shown on whichever surface the user is on.

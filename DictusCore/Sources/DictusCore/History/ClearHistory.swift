@@ -23,6 +23,22 @@ public enum ClearHistory {
         return PolishEventStore.hasEntries(at: journalURL)
     }
 
+    /// Whether the App Group holds the text of a keyboard dictation that was not typed (#933):
+    /// waiting for the user, still being polished, or handed to a keyboard that never took it.
+    public static func hasUntypedText(in defaults: UserDefaults = AppGroup.defaults) -> Bool {
+        RecoveredTranscriptionChannel.current(in: defaults) != nil
+            || PendingDictationChannel.current(in: defaults) != nil
+            || UnclaimedHandoff.waitingRaw(in: defaults) != nil
+    }
+
+    /// Delete those texts. The last step takes what the first may have moved there.
+    public static func deleteUntypedText(in defaults: UserDefaults = AppGroup.defaults,
+                                         container: URL? = AppGroup.containerURL) {
+        UnclaimedHandoff.withdraw(in: defaults)
+        PendingDictationChannel.discard(in: defaults, container: container)
+        RecoveredTranscriptionChannel.clear(in: defaults)
+    }
+
     /// What a clear that emptied the history did.
     public struct Outcome {
         /// The voice notes taken out of the keyboard, for the log.

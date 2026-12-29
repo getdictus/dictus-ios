@@ -1087,7 +1087,7 @@ class DictationCoordinator: ObservableObject {
                 // when that is not what they armed (#423) — the fallback used to be
                 // silent, which for a translation means their own language comes
                 // back with nothing saying why.
-                let smartMode = SmartModeStore.resolveArmedMode()
+                let smartMode = resolveSmartMode(of: run)
                 // The last step: `transcriptionStarted` is the service's first line.
                 stopTrace?.log("transcriptionStarted")
 

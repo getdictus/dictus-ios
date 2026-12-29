@@ -367,6 +367,29 @@
         }
       }
     },
+    "%@: not available right now. Your audio is saved in the Dictus app." : {
+      "comment" : "Shown in the app when the user retries a failed dictation made for a Smart Mode that cannot run right now, for example without Dictus Pro (issue #933). The placeholder is the mode's name, e.g. \"→ EN\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: gerade nicht verfügbar. Dein Audio ist in der Dictus-App gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no disponible por ahora. Tu audio está guardado en la app Dictus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : indisponible pour le moment. Votre audio est gardé dans l’app Dictus."
+          }
+        }
+      }
+    },
     "%@: could not be applied. Try again." : {
       "comment" : "Shown when an armed Smart Mode fails and nothing is inserted. The placeholder is the mode's name.",
       "localizations" : {

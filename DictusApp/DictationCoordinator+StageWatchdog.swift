@@ -29,10 +29,20 @@ final class DictationRun {
     let isRetry: Bool
     /// The text of a retry is on disk, in the history or in `FailedRecordingStore`.
     var isTextOnDisk = false
+    /// The Smart Mode the user dictated for, nil for Normal: what a failure keeps with the
+    /// audio. The one armed at the stop, then the one the dictation resolved to run.
+    var smartModeID: String?
 
     init(retrying recording: FailedRecording.ID? = nil) {
         failedRecordingID = recording
         isRetry = recording != nil
+        smartModeID = recording.map(FailedRecordingStore.smartModeID(of:)) ?? Self.runnableArmedModeID
+    }
+
+    /// Nil too for an armed mode this device cannot run now: that dictation would run Normal
+    /// (`SmartModeStore.resolveArmedMode`), so its retry must not wait for the mode.
+    private static var runnableArmedModeID: String? {
+        SmartModeAvailability.forDictation.reason == nil ? SmartModeStore.armedMode?.id : nil
     }
 }
 

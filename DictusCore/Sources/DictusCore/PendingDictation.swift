@@ -347,6 +347,15 @@ public enum PendingDictationChannel {
         return true
     }
 
+    /// End the dictation in the slot, whoever began to, and offer nothing: its text is to be
+    /// deleted ("Clear history"). The marker stays, so a keyboard still at work types nothing.
+    public static func discard(in defaults: UserDefaults = AppGroup.defaults,
+                               container: URL? = AppGroup.containerURL) {
+        guard let pending = current(in: defaults) else { return }
+        _ = conclude(pending, in: defaults, container: container)
+        remove(pending, in: defaults)
+    }
+
     /// Drop the record of an ended dictation, and no other: the keyboard may have claimed the
     /// next one since the ending began, and there is one slot for both.
     ///

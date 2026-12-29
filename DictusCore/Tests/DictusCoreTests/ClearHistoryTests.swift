@@ -144,4 +144,40 @@ final class ClearHistoryTests: XCTestCase {
 
         XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
     }
+
+    // MARK: - The keyboard's texts that were not typed (#933)
+
+    func testEachUntypedTextIsSomethingToDeleteAndGoes() throws {
+        let suite = "dictus.tests.clearHistory"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: container)
+        }
+        let policy = TranscriptionLanguagePolicy(
+            mode: .followKeyboard, keyboardLanguage: .french, engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3")
+        let pending = PendingDictation(raw: "bonjour", policy: policy, recordingDuration: 3, documentIdentifier: nil)
+        let leaveText: [String: () -> Void] = [
+            "offered": { RecoveredTranscriptionChannel.note(.refused("bonjour"), in: defaults) },
+            "still polished": { PendingDictationChannel.store(pending, in: defaults) },
+            "never taken": {
+                defaults.set("bonjour", forKey: SharedKeys.lastTranscription)
+                defaults.set(Data([1]), forKey: SharedKeys.lastTranscriptionPolicy)
+            }
+        ]
+        for (name, leave) in leaveText {
+            defaults.removePersistentDomain(forName: suite)
+            XCTAssertFalse(ClearHistory.hasUntypedText(in: defaults), name)
+            leave()
+            XCTAssertTrue(ClearHistory.hasUntypedText(in: defaults), name)
+
+            ClearHistory.deleteUntypedText(in: defaults, container: container)
+
+            XCTAssertFalse(ClearHistory.hasUntypedText(in: defaults), name)
+        }
+        PendingDictationChannel.store(pending, in: defaults)
+        XCTAssertFalse(PendingDictationChannel.conclude(pending, in: defaults, container: container),
+                       "a keyboard that comes back types and offers nothing")
+    }
 }

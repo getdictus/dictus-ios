@@ -11,8 +11,34 @@ extension DictationCoordinator {
         return FailedRecordingStore.shared.recordings.first { $0.id == id }
     }
 
+    /// The Smart Mode a dictation runs: the armed one, or for a retry the one it was dictated
+    /// for, whatever is armed now. The text as dictated must not pass for its translation.
+    func resolveSmartMode(of run: DictationRun) -> SmartModeResolution {
+        guard !run.isRetry else {
+            return SmartModeResolution(mode: run.smartModeID.flatMap(SmartModeCatalogue.mode(withIdentifier:)))
+        }
+        let resolution = SmartModeStore.resolveArmedMode()
+        run.smartModeID = resolution.mode?.id
+        return resolution
+    }
+
+    /// The sentence for a recording whose Smart Mode cannot run now, nil when it can or when
+    /// it has none.
+    private func unavailableSmartModeMessage(of recording: FailedRecording.ID) -> String? {
+        guard let id = FailedRecordingStore.smartModeID(of: recording) else { return nil }
+        let mode = SmartModeCatalogue.mode(withIdentifier: id)
+        guard mode == nil || SmartModeAvailability.forDictation.reason != nil else { return nil }
+        return DictationFailureMessage.smartModeUnavailable(
+            SmartMode.localizedDisplayName(identifier: id, fallback: mode?.displayName ?? id))
+    }
+
     /// The samples of a recording to retry, or nil once its failure is on screen.
     func samplesToRetry(_ recording: FailedRecording) -> [Float]? {
+        // Before the transcription, whose text could only be thrown away.
+        if let message = unavailableSmartModeMessage(of: recording.id) {
+            failRetry(of: recording, log: "kept recording's Smart Mode unavailable", message: message)
+            return nil
+        }
         switch FailedRecordingStore.shared.audio(of: recording.id) {
         case .samples(let samples):
             return samples
@@ -24,14 +50,19 @@ extension DictationCoordinator {
             PersistentLog.log(.dictationFailed(error: "kept recording lost"))
             handleError(DictationFailureMessage.unexplainedFailure)
         case .unreadable:
-            // Still there, so the failure on screen offers the same retry.
-            let run = DictationRun(retrying: recording.id)
-            run.isOver = true
-            dictationRun = run
-            PersistentLog.log(.dictationFailed(error: "kept recording unreadable"))
-            handleError(DictationFailureMessage.recordingKept)
+            failRetry(of: recording, log: "kept recording unreadable", message: DictationFailureMessage.recordingKept)
         }
         return nil
+    }
+
+    /// End a retry that did not start. The recording is still there, so the failure on screen
+    /// offers the same retry.
+    private func failRetry(of recording: FailedRecording, log: String, message: String) {
+        let run = DictationRun(retrying: recording.id)
+        run.isOver = true
+        dictationRun = run
+        PersistentLog.log(.dictationFailed(error: log))
+        handleError(message)
     }
 
     /// The id its history record gets: the recording's own for a retry, so an app killed before
@@ -72,7 +103,7 @@ extension DictationCoordinator {
         if !run.isRetry {
             let seconds = Double(run.samples.count) / 16_000
             guard seconds >= minimumRecordingDuration else { return sentence }
-            run.failedRecordingID = FailedRecordingStore.shared.keep(run.samples)?.id
+            run.failedRecordingID = FailedRecordingStore.shared.keep(run.samples, smartModeID: run.smartModeID)?.id
             PersistentLog.log(.diagnosticProbe(
                 component: "FailedRecording", instanceID: "store",
                 action: run.failedRecordingID == nil ? "notKept" : "kept", details: "seconds=\(Int(seconds))"))

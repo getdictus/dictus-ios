@@ -88,10 +88,13 @@ public final class FailedRecordingStore: ObservableObject {
     /// next failures are the user's short tests, and those must not push it out. It goes once
     /// the new one is safe, so a write that fails loses nothing; when none can go, the new one
     /// does, and the cap holds.
+    /// - Parameter smartModeID: the Smart Mode it was dictated for, nil for Normal. In the
+    ///   file's name, so the audio is never there without it.
     @discardableResult
-    public func keep(_ samples: [Float], now: Date = Date()) -> FailedRecording? {
+    public func keep(_ samples: [Float], smartModeID: String? = nil, now: Date = Date()) -> FailedRecording? {
         let seconds = Double(samples.count) / Double(PCM16Wave.sampleRate)
-        let name = "\(UUID().uuidString).wav"
+        let mode = smartModeID.map { Self.modeSeparator + $0 } ?? ""
+        let name = "\(UUID().uuidString)\(mode).wav"
         guard !samples.isEmpty, reload(), write(PCM16Wave.encode(samples), to: name, now: now) else { return nil }
         evictRecordings(upTo: seconds, sparing: name)
         if recordings.count > Self.maxCount { delete(name) }
@@ -127,9 +130,19 @@ public final class FailedRecordingStore: ObservableObject {
         }
     }
 
+    /// Between the UUID and the Smart Mode in a recording's name: `<UUID>+translate.en.wav`.
+    private nonisolated static let modeSeparator = "+"
+
     /// The UUID a recording is named after.
     public nonisolated static func uuid(of recording: FailedRecording.ID) -> UUID? {
-        UUID(uuidString: (recording as NSString).deletingPathExtension)
+        UUID(uuidString: String(recording.prefix { !"\(modeSeparator).".contains($0) }))
+    }
+
+    /// The Smart Mode a recording was dictated for: nil for Normal, and for a recording kept
+    /// before the name said it.
+    public nonisolated static func smartModeID(of recording: FailedRecording.ID) -> String? {
+        let parts = (recording as NSString).deletingPathExtension.split(separator: modeSeparator, maxSplits: 1)
+        return parts.count == 2 ? String(parts[1]) : nil
     }
 
     private nonisolated static func textName(for recording: FailedRecording.ID) -> String {
