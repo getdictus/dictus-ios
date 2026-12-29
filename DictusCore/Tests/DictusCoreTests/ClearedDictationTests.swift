@@ -52,7 +52,7 @@ final class ClearedDictationTests: XCTestCase {
     private func claim() -> PendingDictation {
         let pending = PendingDictation(
             raw: dictated, policy: policy, recordingDuration: 3, documentIdentifier: "field",
-            claimedAt: start.date, handedOffAt: start.date, claimedUptime: start.uptime, clearNumber: nil)
+            claimedAt: start.date, claimedUptime: start.uptime, clearNumber: nil)
         PendingDictationChannel.store(pending, in: defaults)
         return pending
     }
@@ -75,7 +75,7 @@ final class ClearedDictationTests: XCTestCase {
         for ending in endings {
             defaults.removePersistentDomain(forName: suite)
             try ending.finish()
-            XCTAssertTrue(ClearHistory.hasUntypedText(in: defaults), "\(ending.name): the button must be available")
+            XCTAssertTrue(ClearHistory.hasDictatedText(in: defaults), "\(ending.name): the button must be available")
 
             ClearHistory.deleteDictatedText(in: defaults)
 
@@ -89,10 +89,11 @@ final class ClearedDictationTests: XCTestCase {
         let pending = claim()
         ClearHistory.deleteDictatedText(in: defaults, now: instant(1))
 
-        XCTAssertTrue(PendingDictationChannel.conclude(pending, in: defaults, container: nil), "the keyboard may type it")
+        XCTAssertEqual(PendingDictationChannel.current(in: defaults), pending, "the keyboard may type it")
+        PendingDictationChannel.clear(in: defaults)
         PolishedTextChannel.record(.inserted(dictated), clearNumber: pending.clearNumber, in: defaults)
-        XCTAssertFalse(PendingDictationChannel.conclude(pending, in: defaults, container: nil), "typed twice")
-        XCTAssertFalse(ClearHistory.hasUntypedText(in: defaults), "it goes without being asked again")
+        XCTAssertNil(PendingDictationChannel.current(in: defaults), "typed twice")
+        XCTAssertFalse(ClearHistory.hasDictatedText(in: defaults), "it goes without being asked again")
 
         ClearHistory.deleteTextFromBeforeAClear(in: defaults, now: instant(2))
         XCTAssertEqual(holdingTheText(), [])

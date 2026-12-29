@@ -474,7 +474,9 @@ final class VoiceNoteProcessor: ObservableObject {
     }
 
     /// Settings' "Clear history": the same, for every record, the polish journal, the
-    /// recordings of failed dictations and the keyboard's texts that were not typed (#933).
+    /// recordings of failed dictations with the texts recovered from them, and the text the
+    /// keyboard offers because it could not type it (#933). A dictation on its way to the
+    /// keyboard is left alone.
     func clearHistory() -> HistoryDeletionFailure? {
         var journalCleared = true
         let cleared = deleting(reason: "historyCleared") {
@@ -483,11 +485,8 @@ final class VoiceNoteProcessor: ObservableObject {
             return outcome.withdrawnFromKeyboard
         }
         guard cleared else { return .nothingDeleted }
-        ClearHistory.deleteUntypedText()
-        // Home's last transcription, which can be one of them.
-        DictationCoordinator.shared.lastResult = nil
-        // One left to a keyboard that turns out to be dead goes when it expires.
-        DictationCoordinator.shared.sweepExpiredPendingDictation()
+        RecoveredTranscriptionChannel.clear()
+        DictationCoordinator.shared.forgetLastResult()
         let recordingsCleared = FailedRecordingStore.shared.deleteAll()
         guard journalCleared else {
             log("deleteFailed", "reason=historyCleared error=journalNotCleared")

@@ -212,8 +212,7 @@ extension KeyboardState {
         }
         let disposition = UnclaimedHandoff.disposition(
             handedOffAt: UnclaimedHandoff.handedOffAt(),
-            pastes: KeyboardFeatureSettings.forKeyboard().isPasteTranscriptionEffective,
-            wasCleared: ClearHistory.wasCleared(handedOffAt: UnclaimedHandoff.handedOffAt()?.timeIntervalSince1970)
+            pastes: KeyboardFeatureSettings.forKeyboard().isPasteTranscriptionEffective
         )
         guard disposition == .type else {
             logProbe("staleHandoffOffered", details: "chars=\(transcription.count)")

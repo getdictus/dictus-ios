@@ -35,7 +35,7 @@ final class ClearedDictationHandoffTests: XCTestCase {
         RecoveredTranscriptionChannel.clear()
         PolishedTextChannel.clear()
         coordinator.lastResult = nil
-        for key in [SharedKeys.clearNumber, SharedKeys.historyClearedAt, SharedKeys.lastTranscription,
+        for key in [SharedKeys.clearNumber, SharedKeys.lastTranscription,
                     SharedKeys.lastTranscriptionTimestamp, SharedKeys.lastTranscriptionUptime,
                     SharedKeys.lastTranscriptionClearNumber, SharedKeys.lastPolishedHandoffToken] {
             defaults.removeObject(forKey: key)
@@ -68,7 +68,8 @@ final class ClearedDictationHandoffTests: XCTestCase {
 
     /// The keyboard ends it, as its `finish` does.
     private func end(_ ending: PolishedTextChannel.Ending, of pending: PendingDictation, token: String?) {
-        XCTAssertTrue(PendingDictationChannel.conclude(pending), "the keyboard keeps the right to end it")
+        XCTAssertEqual(PendingDictationChannel.current, pending, "the keyboard keeps the right to end it")
+        PendingDictationChannel.clear()
         PolishedTextChannel.record(ending, clearNumber: pending.clearNumber)
         RecoveredTranscriptionChannel.note(ending, clearNumber: pending.clearNumber)
         defaults.set(token, forKey: SharedKeys.lastPolishedHandoffToken)
@@ -83,8 +84,7 @@ final class ClearedDictationHandoffTests: XCTestCase {
     private func relaunch() {
         coordinator.endPolishHandoff(abandonedAs: nil)
         coordinator.lastResult = nil
-        coordinator.sweepExpiredPendingDictation()
-        coordinator.showWaitingTranscriptionAtLaunch()
+        coordinator.settleKeyboardDictationAtLaunch()
     }
 
     private func assertNothingLeft(_ name: String, line: UInt = #line) {

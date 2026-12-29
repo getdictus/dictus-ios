@@ -322,9 +322,6 @@ public enum SharedKeys {
     /// yet typed. Read and written only through `PendingDictationChannel`, which is
     /// where the rule about who clears it lives.
     public static let pendingDictation = "dictus.pendingDictation"
-    /// Double: when "Clear history" last ran, seconds since 1970 (#933). Written and read only
-    /// through `ClearHistory`.
-    public static let historyClearedAt = "dictus.historyClearedAt"
     /// Int: how many times "Clear history" has run (#1441). Each dictated text in the App Group
     /// carries the number it was handed over under; a lower one is from before a clear.
     public static let clearNumber = "dictus.clearNumber"
@@ -361,14 +358,13 @@ public enum SharedKeys {
     public static let handoffToken = "dictus.handoffToken"
     /// String: the token the keyboard echoes beside `lastPolishedTranscription`.
     public static let lastPolishedHandoffToken = "dictus.lastPolishedHandoffToken"
-    /// Dictionary: the text of the last keyboard dictation the document refused, when it was
-    /// stored, and the Smart Mode it did not go through, until the user opens it in DictusApp
-    /// or starts another dictation (#860, #933). Read and written only through
-    /// `RecoveredTranscriptionChannel`; the keyboard's banner is drawn from it.
-    public static let recoveredTranscriptionRecord = "dictus.recoveredTranscriptionRecord"
-    /// String, and Double in seconds since 1970: the same text and its time as written before
-    /// `recoveredTranscriptionRecord`. Still read, never written.
+    /// String: the text of the last keyboard dictation the document refused, until the
+    /// user opens it in DictusApp or starts another dictation (#860). Read and written
+    /// only through `RecoveredTranscriptionChannel`; the keyboard's banner is drawn
+    /// from it.
     public static let recoveredTranscription = "dictus.recoveredTranscription"
+    /// Double, seconds since 1970: when `recoveredTranscription` was stored. The paste
+    /// pill's ten minutes run from it (#881).
     public static let recoveredTranscriptionStoredAt = "dictus.recoveredTranscriptionStoredAt"
 
     // MARK: - Smart Modes (issue #79)

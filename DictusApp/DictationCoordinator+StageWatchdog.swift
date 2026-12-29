@@ -18,8 +18,10 @@ final class DictationRun {
     /// it and not the model still loaded, then the one its load resolves to. A model picked
     /// while it transcribes does not change it.
     var model = ActiveSpeechEngine.current()?.identifier
-    /// Its task ended.
-    var isOver = false
+    /// Its task ended, and with it the need for the samples.
+    var isOver = false {
+        didSet { if isOver { samples = [] } }
+    }
     var wasAbandoned = false
     /// What was said, until the run ends: what a failure keeps for a retry (#933).
     var samples: [Float] = []

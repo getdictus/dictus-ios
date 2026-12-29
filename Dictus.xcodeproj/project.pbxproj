@@ -64,6 +64,7 @@
 		AA0010680 /* DictationCoordinator+InjectedAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1010680 /* DictationCoordinator+InjectedAudio.swift */; };
 		AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100851 /* DictationCoordinator+StageWatchdog.swift */; };
 		AA000933 /* DictationCoordinator+FailedRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100933 /* DictationCoordinator+FailedRecording.swift */; };
+		AA001441 /* DictationCoordinator+ClearedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101441 /* DictationCoordinator+ClearedText.swift */; };
 		AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */; };
 		AA000007 /* KeyboardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000B /* KeyboardState.swift */; };
 		AA0000F7 /* KeyboardLifecycleProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000F6 /* KeyboardLifecycleProbe.swift */; };
@@ -461,6 +462,7 @@
 		AA1010680 /* DictationCoordinator+InjectedAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+InjectedAudio.swift"; sourceTree = "<group>"; };
 		AA100851 /* DictationCoordinator+StageWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+StageWatchdog.swift"; sourceTree = "<group>"; };
 		AA100933 /* DictationCoordinator+FailedRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+FailedRecording.swift"; sourceTree = "<group>"; };
+		AA101441 /* DictationCoordinator+ClearedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+ClearedText.swift"; sourceTree = "<group>"; };
 		AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+KeyboardSignals.swift"; sourceTree = "<group>"; };
 		AA10000B /* KeyboardState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardState.swift; sourceTree = "<group>"; };
 		AA1000F6 /* KeyboardLifecycleProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLifecycleProbe.swift; sourceTree = "<group>"; };
@@ -866,6 +868,7 @@
 				AA1010680 /* DictationCoordinator+InjectedAudio.swift */,
 				AA100851 /* DictationCoordinator+StageWatchdog.swift */,
 				AA100933 /* DictationCoordinator+FailedRecording.swift */,
+				AA101441 /* DictationCoordinator+ClearedText.swift */,
 				AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */,
 				AA1000F5 /* LiveActivityManager.swift */,
 				AA100532 /* PolishHandoffIsland.swift */,
@@ -1776,6 +1779,7 @@
 				AA0010680 /* DictationCoordinator+InjectedAudio.swift in Sources */,
 				AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */,
 				AA000933 /* DictationCoordinator+FailedRecording.swift in Sources */,
+				AA001441 /* DictationCoordinator+ClearedText.swift in Sources */,
 				AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */,
 				AA0000F5 /* LiveActivityManager.swift in Sources */,
 				AA000532 /* PolishHandoffIsland.swift in Sources */,
