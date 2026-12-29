@@ -93,3 +93,18 @@ Head `33dd8d1a1`, develop `489c14844`.
 9 skipped), `KeyGridWidthTests` (53 tests, 0 failures, 1 skipped), SwiftLint, the app build. `main-gesture/`: one pass of 60 pt left and 30 down on the
 iPad mini simulator, iOS 27.2, from line 3 column 13 to line 4 column 5, switch off and on. `tests/3-whole-suite.log` above was run on `33dd8d1a1`.
 The two lines of one passing `CohereNanoTests` test were taken out of both whole-suite logs: GitHub's secret scanner took the test's long name for a key.
+
+## The slow drag on the final head (`38ae51c5b/slow-drag/`)
+
+The same two gesture files as `33dd8d1a1/slow-drag/`, iPad mini simulator, iOS 27.2, the app of `38ae51c5b` alone (`slow_after.py`), 12 passes per cell, none
+spoiled, load 3 to 9. Passes that ended on line 4:
+
+| Asked step | Setting | develop `489c14844` | Before this correction, `bb87eba07` | After, `38ae51c5b` |
+|---|---|---|---|---|
+| 48 ms | off | 0 of 12 | 2 of 12 | **0 of 12** |
+| 48 ms | on | 0 of 12 | 4 of 12 | **0 of 12** |
+| 56 ms | off | 0 of 12 | 0 of 12 | **0 of 12** |
+| 56 ms | on | 0 of 12 | 0 of 12 | **0 of 12** |
+
+Mean time received between moves: 51 and 57 ms (48 and 56 before). `replay/`: the 48 paths through each version's own code. develop and `33dd8d1a1` (same
+trackpad code as the head) end where the simulator did on 48 of 48 and never change line; `bb87eba07` would have changed line on 6.
