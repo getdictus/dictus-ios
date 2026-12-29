@@ -64,3 +64,9 @@ develop's line). `2-whole-suite.log`: the whole suite on the head (5,556 tests, 
 `3-build.txt`: the app build. `4-slow-slants-and-rests.txt`: where a 60 by 30 pt slant ends (line reached / develop's line) by speed and by the
 step the finger is reported in, then with a rest in the middle; code before the correction, then after it. The sweep in that run had a rounding
 mistake (10.000000000000002 pt down in place of 10), corrected to 9.9 pt before the runs above. No simulator measurement.
+
+## After the fourth review (`review-4/`)
+
+Head `83660c92d`. `1-red-on-7fc5c5c68.log`: the new test on the code before this correction (2 failures, at Apple's pace). `2-whole-suite.log`: the
+whole suite on the head (5,557 tests, 0 failures, 9 skipped; the sweep: 0 of 5,400 drags off develop's line). `3-slant-after-a-rest.txt`: the
+review's second example, where the caret ends (line:column); kept as it is, see the description's limits. No app build and no simulator measurement on this head.

@@ -1,0 +1,5 @@
+80 pt along and 20 down in 20 samples, 0.4 s rest, 24 along and 11 down in 6 samples, 60 Hz, on 83660c92d (starts at 3:13)
+POINT2 hex side -1.0: 4:0
+POINT2 hex side 1.0: 4:27
+POINT2 apple side -1.0: 4:0
+POINT2 apple side 1.0: 4:27

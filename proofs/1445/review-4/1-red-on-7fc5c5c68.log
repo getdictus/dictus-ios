@@ -1,0 +1,41 @@
+Test Suite 'Selected tests' started at 2026-12-29 14:41:35.403.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 14:41:35.405.
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 14:41:35.405.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' passed (1.993 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' passed (0.076 seconds).
+Test Suite 'TrackpadSlantSweepTests' passed at 2026-12-29 14:41:37.474.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.069 (2.069) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 14:41:37.474.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.014 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:198: error: -[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0: 4:8
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:198: error: -[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0: 4:18
+Test Case '-[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest]' failed (0.608 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.003 seconds).
+Test Suite 'TrackpadSlantTests' failed at 2026-12-29 14:41:38.123.
+	 Executed 10 tests, with 2 failures (0 unexpected) in 0.649 (0.649) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 14:41:38.123.
+	 Executed 12 tests, with 2 failures (0 unexpected) in 2.717 (2.718) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 14:41:38.123.
+	 Executed 12 tests, with 2 failures (0 unexpected) in 2.717 (2.721) seconds
+TrackpadSlantSweepTests: 5400 drags, 0 off develop's line
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)
