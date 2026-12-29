@@ -1,0 +1,356 @@
+== bar at rest
+ipad26/after/accent-blue-dark-white.png around menu: 0  strip under the bar: 0
+ipad26/after/accent-blue-dark-yellow.png around menu: 57  strip under the bar: 57
+ipad26/after/accent-blue-light-white.png around menu: 6  strip under the bar: 0
+ipad26/after/accent-blue-light-yellow.png around menu: 112  strip under the bar: 112
+ipad26/after/accent-honey-dark-white.png around menu: 0  strip under the bar: 0
+ipad26/after/accent-honey-dark-yellow.png around menu: 57  strip under the bar: 57
+ipad26/after/accent-honey-light-white.png around menu: 6  strip under the bar: 0
+ipad26/after/accent-honey-light-yellow.png around menu: 112  strip under the bar: 112
+ipad27/after/accent-blue-dark-white.png around menu: 0  strip under the bar: 0
+ipad27/after/accent-blue-light-white.png around menu: 0  strip under the bar: 0
+ipad27/after/accent-honey-dark-white.png around menu: 0  strip under the bar: 0
+ipad27/after/accent-honey-light-white.png around menu: 0  strip under the bar: 0
+== ipad26 before light
+check glyph px x 1531-1569 y 1682-1718 centre pt (775.25,850.25)
+[cross] centre (44.8,850.2)
+  above, per pt outward : -10.0 -9.0 -8.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : -21.0 -20.0 -19.1 -19.0 -18.0 -17.1 -16.7 -16.0 -15.0 -14.1 -14.0 -13.0 -12.1 -11.9 -11.0 -10.0 -10.0 -9.0 -8.1 -8.0 -7.0 -7.0 -6.0 -6.0 -5.0 -5.0 -4.0 -4.0 -3.5 -3.0 -3.0 -2.9 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0
+  inner side, per pt    : -14.0 -13.5 -13.0 -12.0 -11.5 -11.0 -10.0 -9.8 -9.0 -8.2 -8.0 -7.0 -7.0 -6.0 -6.0 -5.0 -5.0 -4.0 -4.0 -4.0 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.2 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -0.4 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 8.0 at 3.25 pt above its top
+  out, beside and below: min -19.7 max 5.0, px over 2: 16818
+[check] centre (775.2,850.2)
+  above, per pt outward : -10.0 -9.0 -8.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : -21.0 -20.0 -19.1 -19.0 -18.0 -17.1 -16.7 -16.0 -15.0 -14.1 -14.0 -13.0 -12.1 -11.9 -11.0 -10.0 -10.0 -9.0 -8.1 -8.0 -7.0 -7.0 -6.0 -6.0 -5.0 -5.0 -4.0 -4.0 -3.5 -3.0 -3.0 -2.9 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0
+  inner side, per pt    : -14.0 -13.5 -13.0 -12.0 -11.5 -11.0 -10.0 -9.8 -9.0 -8.2 -8.0 -7.0 -7.0 -6.0 -6.0 -5.0 -5.0 -4.0 -4.0 -4.0 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.2 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -0.4 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 8.0 at 3.25 pt above its top
+  out, beside and below: min -19.7 max 5.0, px over 2: 16818
+== ipad26 after light
+check glyph px x 1531-1569 y 1682-1718 centre pt (775.25,850.25)
+[cross] centre (44.8,850.2)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.75 pt above its top
+  out, beside and below: min 0.0 max 6.0, px over 2: 310
+[check] centre (775.2,850.2)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.75 pt above its top
+  out, beside and below: min 0.0 max 6.0, px over 2: 310
+== ipad26 light same place
+check glyph box px before/after: [1531, 1569, 1682, 1718] [1531, 1569, 1682, 1718]
+cross inside: px changed >2: 0 of 10597 max 0.0
+   before edges px L,R,T,B: [17, 161, 1653, 1745]
+   after edges px L,R,T,B: [17, 161, 1653, 1745]
+check inside: px changed >2: 0 of 10597 max 0.0
+   before edges px L,R,T,B: [1477, 1621, 1653, 1745]
+   after edges px L,R,T,B: [1477, 1621, 1653, 1745]
+== ipad26 before dark
+check glyph px x 1531-1569 y 1681-1718 centre pt (775.25,850.00)
+[cross] centre (44.8,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+[check] centre (775.2,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+== ipad26 after dark
+check glyph px x 1531-1569 y 1681-1718 centre pt (775.25,850.00)
+[cross] centre (44.8,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+[check] centre (775.2,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+== ipad26 dark same place
+check glyph box px before/after: [1531, 1569, 1681, 1718] [1531, 1569, 1681, 1718]
+cross inside: px changed >2: 0 of 10648 max 0.0
+   before edges px L,R,T,B: [17, 161, 1653, 1745]
+   after edges px L,R,T,B: [17, 161, 1655, 1743]
+check inside: px changed >2: 0 of 10648 max 0.0
+   before edges px L,R,T,B: [1477, 1621, 1653, 1745]
+   after edges px L,R,T,B: [1477, 1621, 1655, 1743]
+== ipad27 before light
+check glyph px x 1531-1569 y 1682-1718 centre pt (775.25,850.25)
+[cross] centre (44.8,850.2)
+  above, per pt outward : -19.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : -22.8 -3.0 -3.0 -3.0 -2.1 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -67.2 -0.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.75 pt above its top
+  out, beside and below: min -3.0 max 0.0, px over 2: 506
+[check] centre (775.2,850.2)
+  above, per pt outward : -20.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : -22.8 -3.0 -3.0 -3.0 -2.1 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -67.2 -0.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.75 pt above its top
+  out, beside and below: min -3.0 max 5.4, px over 2: 816
+== ipad27 after light
+check glyph px x 1531-1569 y 1682-1718 centre pt (775.25,850.25)
+[cross] centre (44.8,850.2)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.75 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+[check] centre (775.2,850.2)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.75 pt above its top
+  out, beside and below: min 0.0 max 5.4, px over 2: 310
+== ipad27 light same place
+check glyph box px before/after: [1531, 1569, 1682, 1718] [1531, 1569, 1682, 1718]
+cross inside: px changed >2: 0 of 10597 max 0.0
+   before edges px L,R,T,B: [17, 161, 1653, 1745]
+   after edges px L,R,T,B: [17, 161, 1654, 1744]
+check inside: px changed >2: 0 of 10597 max 0.0
+   before edges px L,R,T,B: [1477, 1621, 1653, 1745]
+   after edges px L,R,T,B: [1477, 1621, 1653, 1744]
+== ipad27 before dark
+check glyph px x 1531-1569 y 1681-1718 centre pt (775.25,850.00)
+[cross] centre (44.8,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -21.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+[check] centre (775.2,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -21.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 10.0, px over 2: 309
+== ipad27 after dark
+check glyph px x 1531-1569 y 1681-1718 centre pt (775.25,850.00)
+[cross] centre (44.8,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 0.0, px over 2: 0
+[check] centre (775.2,850.0)
+  above, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.50 pt above its top
+  out, beside and below: min 0.0 max 10.0, px over 2: 309
+== ipad27 dark same place
+check glyph box px before/after: [1531, 1569, 1681, 1718] [1531, 1569, 1681, 1718]
+cross inside: px changed >2: 0 of 10648 max 0.0
+   before edges px L,R,T,B: [17, 161, 1653, 1745]
+   after edges px L,R,T,B: [17, 161, 1653, 1745]
+check inside: px changed >2: 0 of 10648 max 0.0
+   before edges px L,R,T,B: [1477, 1621, 1653, 1745]
+   after edges px L,R,T,B: [1477, 1621, 1653, 1745]
+== iphone26 before light
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 24.8 -9.0 -9.0 -8.0 -6.5 -6.4 -5.5 -5.5 -5.0 -5.0 -4.1 0.0 0.0 0.0
+  below, per pt outward : -20.7 -20.0 -19.1 -18.6 -18.0 -17.0 -16.1 -16.0 -15.0 -14.1 -13.6 -13.0 -12.0 -11.1 -11.0 -10.0 -9.1 -9.0 -8.0 -8.0 -7.0 -6.5 -6.0 -5.4 -5.0 -5.0 -4.0 -4.0 -3.0 -3.0 -3.0 -2.1 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0
+  inner side, per pt    : -14.0 -13.1 -12.7 -12.0 -11.1 -10.8 -10.0 -9.2 -9.0 -8.0 -8.0 -7.0 -6.7 -6.0 -5.8 -5.0 -5.0 -4.0 -4.0 -3.5 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 4.1 at 10.33 pt above its top
+  out, beside and below: min -19.1 max 22.3, px over 2: 32445
+[check] centre (356.8,559.3)
+  above, per pt outward : 24.6 9.9 10.9 11.4 3.0 -36.2 -36.8 -5.8 -5.0 -5.0 -4.0 0.0 0.0 0.0
+  below, per pt outward : -2.2 -1.2 -0.3 -0.1 -42.1 -54.7 -16.0 -15.1 -14.7 -14.0 -13.0 -12.6 -12.0 -11.0 -10.4 -10.0 -9.0 -8.9 -8.0 -7.1 -7.0 -6.0 -6.0 -5.0 -5.0 -4.1 -4.0 -4.0 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.5 -1.0 -1.0 -1.0 -1.0
+  inner side, per pt    : 5.0 5.8 6.6 7.0 -37.1 -49.6 -10.0 -9.0 -8.7 -8.0 -7.3 -7.0 -6.1 -6.0 -5.2 -5.0 -4.8 -4.0 -4.0 -3.0 -3.0 -3.0 -2.3 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 37.7 at 4.33 pt above its top
+  out, beside and below: min -14.7 max 24.3, px over 2: 26748
+== iphone26 after light
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 22.1 0.0 0.0 0.0 0.6 0.6 0.5 0.5 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.5 at 7.33 pt above its top
+  out, beside and below: min 0.0 max 26.3, px over 2: 410
+[check] centre (356.8,559.3)
+  above, per pt outward : 24.1 19.9 19.9 19.9 10.7 -30.5 -31.4 0.2 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 19.8 19.8 19.8 19.8 -27.0 -41.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 19.8 19.8 19.8 19.8 -27.5 -41.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 39.2 at 4.33 pt above its top
+  out, beside and below: min 0.0 max 26.3, px over 2: 389
+== iphone26 light same place
+check glyph box px before/after: [1047, 1093, 1655, 1700] [1047, 1093, 1655, 1700]
+cross inside: px changed >2: 0 of 14304 max 0.0
+   before edges px L,R,T,B: [35, 203, 1622, 1730]
+   after edges px L,R,T,B: [35, 203, 1623, 1729]
+check inside: px changed >2: 0 of 14282 max 0.0
+   before edges px L,R,T,B: [986, 1154, 1622, 1730]
+   after edges px L,R,T,B: [986, 1154, 1623, 1729]
+== iphone26 before dark
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 29.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+[check] centre (356.8,559.3)
+  above, per pt outward : 31.8 2.0 2.0 2.0 11.7 62.1 39.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 1.0 1.0 1.4 2.0 63.5 49.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 2.0 2.0 2.0 2.0 63.4 50.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 48.3 at 4.33 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+== iphone26 after dark
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 25.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+[check] centre (356.8,559.3)
+  above, per pt outward : 28.6 2.0 2.0 2.0 11.7 62.7 39.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 2.0 2.0 2.0 2.0 65.1 50.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 2.0 2.0 2.0 2.0 64.1 50.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 48.9 at 4.33 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+== iphone26 dark same place
+check glyph box px before/after: [1047, 1093, 1655, 1700] [1047, 1093, 1655, 1700]
+cross inside: px changed >2: 0 of 14304 max 0.0
+   before edges px L,R,T,B: [35, 203, 1622, 1730]
+   after edges px L,R,T,B: [35, 203, 1623, 1729]
+check inside: px changed >2: 0 of 14282 max 0.0
+   before edges px L,R,T,B: [986, 1154, 1622, 1730]
+   after edges px L,R,T,B: [986, 1154, 1623, 1729]
+== iphone27 before light
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 25.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : -14.8 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -0.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -39.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 13.9 at 0.67 pt above its top
+  out, beside and below: min -69.9 max 0.0, px over 2: 875
+[check] centre (356.8,559.3)
+  above, per pt outward : 26.4 12.9 13.9 15.8 8.4 -31.3 -31.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : -0.6 11.3 12.1 12.9 -27.3 -42.1 -2.0 -2.0 -1.0 -1.0 -0.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -28.9 9.3 9.4 9.9 -35.4 -40.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 35.2 at 4.33 pt above its top
+  out, beside and below: min -68.9 max 10.1, px over 2: 582
+== iphone27 after light
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 22.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -69.9 max 0.0, px over 2: 33
+[check] centre (356.8,559.3)
+  above, per pt outward : 24.9 12.9 13.9 15.8 8.4 -31.3 -31.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 14.0 14.3 15.1 15.9 -25.3 -40.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 9.3 9.3 9.4 9.9 -35.4 -40.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 35.2 at 4.33 pt above its top
+  out, beside and below: min -68.9 max 10.1, px over 2: 583
+== iphone27 light same place
+check glyph box px before/after: [1047, 1093, 1655, 1700] [1047, 1093, 1655, 1700]
+cross inside: px changed >2: 0 of 14304 max 0.0
+   before edges px L,R,T,B: [35, 203, 1622, 1730]
+   after edges px L,R,T,B: [35, 203, 1623, 1729]
+check inside: px changed >2: 0 of 14282 max 0.0
+   before edges px L,R,T,B: [986, 1154, 1622, 1730]
+   after edges px L,R,T,B: [987, 1153, 1623, 1729]
+== iphone27 before dark
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 66.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : -12.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -31.0 max 0.0, px over 2: 35
+[check] centre (356.8,559.3)
+  above, per pt outward : 76.8 31.4 34.0 36.0 46.4 71.8 36.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 31.0 32.0 34.0 37.8 84.1 46.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 7.7 29.0 29.0 29.0 62.9 46.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 36.5 at 6.33 pt above its top
+  out, beside and below: min -30.0 max 18.0, px over 2: 584
+== iphone27 after dark
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 59.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -31.0 max 0.0, px over 2: 35
+[check] centre (356.8,559.3)
+  above, per pt outward : 72.2 31.4 34.0 36.0 46.4 71.8 36.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 32.0 33.0 35.0 38.8 85.7 46.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 29.0 29.0 29.0 29.0 62.9 46.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 36.5 at 6.33 pt above its top
+  out, beside and below: min -30.0 max 18.0, px over 2: 584
+== iphone27 dark same place
+check glyph box px before/after: [1047, 1093, 1655, 1700] [1047, 1093, 1655, 1700]
+cross inside: px changed >2: 0 of 14304 max 1.0
+   before edges px L,R,T,B: [35, 203, 1623, 1729]
+   after edges px L,R,T,B: [35, 203, 1623, 1729]
+check inside: px changed >2: 0 of 14282 max 0.0
+   before edges px L,R,T,B: [986, 1154, 1623, 1729]
+   after edges px L,R,T,B: [986, 1154, 1623, 1729]
+== voice note reader and fan, light (columns, per pt)
+-- ipad26/before/reader-light.png 2 34 46 815 838
+228 228 228 228 228 228 228 228 228 224 223 223 222 222 221 220 220 219 219 253 248 248 248
+steps: [(np.float64(824.0), np.float64(-4.2)), (np.float64(834.0), np.float64(35.4)), (np.float64(835.0), np.float64(-5.0))]
+-- ipad26/before/reader-light.png 2 28 40 1148 1180
+248 248 248 251 207 208 209 209 210 211 212 212 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 231
+steps: [(np.float64(1151.5), np.float64(-16.0)), (np.float64(1152.0), np.float64(-27.9)), (np.float64(1160.0), np.float64(15.2)), (np.float64(1179.0), np.float64(3.2))]
+-- iphone26/before/reader-light.png 3 34 46 525 545
+227 227 227 227 227 227 223 222 222 222 222 221 221 220 219 219 253 248 248 248
+steps: [(np.float64(531.0), np.float64(-4.1)), (np.float64(541.0), np.float64(34.8)), (np.float64(541.7), np.float64(-3.5))]
+-- iphone26/before/reader-light.png 3 28 40 785 815
+248 248 248 248 248 251 207 208 209 209 210 211 211 212 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228
+steps: [(np.float64(790.3), np.float64(-5.9)), (np.float64(790.7), np.float64(-14.6)), (np.float64(791.0), np.float64(-23.0)), (np.float64(799.0), np.float64(15.1))]
+-- ipad26/after/reader-light.png 2 34 46 815 838
+228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 251 248 248 248
+steps: [(np.float64(834.0), np.float64(23.5)), (np.float64(835.0), np.float64(-5.0))]
+-- ipad26/after/reader-light.png 2 28 40 1148 1180
+248 248 248 250 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 231
+steps: [(np.float64(1151.5), np.float64(-12.1)), (np.float64(1152.0), np.float64(-10.3)), (np.float64(1179.0), np.float64(3.2))]
+-- iphone26/after/reader-light.png 3 34 46 525 545
+227 227 227 227 227 227 227 227 227 228 228 228 228 228 228 228 250 248 248 248
+steps: [(np.float64(541.0), np.float64(22.1)), (np.float64(541.3), np.float64(3.2)), (np.float64(541.7), np.float64(-3.5))]
+-- iphone26/after/reader-light.png 3 28 40 785 815
+248 248 248 248 248 250 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228
+steps: [(np.float64(790.3), np.float64(-4.0)), (np.float64(790.7), np.float64(-9.9)), (np.float64(791.0), np.float64(-8.5))]
+-- ipad26/before/fan-light.png 2 60 200 1130 1180
+236 236 239 219 220 220 220 221 221 221 222 222 222 223 223 223 223 224 224 224 224 225 225 225 225 225 226 226 226 226 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 228 231
+steps: [(np.float64(1132.0), np.float64(3.4)), (np.float64(1133.0), np.float64(-22.8)), (np.float64(1179.0), np.float64(3.2))]
+== voice note reader, dark (columns, per pt)
+-- ipad26/before/reader-dark.png 2 34 46 815 838
+23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 51 25 25 25
+steps: [(np.float64(834.0), np.float64(28.4)), (np.float64(834.5), np.float64(-9.8)), (np.float64(835.0), np.float64(-16.7))]
+-- ipad26/before/reader-dark.png 2 28 40 1148 1180
+25 25 26 45 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23
+steps: [(np.float64(1150.5), np.float64(6.3)), (np.float64(1151.0), np.float64(12.8)), (np.float64(1151.5), np.float64(-5.1)), (np.float64(1152.0), np.float64(-16.5))]
+-- iphone26/before/reader-dark.png 3 34 46 525 545
+23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 52 25 25 25
+steps: [(np.float64(541.0), np.float64(29.0)), (np.float64(541.3), np.float64(-4.5)), (np.float64(541.7), np.float64(-7.8)), (np.float64(542.0), np.float64(-14.7))]
+-- iphone26/before/reader-dark.png 3 28 40 785 815
+25 25 25 25 25 44 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23
+steps: [(np.float64(789.7), np.float64(5.9)), (np.float64(790.0), np.float64(10.6)), (np.float64(790.7), np.float64(-7.2)), (np.float64(791.0), np.float64(-14.1))]
+-- ipad26/after/reader-dark.png 2 34 46 815 838
+23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 49 25 25 25
+steps: [(np.float64(834.0), np.float64(26.3)), (np.float64(834.5), np.float64(-7.7)), (np.float64(835.0), np.float64(-16.7))]
+-- ipad26/after/reader-dark.png 2 28 40 1148 1180
+25 25 26 43 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23
+steps: [(np.float64(1150.5), np.float64(6.3)), (np.float64(1151.0), np.float64(11.3)), (np.float64(1151.5), np.float64(-7.5)), (np.float64(1152.0), np.float64(-12.6))]
+-- iphone26/after/reader-dark.png 3 34 46 525 545
+23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 49 25 25 25
+steps: [(np.float64(541.0), np.float64(25.9)), (np.float64(541.7), np.float64(-7.8)), (np.float64(542.0), np.float64(-14.7))]
+-- iphone26/after/reader-dark.png 3 28 40 785 815
+25 25 25 25 25 43 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23 23
+steps: [(np.float64(789.7), np.float64(5.8)), (np.float64(790.0), np.float64(9.9)), (np.float64(790.7), np.float64(-8.7)), (np.float64(791.0), np.float64(-10.9))]
+ipad26 dark reader, whole Dictus view, before vs after: max change 12 px changed >2: 713 of 1102080 | boxes pt x (np.int64(12), np.int64(807)) y (np.int64(834), np.int64(1151))
+iphone26 dark reader, whole Dictus view, before vs after: max change 12 px changed >2: 1092 of 969624 | boxes pt x (np.int64(12), np.int64(389)) y (np.int64(541), np.int64(790))
