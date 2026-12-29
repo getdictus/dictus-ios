@@ -108,3 +108,5 @@ spoiled, load 3 to 9. Passes that ended on line 4:
 
 Mean time received between moves: 51 and 57 ms (48 and 56 before). `replay/`: the 48 paths through each version's own code. develop and `33dd8d1a1` (same
 trackpad code as the head) end where the simulator did on 48 of 48 and never change line; `bb87eba07` would have changed line on 6.
+
+`38ae51c5b/checks/release-build.txt`: the Release build for the simulator on that head, clean tree, Xcode 27.2, arm64: the command, its result and the end of the log.
