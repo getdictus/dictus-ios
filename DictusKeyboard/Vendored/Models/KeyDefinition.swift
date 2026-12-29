@@ -190,15 +190,6 @@ public struct KeyDefinition: Codable {
         self.size = size
     }
 
-    init(input: RawKeyDefinition, alternate: String? = nil, spaceName: String, returnName: String) {
-        if input.id == alternate {
-            type = KeyType(string: input.id, alternate: nil, spaceName: spaceName, returnName: returnName)
-        } else {
-            type = KeyType(string: input.id, alternate: alternate, spaceName: spaceName, returnName: returnName)
-        }
-        size = CGSize(width: input.width, height: input.height)
-    }
-
     public func accessibilityLabel(for page: KeyboardPage) -> String? {
         switch self.type {
         case let .input(keyText, _):

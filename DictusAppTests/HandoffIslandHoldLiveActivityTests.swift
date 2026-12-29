@@ -261,12 +261,8 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// An earlier write is held, so that the pause and `whilePaused` wait behind it while a
     /// recording starts and is cancelled on the same activity. Then the queue is let go.
     private func checkNoPauseComesBackAfterACancelledDictation(_ whilePaused: () -> Void) async throws {
-        // The test before may leave an alert's window open (4 s): an update asked for in it
-        // is sent when it closes, as « held ». Let one through first, so the queue is empty
-        // and the window closed, and the first write held below is this test's own.
-        let drained: [VoiceNoteSegment] = [.pending, .pending]
-        manager.updateVoiceNote(VoiceNoteActivityContent(segments: drained))
-        _ = try await waitForContent("the earlier writes are sent", timeout: 4 + slack) { $0.voiceNote?.segments == drained }
+        // So that the first write held below is this test's own.
+        try await letTheEarlierWritesThrough()
         let (gate, opener) = AsyncStream<Void>.makeStream()
         defer { opener.finish() }
         // Read in what the queue wrote: two contents sent close together can show as one.
@@ -300,10 +296,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// must still be sent, although a newer dictation came meanwhile. The ring ran out during
     /// that recording: the resume shows the ring as it is then, not as it was when queued.
     func testAQueuedResumeIsStillSentAfterANewDictation() async throws {
-        // Waiting for it to show also lets an earlier test's alert window close (4 s).
+        try await letTheEarlierWritesThrough()
         let ring: [VoiceNoteSegment] = [.ready]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: ring))
-        _ = try await waitForContent("the ring shows", timeout: 4 + slack) { $0.voiceNote?.segments == ring }
+        _ = try await waitForContent("the ring shows") { $0.voiceNote?.segments == ring }
         let (gate, opener) = AsyncStream<Void>.makeStream()
         let (resumeGate, resumeOpener) = AsyncStream<Void>.makeStream()
         defer {
@@ -336,6 +332,113 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertEqual(resumed.state.phase, .standby)
         XCTAssertNil(resumed.state.paused, "the Island stayed paused")
         XCTAssertNil(resumed.state.voiceNote, "the resume brought back the ring that ran out")
+    }
+
+    // MARK: - A ring update queued behind a slow write (#1428)
+
+    /// A ring update waits behind a slow write while a recording starts, the ring runs out
+    /// and the recording is cancelled. The slow write lands last, with an older ring: the
+    /// update behind it must still be sent, to correct it, and must not bring back the ring
+    /// it was queued with.
+    func testAQueuedRingUpdateDoesNotBringBackARingThatRanOut() async throws {
+        try await letTheEarlierWritesThrough()
+        let slow: [VoiceNoteSegment] = [.pending], ranOut: [VoiceNoteSegment] = [.ready]
+        let writes = HeldWrites()
+        defer { writes.releaseAll() }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: slow))
+        try await waitUntil("the slow write is held") { writes.contexts.count == 1 }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: ranOut))
+
+        manager.transitionToRecording()
+        try await waitForPhase(.recording)
+        manager.updateVoiceNote(nil)
+        await manager.returnToStandby()
+        try await waitForPhase(.standby)
+        XCTAssertEqual(writes.contexts, ["content"], "the ring update did not wait behind the slow write")
+
+        writes.release(0)
+        let late = try await waitForContent("the slow write lands late") { $0.voiceNote?.segments == slow }
+        writes.release(1)
+        let next = try await waitForNext(after: late, "the update queued behind it is sent")
+        XCTAssertEqual(next.state.phase, .standby)
+        XCTAssertNil(next.state.voiceNote, "the ring that ran out came back after the cancel")
+    }
+
+    /// A ring update still queued when an alert is asked for is sent before it, without the
+    /// alert's layout: that belongs to the alert alone. Nothing newer is asked for here: it
+    /// would clear the layout this looks for.
+    func testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout() async throws {
+        try await letTheEarlierWritesThrough()
+        let slow: [VoiceNoteSegment] = [.pending]
+        let writes = HeldWrites()
+        defer { writes.releaseAll() }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: slow))
+        try await waitUntil("the slow write is held") { writes.contexts.count == 1 }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .ready]), alert: true)
+
+        writes.release(0)
+        let first = try await waitForContent("the slow write lands") { $0.voiceNote?.segments == slow }
+        writes.release(1)
+        let update = try await waitForNext(after: first, "the ring update is sent")
+        XCTAssertEqual(update.state.voiceNote?.isAlerting, false, "the ring update took the alert's layout")
+        writes.release(2)
+        let alerted = try await waitForNext(after: update, "the alert is sent")
+        XCTAssertEqual(alerted.state.voiceNote?.isAlerting, true)
+    }
+
+    /// An update asked for right after an alert is held until the alert's window is over. It
+    /// is asked for while an earlier write is still held, with no wait since the alert, so
+    /// its window is open however slow the host is.
+    func testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow() async throws {
+        try await letTheEarlierWritesThrough()
+        let writes = HeldWrites()
+        defer { writes.releaseAll() }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.pending]))
+        try await waitUntil("the slow write is held") { writes.contexts.count == 1 }
+        let newest: [VoiceNoteSegment] = [.ready, .pending]
+        let requested = Date()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: newest))
+        writes.releaseAll()
+
+        let alerted = try await waitForContent("the alert is sent") { $0.voiceNote?.isAlerting == true }
+        let after = try await waitForNext(after: alerted, "the update asked for in the window", timeout: alertWindow + slack)
+        XCTAssertEqual(writes.contexts, ["content", "alert", "held"], "the update did not wait for the alert's window")
+        XCTAssertEqual(after.state.voiceNote?.segments, newest)
+        XCTAssertGreaterThanOrEqual(after.sent.timeIntervalSince(requested), alertWindow - tolerance, "the alert was cut short")
+    }
+
+    /// The test before may leave an alert's window open (4 s): an update asked for in it is
+    /// sent when it closes. Let one through, so the queue is empty and the window closed.
+    /// The ceiling is 30 s because the queue outlives a test, so a write of the test before
+    /// that returns late holds this one back too (timed out at 10 s in CI run 52470587031).
+    private func letTheEarlierWritesThrough() async throws {
+        let drained: [VoiceNoteSegment] = [.pending, .pending]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: drained))
+        _ = try await waitForContent("the earlier writes are sent", timeout: 30) { $0.voiceNote?.segments == drained }
+    }
+
+    /// Holds each write sent from the update queue until the test releases it, by its
+    /// place in the order, so the order does not depend on the host.
+    @MainActor
+    private final class HeldWrites {
+        private(set) var contexts: [String] = []
+        private var released: Set<Int> = []
+        private var releasesAll = false
+
+        init() {
+            LiveActivityManager.beforeVoiceNoteWriteForTests = { [self] context in
+                let place = contexts.count
+                contexts.append(context)
+                while !releasesAll && !released.contains(place) {
+                    try? await Task.sleep(for: .milliseconds(10))
+                }
+            }
+        }
+
+        func release(_ place: Int) { released.insert(place) }
+        func releaseAll() { releasesAll = true }
     }
 
     /// Same, but the engine comes back cold: the activity ends after the notice.

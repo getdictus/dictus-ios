@@ -473,17 +473,20 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     /// Height the overlay gives the waveform in a `panelHeight` pt tall panel, from the
     /// rendered line heights of the two footer rows.
     ///
-    /// On a docked iPad it is `waveformMaxHeight`, capped by what the top bar and the footer
-    /// leave: K3's docked panels (336 pt and up) only run short at large text sizes. Every
-    /// state passes the same rows, so the waveform keeps its size and place between them.
+    /// It is `waveformMaxHeight`, capped by what the top bar and the footer leave. A turned
+    /// iPhone runs short (227 pt on an iPhone 17); an upright one and K3's docked iPad panels
+    /// (336 pt and up) only do at large text sizes. Without the cap the panel overflows, and
+    /// SwiftUI centres the overflow: ✕ and ✓ jumped 5.7 pt up on a turned iPhone when a
+    /// recording started (#1337). Every state passes the same rows, so the waveform keeps its
+    /// size and place between them.
     ///
-    /// Compact layouts always get `waveformMaxHeight`. So does a panel no taller than the
-    /// top bar: that is the first frame, before the hosting view grows from the toolbar's
-    /// height, and capping there would draw the waveform squashed for one frame.
+    /// A panel no taller than the top bar gets `waveformMaxHeight`: that is the first frame,
+    /// before the hosting view grows from the toolbar's height, and capping there would draw
+    /// the waveform squashed for one frame.
     public func waveformHeight(
         panelHeight: CGFloat, timerLineHeight: CGFloat, captionLineHeight: CGFloat
     ) -> CGFloat {
-        guard isDockedPad, panelHeight > topBarHeight else { return waveformMaxHeight }
+        guard panelHeight > topBarHeight else { return waveformMaxHeight }
         let footer = timerLineHeight + Self.timerBottomPadding + captionLineHeight + Self.captionBottomPadding
         return min(waveformMaxHeight, max(0, panelHeight - topBarHeight - footer - 2 * Self.waveformVerticalSpacing))
     }
