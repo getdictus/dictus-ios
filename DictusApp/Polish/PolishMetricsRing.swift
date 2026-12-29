@@ -25,6 +25,8 @@ public actor PolishMetricsRing: PolishEventSink {
 
     public func record(_ entry: PolishDebugEntry) async {
         await bootstrapIfNeeded()
+        // A dictation in DictusApp still running at a clear counts as a new one (#1441).
+        let entry = entry.numbered(ClearHistory.currentNumber())
         memoryCache.append(entry)
         if memoryCache.count > Self.memoryCacheLimit {
             memoryCache.removeFirst(memoryCache.count - Self.memoryCacheLimit)

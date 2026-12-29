@@ -62,7 +62,7 @@ public struct HandoffIslandHold: Equatable, Sendable {
     /// A ready ending reached the Island, from a parked pill or not.
     public mutating func show(_ ending: LiveActivityReadyEnding) {
         isParked = false
-        isShowingRefusal = ending == .keptInDictus
+        isShowingRefusal = ending != .result
         deferredEnd = nil
     }
 

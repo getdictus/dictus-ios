@@ -249,6 +249,15 @@ public struct PendingDictation: Codable, Equatable, Sendable {
         now - claimedAt > Self.recoveryWindow
     }
 
+    /// How long a keyboard may still end this dictation after "Clear history", nil when it no
+    /// longer can (#1441). Longer than `recoveryWindow` when the polish of a text this long may
+    /// take longer: the keyboard's own watchdog ends it first.
+    public func timeLeftAfterAClear(now: SharedInstant = .now) -> TimeInterval? {
+        let window = max(Self.recoveryWindow, PolishTimeBudget.handoffCeiling(forCharacters: raw.count))
+        let left = window - now.elapsed(sinceDate: claimedAt, uptime: claimedUptime)
+        return left > 0 ? left : nil
+    }
+
     /// What the keyboard's recovery path does with a record it may recover (#391).
     public enum Recovery: Equatable, Sendable {
         /// Type this text: the raw, tailed exactly as the other insertion sites tail it.

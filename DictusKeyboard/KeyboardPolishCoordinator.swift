@@ -97,7 +97,9 @@ final class KeyboardPolishCoordinator {
             smartMode: storedSmartMode(),
             skippedSmartMode: storedSkippedSmartMode(),
             recordingDuration: duration,
-            documentIdentifier: KeyboardState.shared.currentDocumentIdentifier
+            documentIdentifier: KeyboardState.shared.currentDocumentIdentifier,
+            claimedUptime: SharedInstant.now.uptime,
+            clearNumber: UnclaimedHandoff.clearNumber(in: defaults)
         )
         PendingDictationChannel.store(pending)
         handoffToken = defaults.string(forKey: SharedKeys.handoffToken)
@@ -135,7 +137,7 @@ final class KeyboardPolishCoordinator {
         let ageMs = UnclaimedHandoff.handedOffAt(in: defaults)
             .map { Int(Date().timeIntervalSince($0) * 1000) } ?? -1
         PersistentLog.log(.polishInsertionRefused(reason: "unclaimed-stale", ageMs: ageMs))
-        finish(reporting: raw, inserting: nil)
+        finish(reporting: raw, inserting: nil, clearNumber: UnclaimedHandoff.clearNumber(in: defaults))
     }
 
     /// Give up on the previous dictation because a new one is starting
@@ -236,7 +238,7 @@ final class KeyboardPolishCoordinator {
             // Nothing to report and nothing to type: no generation ever ran for this
             // record, so the raw DictusApp already holds is all this dictation has
             // (#495 changed only the branch where a result exists).
-            finish(reporting: nil, inserting: nil)
+            finish(reporting: nil, inserting: nil, clearNumber: pending.clearNumber)
             announce(
                 SmartModeFailure(
                     modeIdentifier: mode.id,
@@ -255,7 +257,7 @@ final class KeyboardPolishCoordinator {
         }
 
         PersistentLog.log(.polishHandoff(step: "recovered", outcome: "raw", chars: pending.raw.count))
-        finish(reporting: recovered, inserting: recovered)
+        finish(reporting: recovered, inserting: recovered, clearNumber: pending.clearNumber)
         // The dictation this record carries ran Normal because a mode was resolved
         // away, and it is still owed the sentence (#423). After `finish`, for the
         // same reason as in `run(_:)`.
@@ -268,18 +270,21 @@ final class KeyboardPolishCoordinator {
 
     private func run(_ pending: PendingDictation) async {
         probeMemory("beforePolish")
-        let outcome = await service.polish(
-            raw: pending.raw,
-            languagePolicy: pending.policy,
-            smartMode: pending.smartMode,
-            recordingDuration: pending.recordingDuration,
-            // Recorded, never polished on (#80).
-            engineRaw: pending.engineRaw,
-            onEngineWillRun: { [weak self] in
-                self?.probeMemory("engineWillRun")
-                self?.announceProcessingStage()
-            }
-        )
+        // The journal's line carries the dictation's clear number (#1441).
+        let outcome = await AppendOnlyPolishEventSink.$clearNumber.withValue(pending.clearNumber) {
+            await service.polish(
+                raw: pending.raw,
+                languagePolicy: pending.policy,
+                smartMode: pending.smartMode,
+                recordingDuration: pending.recordingDuration,
+                // Recorded, never polished on (#80).
+                engineRaw: pending.engineRaw,
+                onEngineWillRun: { [weak self] in
+                    self?.probeMemory("engineWillRun")
+                    self?.announceProcessingStage()
+                }
+            )
+        }
 
         probeMemory("afterPolish")
 
@@ -303,7 +308,7 @@ final class KeyboardPolishCoordinator {
             // Withdrawn by DictusApp's hand-off timer or its launch sweep, the raw
             // is in its history and on its card, and nothing here said so (#933,
             // #942's third hypothesis). Point at it with the #860 banner.
-            RecoveredTranscriptionChannel.note(.refused(pending.raw))
+            RecoveredTranscriptionChannel.note(.refused(pending.raw), clearNumber: pending.clearNumber)
             KeyboardState.shared.refreshRecoveredTranscription()
             return
         }
@@ -336,7 +341,7 @@ final class KeyboardPolishCoordinator {
             // from sticking together in a host field. Nothing was typed, so there is
             // nothing to separate, and the card is a copy surface — a trailing `". "`
             // would be pasted into wherever the user takes the text next.
-            finish(reporting: outcome.text, inserting: nil)
+            finish(reporting: outcome.text, inserting: nil, clearNumber: pending.clearNumber)
             return
         }
 
@@ -358,11 +363,11 @@ final class KeyboardPolishCoordinator {
             // The insertion was not refused above, so the app hears the same string the
             // document receives, tail included.
             let tailed = DictationTail.apply(polished, policy: pending.policy)
-            finish(reporting: tailed, inserting: tailed)
+            finish(reporting: tailed, inserting: tailed, clearNumber: pending.clearNumber)
         } else {
             // A mode that produced nothing insertable. There is no text to report
             // either, so DictusApp stays on the raw — the honest outcome (#79).
-            finish(reporting: nil, inserting: nil)
+            finish(reporting: nil, inserting: nil, clearNumber: pending.clearNumber)
         }
 
         // After `finish`, never before: a successful insertion clears the toolbar's
@@ -692,9 +697,9 @@ final class KeyboardPolishCoordinator {
         let attached = KeyboardState.shared.keyboardIsAttached
         if pending.smartMode == nil, pending.mayInsert(into: current, keyboardIsAttached: attached) {
             let tailed = DictationTail.apply(pending.raw, policy: pending.policy)
-            finish(reporting: tailed, inserting: tailed)
+            finish(reporting: tailed, inserting: tailed, clearNumber: pending.clearNumber)
         } else {
-            finish(reporting: pending.raw, inserting: nil)
+            finish(reporting: pending.raw, inserting: nil, clearNumber: pending.clearNumber)
         }
     }
 
@@ -785,7 +790,9 @@ final class KeyboardPolishCoordinator {
     ///     Nil when the generation produced nothing, which leaves the app on the raw it
     ///     already holds.
     ///   - inserted: what to type into the host document, or nil to type nothing.
-    private func finish(reporting reported: String?, inserting inserted: String?) {
+    ///   - clearNumber: the number the hand-off carried. DictusApp deletes the text of one from
+    ///     before "Clear history", and the banner never offers it (#1441).
+    private func finish(reporting reported: String?, inserting inserted: String?, clearNumber: Int?) {
         // Before `postDidFinish`, never after, for the reason `postDidFinish` gives
         // about the token: a bare Darwin notification says only "some polish finished",
         // and the app decides on what it reads next.
@@ -795,11 +802,11 @@ final class KeyboardPolishCoordinator {
         } else {
             ending = .nothing
         }
-        PolishedTextChannel.record(ending)
+        PolishedTextChannel.record(ending, clearNumber: clearNumber)
         // A refusal leaves the text waiting in DictusApp, and the banner says so (#860):
         // the user is usually still in the app they were typing in, and nothing else
         // tells them where the dictation went.
-        RecoveredTranscriptionChannel.note(ending)
+        RecoveredTranscriptionChannel.note(ending, clearNumber: clearNumber)
         KeyboardState.shared.refreshRecoveredTranscription()
         postDidFinish()
 

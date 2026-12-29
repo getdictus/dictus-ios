@@ -50,6 +50,18 @@ public struct PolishDebugEntry: Identifiable, Sendable, Codable {
     /// backfilled, so an export never claims a fact it did not record.
     public let writer: String?
 
+    /// The clear number the dictation was handed over under (`SharedKeys.clearNumber`), absent
+    /// for 0. "Clear history" empties the journal, and a keyboard can write the line of an
+    /// earlier dictation after that: its number is what tells (#1441).
+    public internal(set) var clearNumber: Int?
+
+    /// The same event under a clear number; 0 is written as none.
+    public func numbered(_ number: Int?) -> PolishDebugEntry {
+        var entry = self
+        entry.clearNumber = number.flatMap { $0 > 0 ? $0 : nil }
+        return entry
+    }
+
     /// The marker for the process calling this, read off `PersistentLog.source` so
     /// the two artefacts cannot disagree about who wrote what.
     public static var currentWriter: String { "<\(PersistentLog.source)>" }
@@ -137,22 +149,26 @@ public enum PolishEventStore {
 
     /// Every decodable event in the file, optionally dropping those outside the
     /// retention window.
+    ///
+    /// Never one from before the last "Clear history" (#1441).
     public static func readAll(applyingRetention: Bool) -> [PolishDebugEntry] {
         guard let url = fileURL else { return [] }
         return readAll(applyingRetention: applyingRetention, from: url)
     }
 
-    static func readAll(applyingRetention: Bool, from url: URL) -> [PolishDebugEntry] {
+    static func readAll(applyingRetention: Bool, from url: URL,
+                        defaults: UserDefaults = AppGroup.defaults) -> [PolishDebugEntry] {
         let coordinator = NSFileCoordinator()
         var error: NSError?
         var out: [PolishDebugEntry] = []
         coordinator.coordinate(readingItemAt: url, options: [], error: &error) { coordURL in
             out = decodeAll(applyingRetention: applyingRetention, at: coordURL)
         }
-        return out
+        return out.filter { !ClearHistory.isFromBeforeAClear($0.clearNumber, in: defaults) }
     }
 
-    /// Rewrite the file dropping entries older than the retention window.
+    /// Rewrite the file dropping entries older than the retention window, and those from
+    /// before the last "Clear history" (#1441).
     ///
     /// **Read and write inside one coordination block.** They used to be two
     /// uncoordinated steps, which is a lost-write race now that the ring has two
@@ -181,7 +197,9 @@ public enum PolishEventStore {
         coordinator.coordinate(writingItemAt: url, options: .forReplacing, error: &error) { coordURL in
             let cutoff = Date().addingTimeInterval(-retentionPeriod)
             let all = decodeAll(applyingRetention: false, at: coordURL)
-            let kept = all.filter { $0.timestamp >= cutoff }
+            let kept = all.filter {
+                $0.timestamp >= cutoff && !ClearHistory.isFromBeforeAClear($0.clearNumber, in: defaults)
+            }
             guard kept.count < all.count else { return }
             var rewritten = ""
             for entry in kept {
@@ -266,17 +284,28 @@ public protocol PolishEventSink: Sendable {
 
 /// The keyboard's sink: straight to disk, nothing retained, nothing read.
 public struct AppendOnlyPolishEventSink: PolishEventSink {
+    /// The number of the dictation being polished in this task. Its line is not written when
+    /// "Clear history" came after its hand-off: the text would be back in the journal for seven
+    /// days (#1441).
+    ///
+    /// Task-local because the line is written deep inside `PolishService`, which has no other
+    /// use for the number.
     @TaskLocal public static var clearNumber: Int?
 
     private let url: URL?
+    /// `UserDefaults` is documented as thread-safe but not marked Sendable.
+    private nonisolated(unsafe) let defaults: UserDefaults
 
     public init() { self.init(url: PolishEventStore.fileURL, defaults: AppGroup.defaults) }
 
     init(url: URL?, defaults: UserDefaults) {
         self.url = url
+        self.defaults = defaults
     }
 
     public func record(_ entry: PolishDebugEntry) async {
-        if let url { PolishEventStore.append(entry, to: url) }
+        let number = Self.clearNumber
+        guard let url, !ClearHistory.isFromBeforeAClear(number, in: defaults) else { return }
+        PolishEventStore.append(entry.numbered(number), to: url)
     }
 }

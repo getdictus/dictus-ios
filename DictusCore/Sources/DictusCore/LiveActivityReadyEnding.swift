@@ -37,7 +37,8 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
 
     /// The ending a keyboard hand-off reports.
     ///
-    /// Only `.refused` becomes `keptInDictus`. `.inserted` is the case the one-second
+    /// Only `.refused` becomes `keptInDictus`, or `notKept` when `historyCleared` says that the
+    /// user cleared the history since the hand-off (#1441). `.inserted` is the case the one-second
     /// flash is tuned for. `.nothing` keeps the flash too: it is an armed mode that
     /// produced nothing, which the keyboard explains in its own toolbar.
     ///
@@ -49,7 +50,7 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
     public init(handoff ending: PolishedTextChannel.Ending, historyCleared: Bool = false) {
         switch ending {
         case .refused:
-            self = .keptInDictus
+            self = historyCleared ? .notKept : .keptInDictus
         case .inserted, .nothing:
             self = .result
         }

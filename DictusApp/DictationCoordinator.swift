@@ -115,6 +115,9 @@ class DictationCoordinator: ObservableObject {
     /// dictation, or a full history the record fell straight out of.
     var polishHandoffHistoryID: UUID?
 
+    /// The clear number this hand-off carries (`SharedKeys.clearNumber`, #1441).
+    var polishHandoffClearNumber: Int?
+
     /// The keyboard has left for a document this hand-off can no longer reach, and the
     /// Island was parked on standby (#532). The hand-off stays open for the final post,
     /// which brings the polished text to the card and the history, and shows the real

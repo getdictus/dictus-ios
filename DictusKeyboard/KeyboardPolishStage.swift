@@ -211,7 +211,6 @@ extension KeyboardState {
             return
         }
         let disposition = UnclaimedHandoff.disposition(
-            handedOffAt: UnclaimedHandoff.handedOffAt(),
             pastes: KeyboardFeatureSettings.forKeyboard().isPasteTranscriptionEffective
         )
         guard disposition == .type else {

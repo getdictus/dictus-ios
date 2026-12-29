@@ -350,6 +350,12 @@ struct DictusLiveActivity: Widget {
         }
     }
 
+    /// The text was not typed, and what became of it: kept in Dictus (#532), or deleted by
+    /// "Clear history" since (#1441).
+    private func notInsertedSentence(_ context: ActivityViewContext<DictusLiveActivityAttributes>) -> Text {
+        context.state.isTextGone ? Text("Text not inserted, history cleared") : Text("Text kept in Dictus, not inserted")
+    }
+
     @ViewBuilder
     private func expandedBottom(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
         if let note = voiceNotes(context) {
@@ -365,7 +371,7 @@ struct DictusLiveActivity: Widget {
             // The two facts in one line (#532): it was not typed, and where it is. The
             // user's words follow, dimmer, so they can tell which dictation it was.
             VStack(alignment: .leading, spacing: 2) {
-                Text("Text kept in Dictus, not inserted")
+                notInsertedSentence(context)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(.white.opacity(0.9))
                     .lineLimit(1)
@@ -451,7 +457,7 @@ struct DictusLiveActivity: Widget {
                 case .ready where context.state.isNotInserted:
                     // The sentence, not the preview (#532): on a refusal the preview
                     // alone reads as a dictation that landed.
-                    Text("Text kept in Dictus, not inserted")
+                    notInsertedSentence(context)
                         .font(.system(size: 13))
                         .foregroundColor(.white.opacity(0.8))
                         .lineLimit(1)

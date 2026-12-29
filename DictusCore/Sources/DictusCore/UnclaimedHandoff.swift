@@ -47,10 +47,45 @@ public enum UnclaimedHandoff {
         return (0...autoTypeWindow).contains(age) ? .type : .offer
     }
 
-    // Signature only, for the tests of #1441.
+    /// The same question about the raw now in the App Group. One from before "Clear history" is
+    /// typed while it is on its way, whatever `pastes` and the clock say, and never after
+    /// (#1441): offering it then stores nothing.
     public static func disposition(in defaults: UserDefaults = AppGroup.defaults, now: SharedInstant = .now,
                                    pastes: Bool) -> Disposition {
-        disposition(handedOffAt: handedOffAt(in: defaults), now: Date(timeIntervalSince1970: now.date), pastes: pastes)
+        guard ClearHistory.isFromBeforeAClear(clearNumber(in: defaults), in: defaults) else {
+            return disposition(handedOffAt: handedOffAt(in: defaults), now: Date(timeIntervalSince1970: now.date), pastes: pastes)
+        }
+        return handOffTimeLeft(in: defaults, now: now) == nil ? .offer : .type
+    }
+
+    /// The number the hand-off carries (`SharedKeys.clearNumber`), nil for 0.
+    public static func clearNumber(in defaults: UserDefaults = AppGroup.defaults) -> Int? {
+        defaults.object(forKey: SharedKeys.lastTranscriptionClearNumber) as? Int
+    }
+
+    /// Say which dictation the raw about to be written is from. Before the raw itself: a
+    /// keyboard may read it at once.
+    public static func stamp(in defaults: UserDefaults = AppGroup.defaults, now: SharedInstant = .now) {
+        defaults.set(ClearHistory.currentNumber(in: defaults), forKey: SharedKeys.lastTranscriptionClearNumber)
+        defaults.set(now.uptime, forKey: SharedKeys.lastTranscriptionUptime)
+    }
+
+    static func holdsText(in defaults: UserDefaults) -> Bool {
+        [SharedKeys.lastTranscription, SharedKeys.lastTranscriptionEngineRaw].contains { defaults.string(forKey: $0) != nil }
+    }
+
+    /// How long a keyboard may still take the raw after "Clear history", nil when it no longer
+    /// may, or when no raw is waiting: a dictation finished in DictusApp is over once written.
+    static func timeLeft(in defaults: UserDefaults, now: SharedInstant) -> TimeInterval? {
+        waitingRaw(in: defaults) == nil ? nil : handOffTimeLeft(in: defaults, now: now)
+    }
+
+    /// The same, for a keyboard that has already taken the raw off the App Group.
+    private static func handOffTimeLeft(in defaults: UserDefaults, now: SharedInstant) -> TimeInterval? {
+        guard let handedOffAt = defaults.object(forKey: SharedKeys.lastTranscriptionTimestamp) as? Double else { return nil }
+        let uptime = defaults.object(forKey: SharedKeys.lastTranscriptionUptime) as? Double
+        let left = autoTypeWindow - now.elapsed(sinceDate: handedOffAt, uptime: uptime)
+        return left >= 0 ? left : nil
     }
 
     /// The hand-off time DictusApp wrote beside the raw.
@@ -81,6 +116,14 @@ public enum UnclaimedHandoff {
     @discardableResult
     public static func withdraw(in defaults: UserDefaults = AppGroup.defaults, now: Date = Date()) -> String? {
         guard let raw = waitingRaw(in: defaults) else { return nil }
+        let clearNumber = clearNumber(in: defaults)
+        remove(in: defaults)
+        RecoveredTranscriptionChannel.note(.refused(raw), clearNumber: clearNumber, in: defaults, now: now)
+        return raw
+    }
+
+    /// Take the whole hand-off off the App Group.
+    static func remove(in defaults: UserDefaults) {
         for key in [
             SharedKeys.lastTranscription,
             SharedKeys.lastTranscriptionPolicy,
@@ -92,7 +135,6 @@ public enum UnclaimedHandoff {
         ] {
             defaults.removeObject(forKey: key)
         }
-        RecoveredTranscriptionChannel.note(.refused(raw), in: defaults, now: now)
-        return raw
+        defaults.synchronize()
     }
 }

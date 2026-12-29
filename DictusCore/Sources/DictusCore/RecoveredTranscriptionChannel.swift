@@ -31,19 +31,31 @@ public enum RecoveredTranscriptionChannel {
     ///
     /// The time is stored beside the text: the paste pill (#881) offers it for
     /// `pasteWindow` from that moment.
+    ///
+    /// - Parameter clearNumber: the number its hand-off carried. A text from before "Clear
+    ///   history" is not stored (#1441).
     public static func note(_ ending: PolishedTextChannel.Ending,
                             clearNumber: Int? = nil,
                             in defaults: UserDefaults = AppGroup.defaults,
                             now: Date = Date()) {
-        guard case .refused(let text) = ending, !text.isEmpty else { return }
+        guard case .refused(let text) = ending, !text.isEmpty,
+              !ClearHistory.isFromBeforeAClear(clearNumber, in: defaults) else { return }
         defaults.set(text, forKey: SharedKeys.recoveredTranscription)
         defaults.set(now.timeIntervalSince1970, forKey: SharedKeys.recoveredTranscriptionStoredAt)
+        defaults.set(clearNumber.flatMap { $0 > 0 ? $0 : nil }, forKey: SharedKeys.recoveredTranscriptionClearNumber)
         defaults.synchronize()
     }
 
-    /// The text waiting for the user, or nil when there is none.
+    static func clearNumber(in defaults: UserDefaults) -> Int? {
+        defaults.object(forKey: SharedKeys.recoveredTranscriptionClearNumber) as? Int
+    }
+
+    /// The text waiting for the user, or nil when there is none. One from before "Clear
+    /// history" can be there, written by a keyboard at the same moment: it is not returned, and
+    /// DictusApp deletes it (#1441).
     public static func current(in defaults: UserDefaults = AppGroup.defaults) -> String? {
-        defaults.string(forKey: SharedKeys.recoveredTranscription)
+        guard !ClearHistory.isFromBeforeAClear(clearNumber(in: defaults), in: defaults) else { return nil }
+        return defaults.string(forKey: SharedKeys.recoveredTranscription)
     }
 
     /// Drop the pending text. Called when a dictation starts: the banner describes the
@@ -51,6 +63,7 @@ public enum RecoveredTranscriptionChannel {
     public static func clear(in defaults: UserDefaults = AppGroup.defaults) {
         defaults.removeObject(forKey: SharedKeys.recoveredTranscription)
         defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionStoredAt)
+        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionClearNumber)
         defaults.synchronize()
     }
 
