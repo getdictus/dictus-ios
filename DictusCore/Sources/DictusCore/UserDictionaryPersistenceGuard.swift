@@ -57,6 +57,7 @@ final class UserDictionaryPersistenceGuard: @unchecked Sendable {
 
     private struct Owner {
         weak var object: AnyObject?
+        let visit: Int
     }
 
     private let startActivity: StartActivity
@@ -64,6 +65,7 @@ final class UserDictionaryPersistenceGuard: @unchecked Sendable {
     private var assertion: Assertion?
     private var session = Session.none
     private var owners: [Owner] = []
+    private var lastVisit = 0
     /// Tells the current activity's callbacks from those of an earlier one.
     private var token = 0
     private var endActivity: (@Sendable () -> Void)?
@@ -110,7 +112,8 @@ final class UserDictionaryPersistenceGuard: @unchecked Sendable {
     func openSession(owner: AnyObject, onExpire: @escaping @Sendable () -> Void) {
         lock.withLock {
             owners.removeAll { $0.object == nil || $0.object === owner }
-            owners.append(Owner(object: owner))
+            lastVisit += 1
+            owners.append(Owner(object: owner, visit: lastVisit))
             self.onExpire = onExpire
             session = .open
         }
@@ -118,18 +121,30 @@ final class UserDictionaryPersistenceGuard: @unchecked Sendable {
         start()
     }
 
-    /// Whether `owner` is the last one on screen, so its leaving closes the session.
-    func isLastOwner(_ owner: AnyObject) -> Bool {
+    /// The current stay on screen of `owner`, nil if it has none.
+    ///
+    /// WHY a number and not the owner itself: leaving can be finished a little later, by the
+    /// thread that held the transaction lock (`UserDictionary.endPersistenceSession`). If the
+    /// same controller is back on screen by then, it has a new visit, and ending the old one
+    /// does not touch it.
+    func visit(of owner: AnyObject) -> Int? {
+        lock.withLock { owners.first { $0.object === owner }?.visit }
+    }
+
+    /// Whether nobody else is on screen, so the end of `visit` closes the session.
+    func isLastVisit(_ visit: Int) -> Bool {
         lock.withLock {
-            owners.contains { $0.object === owner }
-                && !owners.contains { $0.object != nil && $0.object !== owner }
+            owners.contains { $0.visit == visit } && !owners.contains { $0.object != nil && $0.visit != visit }
         }
     }
 
-    /// `owner` left the screen. Closes the session if nobody else is on it.
-    func closeSession(owner: AnyObject) {
+    /// Ends `visit`, and the session with it if nobody else is on screen. Does nothing for a
+    /// visit already over. Called with the transaction lock held, so no commit is under way
+    /// when the activity ends.
+    func endVisit(_ visit: Int) {
         let end = lock.withLock { () -> (@Sendable () -> Void)? in
-            owners.removeAll { $0.object == nil || $0.object === owner }
+            guard owners.contains(where: { $0.visit == visit }) else { return nil }
+            owners.removeAll { $0.object == nil || $0.visit == visit }
             guard owners.isEmpty else { return nil }
             session = .closed
             token += 1

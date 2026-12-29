@@ -1,5 +1,6 @@
 // DictusCore/Tests/DictusCoreTests/UserDictionaryReloadCostTests.swift
 // What a full re-read of the store before every word-boundary write would cost (#1293).
+import os
 import XCTest
 @testable import DictusCore
 
@@ -65,7 +66,8 @@ final class UserDictionaryReloadCostTests: XCTestCase {
         defaults.set(pending, forKey: UserDictionary.pendingKey)
     }
 
-    private func measure(_ label: String, prepare: () -> Void = {}, _ body: () -> Void) {
+    private func measure(_ label: String, runs: Int? = nil, prepare: () -> Void = {}, _ body: () -> Void) {
+        let iterations = runs ?? iterations
         var samples: [Double] = []
         samples.reserveCapacity(iterations)
         for _ in 0..<iterations {
@@ -159,10 +161,29 @@ final class UserDictionaryReloadCostTests: XCTestCase {
             keyboard.recordUsage("perfword0")
         })
 
+        // The worst case: a full queue of uses and 100 learned words, on a store the other
+        // process just moved. They are replayed in memory, then written once.
+        // Refused background time defers a change at once, where a held lock costs 5 ms each.
+        let refuse = OSAllocatedUnfairLock(initialState: false)
+        keyboard.useBackgroundAssertion { _ in
+            guard !refuse.withLock({ $0 }) else { return nil }
+            return {}
+        }
+        measure("#1293 recordUsage, full queue replayed", runs: 20, prepare: {
+            refuse.withLock { $0 = true }
+            for _ in 0..<UserDictionary.maxDeferredUses { keyboard.recordUsage("perfword2") }
+            for index in 0..<100 { keyboard.learn("perfword\(index + 10)") }
+            refuse.withLock { $0 = false }
+            app.recordUsage("perfword1")
+        }, {
+            keyboard.recordUsage("perfword3")
+        })
+
         // Both processes' uses all reached the store.
         let stored = AppGroup.defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
         XCTAssertEqual(stored["perfword0"], 2 + 2 * iterations)
-        XCTAssertEqual(stored["perfword1"], 3 + iterations)
+        XCTAssertEqual(stored["perfword1"], 3 + iterations + 20)
+        XCTAssertEqual(stored["perfword2"], 4 + 20 * UserDictionary.maxDeferredUses)
         XCTAssertEqual(stored.count, UserDictionary.maxLearnedWords)
         XCTAssertEqual(
             (AppGroup.defaults.dictionary(forKey: UserDictionary.pendingKey) ?? [:]).count,

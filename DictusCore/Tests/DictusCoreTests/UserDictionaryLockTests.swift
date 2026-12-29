@@ -105,30 +105,15 @@ final class UserDictionaryLockTests: XCTestCase {
         let disk = diskDigest()
 
         // Another commit, whose writes this process has not seen yet.
-        file.writeStamp(.init(generation: before.generation + 1, digest: disk &+ 1))
+        XCTAssertTrue(file.writeStamp(.init(generation: before.generation + 1, digest: disk &+ 1)))
         keyboard.learn("Kubernetes")
         XCTAssertNil(storedWords["kubernetes"], "A stale read must not be written over")
         XCTAssertTrue(keyboard.isLearned("kubernetes"))
 
         // The other commit's writes arrive.
-        file.writeStamp(.init(generation: before.generation + 1, digest: disk))
+        XCTAssertTrue(file.writeStamp(.init(generation: before.generation + 1, digest: disk)))
         keyboard.recordUsage("grokbot")
         XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "kubernetes": 1])
-    }
-
-    /// A digest that never matches is not lag but a write around the lock file. After a few
-    /// refusals the read is taken as it is, so changes do not stay in memory for good.
-    func testADigestThatNeverMatchesStopsBlockingAfterAFewTries() throws {
-        let keyboard = process()
-        let file = try XCTUnwrap(UserDictionaryLockFile(url: lockURL))
-        let generation = file.readStamp().generation + 1
-        file.writeStamp(.init(generation: generation, digest: 42))
-
-        for _ in 0..<UserDictionary.staleReadLimit {
-            keyboard.recordUsage("grokbot")
-        }
-
-        XCTAssertEqual(storedWords["grokbot"], 1 + UserDictionary.staleReadLimit)
     }
 
     // MARK: - The process must not take the lock
@@ -339,8 +324,11 @@ final class UserDictionaryLockTests: XCTestCase {
         XCTAssertEqual(older.casing(of: "wisprflow"), "WisprFlow")
         older.learn("Rayan")
 
-        let back = process()
-        for _ in 0..<UserDictionary.staleReadLimit { back.reload() }
+        // The older build stamped nothing: its store is taken after `lateReadLimit`.
+        var date = Date()
+        let back = UserDictionary(lockURL: lockURL, now: { date })
+        date += UserDictionary.lateReadLimit
+        back.reload()
         XCTAssertEqual(back.allLearnedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1, "rayan": 1])
         back.recordUsage("grokbot")
         XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "wisprflow": 1, "rayan": 1])
