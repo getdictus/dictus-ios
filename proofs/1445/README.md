@@ -99,7 +99,7 @@ The two lines of one passing `CohereNanoTests` test were taken out of both whole
 The same two gesture files as `33dd8d1a1/slow-drag/`, iPad mini simulator, iOS 27.2, the app of `38ae51c5b` alone (`slow_after.py`), 12 passes per cell, none
 spoiled, load 3 to 9. Passes that ended on line 4:
 
-| Asked step | Setting | develop `489c14844` | Before this correction, `bb87eba07` | After, `38ae51c5b` |
+| Series (mean time between moves, first run) | Setting | develop `489c14844` | Before this correction, `bb87eba07` | After, `38ae51c5b` |
 |---|---|---|---|---|
 | 48 ms | off | 0 of 12 | 2 of 12 | **0 of 12** |
 | 48 ms | on | 0 of 12 | 4 of 12 | **0 of 12** |
