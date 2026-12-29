@@ -1330,10 +1330,22 @@
     "about %lld h %lld min saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, hours then minutes.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %1$lld Std. %2$lld Min. gespart"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %1$lld h %2$lld min saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprox. %1$lld h %2$lld min ahorrados"
           }
         },
         "fr" : {
@@ -1347,16 +1359,52 @@
     "about %lld h saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, whole hours.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %lld Std. gespart"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %lld h saved"
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld h ahorrada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld h ahorradas"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "environ %lld h gagnées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld h gagnée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld h gagnées"
+                }
+              }
+            }
           }
         }
       }
@@ -1364,16 +1412,52 @@
     "about %lld min saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, under an hour.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %lld Min. gespart"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %lld min saved"
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld min ahorrado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld min ahorrados"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "environ %lld min gagnées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld min gagnée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld min gagnées"
+                }
+              }
+            }
           }
         }
       }
@@ -2205,6 +2289,18 @@
     "Last 7 days" : {
       "comment" : "Dictation stats (#728): the window of the Home figure and of the per-day bars.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 7 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 7 días"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2365,6 +2461,18 @@
     "My week with Dictus" : {
       "comment" : "Dictation stats (#728): the share sheet's title for the image.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Woche mit Dictus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi semana con Dictus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2628,6 +2736,18 @@
     "Share my figure" : {
       "comment" : "Dictation stats (#728): VoiceOver label of the share button.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Zahl teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir mi cifra"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8835,6 +8955,18 @@
     "Voice dictation that stays on your %@" : {
       "comment" : "Dictation stats share image (#728): the tagline at the bottom. The argument is « iPhone » or « iPad ».",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachdiktat, das auf deinem %@ bleibt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dictado por voz que se queda en tu %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9038,9 +9170,44 @@
         }
       }
     },
+    "word dictated in 7 days" : {
+      "comment" : "Dictation stats share image (#728): under the big number, when it is 1.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wort in 7 Tagen diktiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabra dictada en 7 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mot dicté en 7 jours"
+          }
+        }
+      }
+    },
     "words dictated in 7 days" : {
       "comment" : "Dictation stats share image (#728): under the big number of words.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter in 7 Tagen diktiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabras dictadas en 7 días"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
