@@ -187,6 +187,19 @@ final class TrackpadSlantTests: XCTestCase {
         }
     }
 
+    /// A finger back at its first height before a rest has still moved (PR #1445's fourth review):
+    /// 11 pt straight down, 1 pt up eleven times, a rest, then 15 pt along and 8 down. That rest is
+    /// not the hold of the space bar, so 8 pt down is too little for a slant.
+    func testARestBackAtTheFirstHeightIsStillARest() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                let points = then(then(drag(0, 11, moves: 1), drag(0, -11, moves: 11)), drag(side * 15, 8, moves: 1))
+                let place = play(points, every: 0.049, restAfter: 12, on: host(), pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), side \(side): \(place)")
+            }
+        }
+    }
+
     /// On the text's last line there is nothing below: the host ignores the step past the end,
     /// and the cursor ends where the same drag along the line does.
     func testASlantDownOnTheLastLineStaysOnIt() {

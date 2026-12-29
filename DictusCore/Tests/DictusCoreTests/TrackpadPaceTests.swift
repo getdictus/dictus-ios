@@ -20,6 +20,7 @@ final class TrackpadPaceTests: XCTestCase {
         var along: CGFloat = 0
         var originY: CGFloat = 0
         var rested = false
+        var hasMoved = false
 
         mutating func move(to point: CGPoint, at time: TimeInterval, context: () -> (before: String, after: String), width: (Character) -> CGFloat) -> Int {
             let last = path.last ?? TrackpadCursor.Sample(time: time, point: point)
@@ -29,7 +30,8 @@ final class TrackpadPaceTests: XCTestCase {
             let dx = point.x - last.point.x, dy = point.y - last.point.y
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             // Every gesture here starts at zero.
-            if time - last.time > 0.05, along > 0 || last.point.y != originY { (originY, along, rested) = (last.point.y, 0, true) }
+            if time - last.time > 0.05, hasMoved { (originY, along, rested) = (last.point.y, 0, true) }
+            hasMoved = hasMoved || dx != 0 || dy != 0
             along += abs(dx)
             let slanted = slants && TrackpadCursor.isSlantedDown(path)
                 && point.y - originY > (rested ? 10 : 0) && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY)

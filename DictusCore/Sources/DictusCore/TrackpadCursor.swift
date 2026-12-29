@@ -536,6 +536,7 @@ public enum TrackpadCursor {
         private var originY: CGFloat
         private var along: CGFloat = 0
         private var slantDescent: CGFloat = 0
+        private var hasMoved = false
 
         /// The trackpad starts with the finger at `point`: travel before the hold doesn't count.
         public init(state: State, at point: CGPoint, time: TimeInterval, pace: Pace = .hex) {
@@ -594,9 +595,10 @@ public enum TrackpadCursor {
             }
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             // The hold before the first move is not a rest.
-            if time - last.time > TrackpadCursor.restGap, along > 0 || last.point.y != originY {
+            if time - last.time > TrackpadCursor.restGap, hasMoved {
                 (originY, along, slantDescent) = (last.point.y, 0, SteepRun.travel)
             }
+            hasMoved = hasMoved || dx != 0 || dy != 0
             along += abs(dx)
             // A slant down over the last moves, and since the finger started or last rested.
             let slants = TrackpadCursor.isSlantedDown(path)
