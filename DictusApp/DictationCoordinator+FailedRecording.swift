@@ -92,6 +92,15 @@ extension DictationCoordinator {
             component: "FailedRecording", instanceID: "store", action: action, details: "reason=transcribed"))
     }
 
+    /// "Clear history" empties Home's last transcription, which can be one of the texts it
+    /// deletes. Not while a dictation is on its way to the keyboard: until that one is typed,
+    /// Home can hold its only copy.
+    func forgetLastResult() {
+        guard polishHandoffSession == nil, PendingDictationChannel.current == nil,
+              UnclaimedHandoff.waitingRaw() == nil else { return }
+        lastResult = nil
+    }
+
     /// Keep the audio of a failed run, and return the sentence for its failure.
     ///
     /// A recording with no words in it is not kept: the engine worked, there was nothing to
@@ -114,41 +123,5 @@ extension DictationCoordinator {
         // needs before any retry. The recording is on Home either way.
         if let speechError = error as? SpeechModelError, !speechError.isLoadAbandoned { return sentence }
         return DictationFailureMessage.recordingKept
-    }
-
-    /// The launch sweep of a keyboard dictation nobody finished.
-    func sweepExpiredPendingDictation() {
-        guard let pending = PendingDictationChannel.current else { return }
-        guard pending.isExpired() else {
-            // The keyboard may still type it. Look again once it no longer can.
-            let wait = pending.expiresAt - Date().timeIntervalSince1970 + 1
-            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
-                self?.sweepExpiredPendingDictation()
-                if self?.status == .idle { self?.showWaitingTranscriptionAtLaunch() }
-            }
-            return
-        }
-        // As the keyboard does with one it finds expired itself (#933).
-        guard PendingDictationChannel.offerUnfinished(pending) else { return }
-        PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
-    }
-
-    /// The text the keyboard could not type (#881), on the "Last transcription" card of a
-    /// process launched since: the paste pill offers it for ten minutes, and past them this
-    /// card is where it stays readable. Also with the pill off when a Smart Mode never ran:
-    /// the card is what says so.
-    func showWaitingTranscriptionAtLaunch() {
-        guard lastResult == nil, KeyboardFeatureSettings().isPasteTranscriptionEffective
-                || RecoveredTranscriptionChannel.unappliedMode() != nil else { return }
-        showWaitingTranscription()
-    }
-
-    /// Show the waiting text, with the Smart Mode it did not go through.
-    func showWaitingTranscription() {
-        guard let waiting = RecoveredTranscriptionChannel.waiting() else { return }
-        lastResult = waiting.text
-        unappliedSmartMode = waiting.unappliedMode.map {
-            SmartMode.localizedDisplayName(identifier: $0.identifier, fallback: $0.displayName)
-        }
     }
 }

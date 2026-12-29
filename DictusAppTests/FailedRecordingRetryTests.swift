@@ -23,7 +23,6 @@ final class FailedRecordingRetryTests: XCTestCase {
         store.deleteAll()
         DictationErrorChannel.clear()
         RecoveredTranscriptionChannel.clear()
-        AppGroup.defaults.removeObject(forKey: SharedKeys.historyClearedAt)
         historyWasOn = ProFeatureSwitches.shared.isOn(.history)
     }
 
@@ -35,7 +34,6 @@ final class FailedRecordingRetryTests: XCTestCase {
         coordinator.dictationRun = nil
         DictationErrorChannel.clear()
         store.deleteAll()
-        AppGroup.defaults.removeObject(forKey: SharedKeys.historyClearedAt)
         PersistentLog.flush()
         if let url = PersistentLog.fileURLOverrideForTesting { try? FileManager.default.removeItem(at: url) }
         PersistentLog.fileURLOverrideForTesting = nil
@@ -198,85 +196,11 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertFalse(kept.lowercased().contains("euh"), kept)
     }
 
-    /// With the paste pill off, an unclaimed text is not offered at all (#881).
-    private func turnPastePillOn() {
-        let key = SharedKeys.keyboardPasteTranscription
-        let pastes = AppGroup.defaults.object(forKey: key)
-        AppGroup.defaults.set(true, forKey: key)
-        addTeardownBlock { AppGroup.defaults.set(pastes, forKey: key) }
-    }
-
     private func handOff(_ text: String) {
         coordinator.handOffToKeyboard(
             transcript: DictationTranscript(engine: text, corrected: text), languagePolicy: policy,
             smartMode: SmartModeResolution(mode: nil), audioDuration: 3, session: coordinator.dictationGeneration)
         addTeardownBlock { @MainActor in _ = UnclaimedHandoff.withdraw() }
-    }
-
-    /// The keyboard was killed as it ended an earlier dictation: its record must not hide the
-    /// text of the next one, which no keyboard claims.
-    func testARecordLeftByAKilledKeyboardDoesNotHideAnUnclaimedText() throws {
-        try XCTSkipIf(AppGroup.containerURL == nil, "an unsigned build has no App Group container")
-        turnPastePillOn()
-        let orphan = pendingLongText(age: 60)
-        PendingDictationChannel.store(orphan)
-        XCTAssertTrue(PendingDictationChannel.conclude(orphan))
-        PendingDictationChannel.store(orphan)
-        handOff("Bonjour.")
-
-        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
-
-        XCTAssertNil(PendingDictationChannel.current)
-        XCTAssertEqual(RecoveredTranscriptionChannel.pasteable(), "Bonjour.")
-    }
-
-    /// The keyboard claims the raw after the timer has looked for a claim and before it is done:
-    /// `$status` fires inside `updateStatus(.idle)`.
-    func testAClaimDuringTheTimeoutIsWithdrawnAndNoOtherIs() {
-        turnPastePillOn()
-        for (claimed, isWithdrawn) in [("Bonjour.", true), ("Une autre.", false)] {
-            RecoveredTranscriptionChannel.clear()
-            PendingDictationChannel.clear()
-            handOff("Bonjour.")
-            // Already taken off the hand-off by the keyboard, which has not written its claim yet.
-            AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
-            let claim = PendingDictation(raw: claimed, policy: policy, recordingDuration: 3, documentIdentifier: nil)
-            var claims = 0
-            let observer = coordinator.$status.dropFirst().first { $0 == .idle }.sink { _ in
-                claims += 1
-                PendingDictationChannel.store(claim)
-            }
-
-            coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
-            observer.cancel()
-
-            XCTAssertEqual(claims, 1)
-            XCTAssertEqual(PendingDictationChannel.current == nil, isWithdrawn, claimed)
-            XCTAssertEqual(RecoveredTranscriptionChannel.current() != nil, isWithdrawn, claimed)
-            XCTAssertEqual(PendingDictationChannel.conclude(claim), !isWithdrawn, "the keyboard types it: \(claimed)")
-        }
-    }
-
-    /// The same for a hand-off no keyboard finishes, claimed or not.
-    func testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses() throws {
-        turnPastePillOn()
-        for isClaimed in [true, false] {
-            RecoveredTranscriptionChannel.clear()
-            coordinator.handOffToKeyboard(
-                transcript: processed, languagePolicy: policy, smartMode: SmartModeResolution(mode: nil),
-                audioDuration: 3, session: coordinator.dictationGeneration)
-            let handedOff = try XCTUnwrap(UnclaimedHandoff.waitingRaw())
-            if isClaimed {
-                PendingDictationChannel.store(PendingDictation(
-                    raw: handedOff, policy: policy, recordingDuration: 3, documentIdentifier: nil))
-            }
-
-            coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
-
-            let offered = try XCTUnwrap(RecoveredTranscriptionChannel.current(), "claimed: \(isClaimed)")
-            XCTAssertEqual(offered.trimmingCharacters(in: .whitespaces), processed.text)
-        }
-        UnclaimedHandoff.withdraw()
     }
 
     private var folder: URL {
@@ -362,28 +286,6 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(coordinator.retryableRecording, recording)
     }
 
-    /// The raw of "→ EN" is French: offering to paste it would pass it off as the translation.
-    func testAnExpiredSmartModeIsNotOfferedAsItsResult() throws {
-        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
-        PendingDictationChannel.store(PendingDictation(
-            raw: "Bonjour à tous.", policy: policy, smartMode: mode, recordingDuration: 3,
-            documentIdentifier: nil, claimedAt: Date().timeIntervalSince1970 - 60))
-
-        coordinator.sweepExpiredPendingDictation()
-
-        XCTAssertNil(PendingDictationChannel.current)
-        XCTAssertEqual(RecoveredTranscriptionChannel.current(), "Bonjour à tous.")
-        XCTAssertNil(RecoveredTranscriptionChannel.pasteable())
-        XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .openInApp)
-
-        coordinator.lastResult = nil
-        coordinator.showWaitingTranscriptionAtLaunch()
-        XCTAssertEqual(coordinator.lastResult, "Bonjour à tous.")
-        XCTAssertEqual(coordinator.unappliedSmartMode, SmartMode.localizedDisplayName(identifier: mode.id, fallback: mode.displayName))
-        coordinator.lastResult = "Une autre."
-        XCTAssertNil(coordinator.unappliedSmartMode)
-    }
-
     func testAFailedDeletionIsNotLoggedAsDeleted() throws {
         let recording = try XCTUnwrap(store.keep(speech))
         let path = folder.appendingPathComponent(recording.id).path
@@ -401,83 +303,6 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertFalse(log.contains("action=deleted"), log)
         XCTAssertEqual(store.recordings, [recording])
         XCTAssertEqual(store.undeleted, [recording.id])
-    }
-
-    // MARK: - One ending for a dictation the keyboard is polishing
-
-    /// 1,000 characters give the keyboard's watchdog 40 s, and the app's 45.
-    private func pendingLongText(age: TimeInterval) -> PendingDictation {
-        PendingDictation(
-            raw: String(repeating: "mot ", count: 250), policy: policy, recordingDuration: 60,
-            documentIdentifier: nil, claimedAt: Date().timeIntervalSince1970 - age)
-    }
-
-    func testALaunchDuringALongGenerationLeavesItToTheKeyboard() {
-        let pending = pendingLongText(age: 35)
-        PendingDictationChannel.store(pending)
-
-        coordinator.sweepExpiredPendingDictation()
-
-        XCTAssertNil(RecoveredTranscriptionChannel.current())
-        XCTAssertEqual(PendingDictationChannel.current, pending)
-    }
-
-    /// The keyboard was suspended, not dead: it comes back after the user pasted the text.
-    func testASweptDictationIsOverForTheKeyboard() {
-        let pending = pendingLongText(age: 50)
-        PendingDictationChannel.store(pending)
-
-        coordinator.sweepExpiredPendingDictation()
-
-        XCTAssertEqual(RecoveredTranscriptionChannel.take()?.hasPrefix(pending.raw), true)
-        XCTAssertFalse(PendingDictationChannel.conclude(pending))
-    }
-
-    /// Launched a moment before the keyboard's time is up, and the keyboard is dead.
-    func testADictationThatExpiresAfterTheLaunchIsStillRecovered() async throws {
-        PendingDictationChannel.store(pendingLongText(age: 44.5))
-        coordinator.sweepExpiredPendingDictation()
-        XCTAssertNil(RecoveredTranscriptionChannel.current())
-
-        for _ in 0..<500 where RecoveredTranscriptionChannel.current() == nil {
-            try await Task.sleep(nanoseconds: 10_000_000)
-        }
-
-        XCTAssertNotNil(RecoveredTranscriptionChannel.pasteable())
-        XCTAssertNil(PendingDictationChannel.current)
-    }
-
-    /// The app died after its marker and before the text; this is the launch that follows.
-    func testALaunchFinishesTheEndingAnEarlierProcessDiedIn() throws {
-        // Without the container no marker is written, and this would pass proving nothing.
-        // `PendingDictationTests` covers the same rule with a folder of its own.
-        try XCTSkipIf(AppGroup.containerURL == nil, "an unsigned build has no App Group container")
-        let pending = pendingLongText(age: 50)
-        PendingDictationChannel.store(pending)
-        coordinator.sweepExpiredPendingDictation()
-        RecoveredTranscriptionChannel.clear()
-        PendingDictationChannel.store(pending)
-        XCTAssertFalse(PendingDictationChannel.conclude(pending), "the marker is there")
-
-        coordinator.sweepExpiredPendingDictation()
-
-        XCTAssertEqual(RecoveredTranscriptionChannel.pasteable()?.hasPrefix(pending.raw), true)
-        XCTAssertNil(PendingDictationChannel.current)
-    }
-
-    /// The keyboard no longer offers a text the app withdrew, so the app has to.
-    func testAWithdrawnDictationIsOfferedByTheApp() throws {
-        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
-        let pending = PendingDictation(
-            raw: "Bonjour à tous.", policy: policy, smartMode: mode, recordingDuration: 3, documentIdentifier: nil)
-        PendingDictationChannel.store(pending)
-        coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: pending.raw)
-
-        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
-
-        XCTAssertEqual(RecoveredTranscriptionChannel.current(), "Bonjour à tous.")
-        XCTAssertEqual(RecoveredTranscriptionChannel.unappliedMode()?.identifier, mode.id)
-        XCTAssertFalse(PendingDictationChannel.conclude(pending))
     }
 
     // MARK: - The Smart Mode of a retry
@@ -627,92 +452,63 @@ final class FailedRecordingRetryTests: XCTestCase {
         AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
     }
 
-    // MARK: - Clear history and the text of an unfinished keyboard dictation
+    // MARK: - Clear history and the keyboard's dictations
 
-    private func unfinished(claimedAgo age: TimeInterval) throws -> PendingDictation {
-        PendingDictation(raw: "Bonjour à tous.", policy: policy, smartMode: try XCTUnwrap(SmartModeCatalogue.builtIns.first),
-                         recordingDuration: 3, documentIdentifier: nil, claimedAt: Date().timeIntervalSince1970 - age)
+    private func claimed(ago age: TimeInterval) -> PendingDictation {
+        PendingDictation(raw: "Bonjour à tous.", policy: policy, recordingDuration: 3, documentIdentifier: "field",
+                         claimedAt: Date().timeIntervalSince1970 - age)
     }
 
-    /// What the next launch does with what is left in the App Group.
-    private func relaunch() {
-        coordinator.lastResult = nil
-        coordinator.sweepExpiredPendingDictation()
-        coordinator.showWaitingTranscriptionAtLaunch()
-    }
-
-    func testClearHistoryDeletesATextTheKeyboardCouldNotType() throws {
-        ProFeatureSwitches.shared.set(.history, isOn: false)
-        PendingDictationChannel.store(try unfinished(claimedAgo: 60))
-        relaunch()
-        XCTAssertEqual(coordinator.lastResult, "Bonjour à tous.", "Home shows it")
+    func testClearHistoryDeletesTheTextTheKeyboardOffers() {
+        RecoveredTranscriptionChannel.note(.refused("Bonjour à tous."))
+        coordinator.lastResult = "Bonjour à tous."
 
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
 
         XCTAssertNil(RecoveredTranscriptionChannel.current())
-        XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .none)
         XCTAssertNil(coordinator.lastResult, "Home no longer shows it")
-        relaunch()
-        XCTAssertNil(coordinator.lastResult)
     }
 
-    /// One DictusApp died before finishing: over for every keyboard, so it goes at once.
-    func testClearHistoryDeletesAnEndingCutShort() throws {
-        let pending = try unfinished(claimedAgo: 60)
+    /// Handed to a keyboard that has not taken it yet, just now or a while ago, or taken by one
+    /// that is polishing it. Home may hold its only copy.
+    func testClearHistoryLeavesADictationOnItsWayAlone() {
+        let defaults = AppGroup.defaults
+        for age in [0.0, 60] {
+            handOff("Bonjour à tous.")
+            let handedOffAt = Date().timeIntervalSince1970 - age
+            defaults.set(handedOffAt, forKey: SharedKeys.lastTranscriptionTimestamp)
+
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+
+            XCTAssertEqual(UnclaimedHandoff.waitingRaw()?.hasPrefix("Bonjour"), true, "age=\(age)")
+            XCTAssertEqual(UnclaimedHandoff.handedOffAt()?.timeIntervalSince1970 ?? 0, handedOffAt, accuracy: 0.001)
+            XCTAssertEqual(coordinator.lastResult?.hasPrefix("Bonjour"), true, "age=\(age)")
+            _ = UnclaimedHandoff.withdraw()
+            RecoveredTranscriptionChannel.clear()
+        }
+
+        let pending = claimed(ago: 1)
         PendingDictationChannel.store(pending)
-        XCTAssertTrue(PendingDictationChannel.offerUnfinished(pending))
-        RecoveredTranscriptionChannel.clear()
+        coordinator.lastResult = pending.raw
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertEqual(PendingDictationChannel.current, pending)
+        XCTAssertTrue(pending.mayInsert(into: "field", keyboardIsAttached: true))
+        XCTAssertEqual(coordinator.lastResult, pending.raw)
+    }
+
+    /// Taken by a keyboard that never finishes it. As before #933, it goes with no offer.
+    func testADictationClearedThenExpiredIsNeitherKeptNorOffered() {
+        let pending = claimed(ago: 60)
         PendingDictationChannel.store(pending)
+        coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: pending.raw)
 
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertTrue(pending.isExpired())
+        XCTAssertFalse(pending.mayRecover(into: "field", keyboardIsAttached: true))
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
 
         XCTAssertNil(PendingDictationChannel.current)
-        XCTAssertFalse(PendingDictationChannel.conclude(pending), "the keyboard types and offers nothing")
-        relaunch()
         XCTAssertNil(RecoveredTranscriptionChannel.current())
-        XCTAssertNil(coordinator.lastResult)
-    }
-
-    /// The keyboard is still at work on it, or was killed just before the clear. It keeps the
-    /// right to type; whether DictusApp ends it on its timer or at a later launch, the text is
-    /// shown nowhere.
-    func testADictationTheKeyboardNeverFinishesDoesNotComeBackAfterAClear() throws {
-        for isRelaunched in [false, true] {
-            let pending = try unfinished(claimedAgo: 1)
-            PendingDictationChannel.store(pending)
-            coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: pending.raw)
-
-            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
-            XCTAssertEqual(PendingDictationChannel.current, pending, "the keyboard may still type it")
-
-            if isRelaunched {
-                coordinator.endPolishHandoff(abandonedAs: nil)
-                // The same record, once expired.
-                PendingDictationChannel.store(try unfinished(claimedAgo: 60))
-                relaunch()
-            } else {
-                coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
-            }
-
-            XCTAssertNil(PendingDictationChannel.current, "relaunched=\(isRelaunched)")
-            XCTAssertNil(RecoveredTranscriptionChannel.current(), "relaunched=\(isRelaunched)")
-            XCTAssertNil(coordinator.lastResult, "relaunched=\(isRelaunched)")
-        }
-    }
-
-    /// Handed to a keyboard that has not taken it yet, and never does.
-    func testATextNoKeyboardClaimsDoesNotComeBackAfterAClear() {
-        turnPastePillOn()
-        for pastes in [true, false] {
-            AppGroup.defaults.set(pastes, forKey: SharedKeys.keyboardPasteTranscription)
-            handOff("Bonjour à tous.")
-
-            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
-            XCTAssertNotNil(UnclaimedHandoff.waitingRaw(), "the keyboard may be about to take it")
-
-            coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
-            XCTAssertNil(UnclaimedHandoff.waitingRaw(), "pastes=\(pastes)")
-            XCTAssertNil(RecoveredTranscriptionChannel.current(), "pastes=\(pastes)")
-        }
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .none)
     }
 }

@@ -27,12 +27,7 @@ class DictationCoordinator: ObservableObject {
     /// `startDictation` resets it and nothing but a successful transcription assigns it —
     /// so it is not, and must not be read as, a failure channel (#320). What went wrong
     /// lives in `DictationErrorChannel`.
-    @Published var lastResult: String? {
-        didSet { unappliedSmartMode = nil }
-    }
-
-    /// The name of the Smart Mode `lastResult` was dictated for, when it never ran (#933).
-    @Published var unappliedSmartMode: String?
+    @Published var lastResult: String?
 
     /// Forwarded from UnifiedAudioEngine for waveform visualization in RecordingView.
     @Published var bufferEnergy: [Float] = []
@@ -425,8 +420,9 @@ class DictationCoordinator: ObservableObject {
         // Since #361 the sweep covers the whole hand-off, not just the text: the
         // policy snapshot and the duration are meaningless without it, and a
         // `PendingDictation` still sitting here means a keyboard process died between
-        // claiming a raw and either typing it or refusing to, or is still at work:
-        // `expiresAt` tells the two apart (#933).
+        // claiming a raw and either typing it or refusing to. The keyboard's own
+        // expiry window is thirty seconds, so anything this sweep still finds is long
+        // past every path that could have acted on it.
         if let ts = defaults.object(forKey: SharedKeys.lastTranscriptionTimestamp) as? Double,
            Date().timeIntervalSince1970 - ts > 300 {
             defaults.removeObject(forKey: SharedKeys.lastTranscription)
@@ -440,8 +436,16 @@ class DictationCoordinator: ObservableObject {
             PolishedTextChannel.clear(in: defaults)
             defaults.synchronize()
         }
-        sweepExpiredPendingDictation()
-        showWaitingTranscriptionAtLaunch()
+        if let pending = PendingDictationChannel.current, pending.isExpired() {
+            PendingDictationChannel.clear()
+            PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
+        }
+        // The text the keyboard could not type (#881), on the "Last transcription" card
+        // of a process launched since: the paste pill offers it for ten minutes, and past
+        // them this card is where it stays readable.
+        if KeyboardFeatureSettings().isPasteTranscriptionEffective, lastResult == nil {
+            lastResult = RecoveredTranscriptionChannel.current(in: defaults)
+        }
 
         // Audit the shared dictation state before anything reads it (issue #261).
         reconcileOrphanedDictationState()
@@ -930,13 +934,6 @@ class DictationCoordinator: ObservableObject {
     /// Single path: collectSamples() (keeps engine alive) → transcribe → done.
     /// No more branching between AudioRecorder and RawAudioCapture.
 
-    /// Minimum audio duration required for transcription (in seconds).
-    /// WHY 0.5s: WhisperKit handles clips ≥0.5s reliably for short words (oui, non, ok).
-    /// Below 0.5s, it tends to hallucinate (invent words not spoken).
-    /// Previous value was 1.0s (Parakeet requirement), but Parakeet is no longer used
-    /// in the dictation pipeline — only WhisperKit via keyboard.
-    let minimumRecordingDuration: TimeInterval = 0.5
-
     /// - Parameters:
     ///   - playsStopSound: false when an audio interruption ended the recording
     ///     (#851): the stop sound would play over the call that cut it.
@@ -986,7 +983,6 @@ class DictationCoordinator: ObservableObject {
             defer {
                 self.isTranscribingInFlight = false
                 run.isOver = true
-                run.samples = []
             }
             do {
                 // Also where the engine goes quiet: it stays warm, and `collectSamples`
@@ -2099,6 +2095,13 @@ extension DictationCoordinator {
 /// holds the rest.
 extension DictationCoordinator {
 
+    /// Minimum audio duration required for transcription (in seconds).
+    /// WHY 0.5s: WhisperKit handles clips ≥0.5s reliably for short words (oui, non, ok).
+    /// Below 0.5s, it tends to hallucinate (invent words not spoken).
+    /// Previous value was 1.0s (Parakeet requirement), but Parakeet is no longer used
+    /// in the dictation pipeline — only WhisperKit via keyboard.
+    var minimumRecordingDuration: TimeInterval { 0.5 }
+
     /// The sentence for a cold start that failed. The model loads while the user speaks: what
     /// they said so far goes to disk rather than away with `stopFailedCapture`.
     /// - Parameter message: what is said when there is nothing to keep.
@@ -2106,10 +2109,9 @@ extension DictationCoordinator {
         guard audioEngine.isRecording else { return message }
         let run = DictationRun()
         run.samples = audioEngine.collectSamples()
-        run.isOver = true
         dictationRun = run
         let kept = failureMessage(for: error, of: run)
-        run.samples = []
+        run.isOver = true
         return run.failedRecordingID == nil ? message : kept
     }
 

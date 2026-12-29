@@ -629,6 +629,17 @@ extension DictationCoordinator {
         // that normally happens. The two conclusions of one hand-off have to leave the
         // same thing behind.
         //
+        // No keyboard ever claimed the raw (#881): iOS killed it before the post
+        // arrived. Left here, the next keyboard to appear, in any app, would type it.
+        // With the paste pill on it goes to the pill instead, and stays on the card.
+        // Before the idle post: the keyboard re-reads the pill on that post.
+        let offeredUnclaimed = PendingDictationChannel.current == nil
+            && KeyboardFeatureSettings().isPasteTranscriptionEffective
+            ? UnclaimedHandoff.withdraw(in: defaults)
+            : nil
+        if PolishHandoffConclusion.returnsToIdle(from: status) {
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
+        }
         // And it withdraws the dictation, which is the half that was missing. Telling
         // the user it is over and then typing into their field a few seconds later is
         // a resurrection, and decision 7's principle covers it: a result nobody is
@@ -638,35 +649,11 @@ extension DictationCoordinator {
         //
         // This is the second app-side writer of a record the keyboard otherwise owns;
         // the other is the launch sweep. Both are the app concluding something the
-        // keyboard did not, so both offer the text: the keyboard will not (#933). Also
-        // before the idle post, for the same reason.
-        var withdrawn = PendingDictationChannel.current.flatMap { PendingDictationChannel.offerUnfinished($0) ? $0 : nil }
-        // No keyboard ever claimed the raw (#881): iOS killed it before the post
-        // arrived. Left here, the next keyboard to appear, in any app, would type it.
-        // With the paste pill on it goes to the pill instead, and stays on the card.
-        // Before the idle post: the keyboard re-reads the pill on that post. After the
-        // withdrawal above, which also drops a record a killed keyboard left (#933).
-        let offeredUnclaimed = withdrawn == nil && PendingDictationChannel.current == nil
-            && (KeyboardFeatureSettings().isPasteTranscriptionEffective
-                // Nor may a keyboard type it later once the history was cleared (#933).
-                || ClearHistory.wasCleared(handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults)?.timeIntervalSince1970))
-            ? UnclaimedHandoff.withdraw(in: defaults)
-            : nil
-        if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
-        }
-        // Read again: the keyboard may have claimed the raw since the first read, and would
-        // type a dictation this process has just called over. It can only be this one: a
-        // newer hand-off is written on the main thread, which this method holds, and the raw
-        // is compared all the same. The second post is for the pill, read on the first.
-        if withdrawn == nil, let late = PendingDictationChannel.current, late.raw == preview,
-           PendingDictationChannel.offerUnfinished(late) {
-            withdrawn = late
-            DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
-        }
-        if let withdrawn {
+        // keyboard did not.
+        if let pending = PendingDictationChannel.current {
+            PendingDictationChannel.clear()
             PersistentLog.log(.polishHandoff(
-                step: "watchdog", outcome: "withdrawn", chars: withdrawn.raw.count
+                step: "watchdog", outcome: "withdrawn", chars: pending.raw.count
             ))
         } else if let raw = offeredUnclaimed {
             PersistentLog.log(.polishHandoff(
