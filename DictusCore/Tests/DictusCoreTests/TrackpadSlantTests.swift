@@ -200,6 +200,117 @@ final class TrackpadSlantTests: XCTestCase {
         }
     }
 
+    /// One move as the keyboard gets it: travel in points, milliseconds since the move before.
+    private struct Received {
+        let dx, dy: CGFloat
+        let gap: Double
+
+        init(_ dx: CGFloat, _ dy: CGFloat, _ gap: Double) { (self.dx, self.dy, self.gap) = (dx, dy, gap) }
+    }
+
+    /// Plays received moves with their own times. Unlike `play`, the keyboard's two looks also
+    /// come between two moves far enough apart, as they do in the app.
+    private func replay(_ moves: [Received], side: CGFloat = 1, pace: TrackpadCursor.Pace) -> String {
+        let host = host(), shown = host.context
+        let state = TrackpadCursor.State(before: shown.before, after: shown.after, wrapWidth: 716, lineHeight: 20.3, width: width)
+        var gesture = TrackpadCursor.Gesture(state: state, at: .zero, time: 0, pace: pace)
+        var time = 0.0, point = CGPoint.zero
+        func look(until next: TimeInterval) {
+            for after in [0.03, TrackpadCursor.edgeTimeout + 0.02] where time > 0 && time + after < next {
+                host.move(by: gesture.refresh(at: time + after, context: { host.context }, width: width))
+            }
+        }
+        for move in moves {
+            look(until: time + move.gap / 1000)
+            time += move.gap / 1000
+            point = CGPoint(x: point.x + side * move.dx, y: point.y + move.dy)
+            host.move(by: gesture.move(to: point, at: time, context: { host.context }, width: width))
+        }
+        look(until: time + 1)
+        host.move(by: gesture.lift(at: time + 1))
+        return host.place
+    }
+
+    /// A steady drag of `length` at `degrees`, a move each `gap` ms, whose positions come rounded
+    /// to `grain` points from a start `phase` of a grain off.
+    private func rounded(_ length: Double, degrees: Double, moves: Int, gap: Double, grain: Double, phase: Double) -> [Received] {
+        func place(_ index: Int) -> (x: Double, y: Double) {
+            let x = length * Double(index) / Double(moves)
+            return (((x + phase * grain) / grain).rounded() * grain, ((x * tan(degrees * .pi / 180) + (1 - phase) * 0.9 * grain) / grain).rounded() * grain)
+        }
+        var last = place(0), time = 0.0, lastTime = -800.0, received: [Received] = []
+        for index in 1...moves {
+            let next = place(index)
+            time += gap
+            // The keyboard hears of the finger only when its rounded position changes.
+            guard next != last else { continue }
+            received.append(Received(next.x - last.x, next.y - last.y, time - lastTime))
+            (last, lastTime) = (next, time)
+        }
+        return received
+    }
+
+    /// The nine slow drags that changed line out of 96 the iPad mini simulator's keyboard received
+    /// (52 pt along and 20.28 down, then 3 back and 1.17 down, about 21°, half points): one gap over
+    /// 50 ms made a new origin, and the two moves after it read as 22.0° for a real 21.3°.
+    func testReceivedSlowDragsUnderTheSlopeStayOnTheirLine() {
+        let gaps: [[Double]] = [
+            [815.1, 55.9, 50.8, 48, 52], [806.7, 44.9, 51.1, 45.8, 45.4], [804.9, 50.6, 50, 43.5, 45.7],
+            [803.9, 50.7, 50.7, 46.1, 51.2], [804, 50.8, 50.3, 47.4, 51.1], [811.7, 56, 52.4, 49.8, 54.6],
+            [807.4, 49.2, 50.4, 47, 54.1], [810.1, 50.6, 51.1, 44.3, 43.6], [810.2, 49.7, 51, 44.9, 46.4]
+        ]
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                for gap in gaps {
+                    let moves = zip([(13, 5), (13, 5), (13, 5), (13, 5.5), (-3, 1)], gap).map { Received($0.0, $0.1, $1) }
+                    let place = replay(moves, side: side, pace: pace)
+                    XCTAssertEqual(place.first, "3", "\(pace), side \(side), gaps \(gap): \(place)")
+                }
+            }
+        }
+    }
+
+    /// 80 pt along and 20 down (14°), steeper at its end after one gap of 52 ms: too short a gap to
+    /// start a new gesture, so the whole drag counts, and it is drift.
+    func testACurvedDragWithAShortGapStaysOnItsLine() {
+        let moves = [Received(13.5, 2, 812), Received(13.5, 2.5, 17), Received(14, 2.5, 17), Received(14, 2.5, 17), Received(12.5, 5, 52), Received(12.5, 5.5, 17)]
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                let place = replay(moves, side: side, pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), side \(side): \(place)")
+            }
+        }
+    }
+
+    /// Straight drags at 21.2°, under the slope, with no gap: rounding to whole points can add a
+    /// point to the way down, which does not make them slants.
+    func testADragUnderTheSlopeReadInWholePointsStaysOnItsLine() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                for moves in [12, 20, 30] {
+                    let place = replay(rounded(60, degrees: 21.2, moves: moves, gap: 17, grain: 1, phase: 0.7), side: side, pace: pace)
+                    XCTAssertEqual(place.first, "3", "\(pace), side \(side), \(moves) moves: \(place)")
+                }
+            }
+        }
+    }
+
+    /// The issue's slant (60 along, 30 down) from 12 to 120 pt a second along the line, however
+    /// finely the finger is read.
+    func testASlowSlantReachesTheNextLine() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                for speed in [12.0, 20, 30, 60, 120] {
+                    for grain in [1.0 / 3, 0.5, 1] {
+                        let moves = Int(60 / speed * 60)
+                        let place = replay(rounded(60, degrees: atan(0.5) * 180 / .pi, moves: moves, gap: 1000.0 / 60, grain: grain, phase: 0), side: side, pace: pace)
+                        XCTAssertGreaterThan(place.first ?? "0", "3", "\(pace), side \(side), \(speed) pt/s, \(grain) pt: \(place)")
+                    }
+                }
+            }
+        }
+    }
+
     /// On the text's last line there is nothing below: the host ignores the step past the end,
     /// and the cursor ends where the same drag along the line does.
     func testASlantDownOnTheLastLineStaysOnIt() {

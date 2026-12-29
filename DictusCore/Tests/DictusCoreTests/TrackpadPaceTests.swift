@@ -30,11 +30,11 @@ final class TrackpadPaceTests: XCTestCase {
             let dx = point.x - last.point.x, dy = point.y - last.point.y
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             // Every gesture here starts at zero.
-            if time - last.time > 0.05, hasMoved { (originY, along, rested) = (last.point.y, 0, true) }
+            if time - last.time > 0.1, hasMoved { (originY, along, rested) = (last.point.y, 0, true) }
             hasMoved = hasMoved || dx != 0 || dy != 0
             along += abs(dx)
             let slanted = slants && TrackpadCursor.isSlantedDown(path)
-                && point.y - originY > (rested ? 10 : 0) && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY)
+                && point.y - originY > (rested ? 10 : 0) && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY, rounding: 1)
             var offset = state.move(by: CGVector(dx: dx * gain, dy: dy * gain), at: time, vertical: vertical, slantMargin: slanted ? state.layout.lineHeight / 2 : nil)
             if state.nearsEdge {
                 let shown = context()

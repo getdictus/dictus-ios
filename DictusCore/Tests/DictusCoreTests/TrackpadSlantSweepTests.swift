@@ -104,7 +104,7 @@ final class TrackpadSlantSweepTests: XCTestCase {
         }
         for stretch in path.stretches {
             if stretch.rest > 0 {
-                look(within: stretch.rest)
+                look(within: stretch.rest + 1 / path.rate)
                 time += stretch.rest
             }
             for _ in 0..<stretch.moves {
@@ -169,6 +169,42 @@ final class TrackpadSlantSweepTests: XCTestCase {
             }
             return all
         }
+        assertDevelopsLines(paths)
+    }
+
+    /// Slow drags, straight and steeper at their end, whose slope since the start stays under the
+    /// slant's: 8 to 90 ms between moves, or uneven around 50 and just under 100 ms, with positions
+    /// rounded to a third of a point, half or a whole one.
+    func testSlowDragsUnderTheSlopeChangeLineOnlyWhereDevelopDoes() {
+        // Each half of the drag: 40 pt along, and its descent.
+        let halves: [(CGFloat, CGFloat)] = [(13, 13), (15.4, 15.4), (15.9, 15.9), (3, 17), (6, 25)]
+        let cadences: [[TimeInterval]] = [[8], [33], [49], [52], [70], [90], [52, 48, 48], [52, 17, 17, 17], [98, 90]]
+        var paths: [Path] = []
+        for (first, second) in halves {
+            for cadence in cadences {
+                for (step, grain) in [(CGFloat(5), CGFloat(1) / 3), (5, 0.5), (5, 1), (13.33, 0.5), (13.33, 1)] {
+                    for phase: CGFloat in [0, 0.7] {
+                        let half = Int((40 / step).rounded())
+                        func place(_ index: Int) -> CGPoint {
+                            let x = 40 * CGFloat(index) / CGFloat(half)
+                            let y = x < 40 ? x / 40 * first : first + (x - 40) / 40 * second
+                            return CGPoint(x: ((x + phase * grain) / grain).rounded() * grain, y: ((y + (1 - phase) * 0.9 * grain) / grain).rounded() * grain)
+                        }
+                        for (pace, side) in [(TrackpadCursor.Pace.hex, CGFloat(-1)), (.hex, 1), (.apple, -1), (.apple, 1)] {
+                            // `rest` adds to one frame at the path's rate; 125 Hz is the shortest gap.
+                            paths.append(Path(stretches: (1...half * 2).map { index in
+                                let from = place(index - 1), to = place(index)
+                                return Stretch(dx: side * (to.x - from.x), dy: to.y - from.y, moves: 1, rest: index == 1 ? 0 : cadence[index % cadence.count] / 1000 - 0.008)
+                            }, pace: pace, lineHeight: 20.3, rate: 125))
+                        }
+                    }
+                }
+            }
+        }
+        assertDevelopsLines(paths)
+    }
+
+    private func assertDevelopsLines(_ paths: [Path]) {
         var failures: [String] = []
         for path in paths {
             let played = lines(path)

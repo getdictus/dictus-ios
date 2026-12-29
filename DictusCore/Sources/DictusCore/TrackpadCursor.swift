@@ -101,16 +101,21 @@ public enum TrackpadCursor {
     }
 
     /// The finger goes down on a slant: at least 2 pt down for 5 along (about 22°), which a drag
-    /// along a line that sinks a little does not (#1404).
-    static func isSlantedDown(dx: CGFloat, dy: CGFloat) -> Bool {
-        dy > 0 && dy * 5 >= abs(dx) * 2
+    /// along a line that sinks a little does not (#1404). `rounding`: how much the finger's rounded
+    /// positions can add to its way down, or hide of its way along.
+    static func isSlantedDown(dx: CGFloat, dy: CGFloat, rounding: CGFloat = 0) -> Bool {
+        dy > 0 && (dy - rounding) * 5 >= (abs(dx) + rounding) * 2
     }
 
-    /// The finger goes down on a slant over its last moves, since it last rested (`restGap`) if it
-    /// did among them. Every move along the line counts, a way back too: a path whose every part
+    /// How long the finger must stay still for a slant down to be read afresh from there: longer
+    /// than `restGap`, which a slow drag passes between two moves (PR #1445).
+    static let slantRest: TimeInterval = 0.1
+
+    /// The finger goes down on a slant over its last moves, since it last rested (`slantRest`) if
+    /// it did among them. Every move along the line counts, a way back too: a path whose every part
     /// is under the slope is under it as a whole, so drift never adds up to a slant (PR #1445).
     static func isSlantedDown(_ path: [Sample]) -> Bool {
-        let resumed = path.indices.dropFirst().last { path[$0].time - path[$0 - 1].time > restGap }
+        let resumed = path.indices.dropFirst().last { path[$0].time - path[$0 - 1].time > slantRest }
         let moves = path[(resumed ?? 1) - 1..<path.count]
         guard let first = moves.first, let last = moves.last else { return false }
         let along = zip(moves, moves.dropFirst()).reduce(CGFloat(0)) { $0 + abs($1.1.point.x - $1.0.point.x) }
@@ -531,7 +536,7 @@ public enum TrackpadCursor {
         private var isAlong = false
         private var steepRun: SteepRun?
         /// What a slant down is read from: the finger's height when the trackpad started or, once
-        /// it moved, when it last rested (`restGap`); its travel along the line since then, ways
+        /// it moved, when it last rested (`slantRest`); its travel along the line since then, ways
         /// back counted too; and how far down it must have gone, past drift after a rest.
         private var originY: CGFloat
         private var along: CGFloat = 0
@@ -595,15 +600,16 @@ public enum TrackpadCursor {
             }
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             // The hold before the first move is not a rest.
-            if time - last.time > TrackpadCursor.restGap, hasMoved {
+            if time - last.time > TrackpadCursor.slantRest, hasMoved {
                 (originY, along, slantDescent) = (last.point.y, 0, SteepRun.travel)
             }
             hasMoved = hasMoved || dx != 0 || dy != 0
             along += abs(dx)
-            // A slant down over the last moves, and since the finger started or last rested.
+            // A slant down over the last moves, and since the finger started or last rested, there
+            // for more than a point of rounding.
             let slants = TrackpadCursor.isSlantedDown(path)
                 && point.y - originY > slantDescent
-                && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY)
+                && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY, rounding: 1)
             let margin = slants ? TrackpadCursor.slantMargin(lineHeight: state.layout.lineHeight, verticalGain: lastVerticalGain) : nil
             var offset = state.move(by: travel, at: time, vertical: vertical, slantMargin: margin)
             if state.nearsEdge {
