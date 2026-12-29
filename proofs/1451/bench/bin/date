@@ -1,0 +1,4 @@
+#!/bin/sh
+# `date +%s` runs 50 times faster, to match the shorter sleeps. Anything else: the real date.
+[ "$*" = +%s ] || exec /bin/date "$@"
+exec perl -MTime::HiRes=time -e 'printf "%d\n", time * 50'

@@ -1,0 +1,27 @@
+gh: /opt/homebrew/bin/gh, gh version 2.67.0 (2025-02-11); proxy on 127.0.0.1:59088
+## control: nothing can leave this machine
+curl: (7) Failed to connect to api.github.com port 443 after 5 ms: Couldn't connect to server
+curl: (7) Failed to connect to 1.1.1.1 port 443 after 3 ms: Couldn't connect to server
+curl: (28) Connection timed out after 3008 milliseconds
+=== OK: direct connections are refused, and the proxy does not answer
+## reviewed2: a read limited to 3 s
+  after 12 s: STILL RUNNING, killed by the bench (exit killed); gh processes seen: 1, left at the end: 0
+=== OK: as expected
+## after: a read limited to 3 s
+  no answer in 3 s: gh api
+  after 4 s: ended by itself (exit 124); gh processes seen: 1, left at the end: 0
+=== OK: as expected
+## reviewed2: whole script, first read
+  after 40 s: STILL RUNNING, killed by the bench (exit killed); gh processes seen: 1, left at the end: 0
+=== OK: as expected
+## after: whole script, first read limited to 30 s
+  no answer in 30 s: gh pr
+  error: cannot read the pull requests of release/1.1 on GitHub. Nothing was changed.
+  after 31 s: ended by itself (exit 1); gh processes seen: 1, left at the end: 0
+=== OK: as expected
+=== OK: the stopped script wrote nothing
+=== OK: no gh is still connected to the proxy
+## what the proxy saw
+   5 received: CONNECT api.github.com:443 HTTP/1.1 | sent: 0 bytes
+=== OK: proxy stopped
+ALL AS EXPECTED

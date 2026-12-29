@@ -1,0 +1,3 @@
+#!/bin/sh
+# The scripts' own waits, 50 times shorter.
+exec /bin/sleep "$(awk -v s="$1" 'BEGIN { print s / 50 }')"
