@@ -40,8 +40,15 @@ extension DictationCoordinator {
     /// A dictation handed to the keyboard has not ended there: the app waits for its answer, a
     /// keyboard has taken it, or none has. Its text may have no other copy than the shared keys
     /// and Home's last transcription, and both are what a retry replaces when it ends.
+    ///
+    /// WHY the policy, with or without its raw, and read first: the keyboard removes the raw,
+    /// records what it took, then removes the policy. The policy alone covers the time between
+    /// the first two. Read after the record, both could be seen absent: the record before it is
+    /// written, the policy once it is gone.
     var isDictationOnItsWayToKeyboard: Bool {
-        polishHandoffSession != nil || PendingDictationChannel.current != nil || UnclaimedHandoff.waitingRaw() != nil
+        polishHandoffSession != nil
+            || AppGroup.defaults.data(forKey: SharedKeys.lastTranscriptionPolicy) != nil
+            || PendingDictationChannel.current != nil
     }
 
     enum RetryCheck {
@@ -135,6 +142,33 @@ extension DictationCoordinator {
     func forgetLastResult() {
         guard !isDictationOnItsWayToKeyboard else { return }
         lastResult = nil
+    }
+
+    /// Report a cold start that failed, from its own task, unless its dictation is over.
+    ///
+    /// A Stop cancels that task while the model loads. The audio is then the Stop's, which is
+    /// still recording its end, loads the model itself and reports a load that really fails.
+    /// WHY the task and not the error: a load given up elsewhere also arrives as a
+    /// cancellation, and this dictation would end with nothing said.
+    func reportFailedColdStart(_ error: Error, session: Int, otherwise message: String) {
+        guard !Task.isCancelled, mayReport(session, "cold start failure") else { return }
+        handleError(coldStartFailureMessage(for: error, otherwise: message))
+        // The keyboard has been told. Released here so the assertion ends on
+        // a reported failure exactly as it does on a started engine.
+        endColdStartAssertion(reason: "failure-reported")
+    }
+
+    /// The sentence for a cold start that failed. The model loads while the user speaks: what
+    /// they said so far goes to disk rather than away with `stopFailedCapture`.
+    /// - Parameter message: what is said when there is nothing to keep.
+    private func coldStartFailureMessage(for error: Error, otherwise message: String) -> String {
+        guard audioEngine.isRecording else { return message }
+        let run = DictationRun()
+        run.samples = audioEngine.collectSamples()
+        dictationRun = run
+        let kept = failureMessage(for: error, of: run)
+        run.isOver = true
+        return run.failedRecordingID == nil ? message : kept
     }
 
     /// Keep the audio of a failed run, and return the sentence for its failure.

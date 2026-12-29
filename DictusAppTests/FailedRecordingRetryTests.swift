@@ -312,10 +312,12 @@ final class FailedRecordingRetryTests: XCTestCase {
         let engineName = "Test"
         let isReady = true
         private(set) var transcriptions = 0
+        private(set) var heard: [Float]?
         func prepare(modelIdentifier: String) async throws {}
         func runWarmInference() async throws {}
         func transcribe(audioSamples: [Float], language: String?) async throws -> SpeechTranscription {
             transcriptions += 1
+            heard = audioSamples
             return SpeechTranscription(text: "Bonjour à tous.", confidence: nil)
         }
     }
@@ -526,6 +528,67 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(store.texts.first?.text.trimmingCharacters(in: .whitespaces), said)
     }
 
+    // MARK: - A cold start whose model does not load
+
+    /// A cold start that records while `load` runs. The microphone stays closed: the samples
+    /// are put where the engine's tap puts them.
+    private func coldStart(load: @escaping () async throws -> Void) {
+        let engine = coordinator.audioEngine
+        engine.audioSamples = speech
+        engine.isRecording = true
+        coordinator.updateStatus(.recording)
+        let session = coordinator.dictationGeneration
+        coordinator.dictationTask = Task { [coordinator] in
+            do { try await load() } catch {
+                coordinator.reportFailedColdStart(error, session: session, otherwise: "not kept")
+            }
+        }
+        addTeardownBlock { @MainActor in _ = engine.collectSamples() }
+    }
+
+    /// The Stop cancels the task that waits for the model. That task must leave the audio to
+    /// the Stop, which is still recording the end of the sentence.
+    func testAStopWhileTheModelLoadsTranscribesTheWholeRecording() async throws {
+        let engine = try await loadHearingEngine()
+        SmartModeStore.disarm()
+        var loadEnded = false
+        coldStart {
+            defer { loadEnded = true }
+            try await Task.sleep(for: .seconds(60))
+        }
+        try await Task.sleep(for: .milliseconds(50))
+        addTeardownBlock { @MainActor [coordinator] in coordinator.clearHandOffKeys() }
+
+        coordinator.stopDictation()
+        for _ in 0..<100 where !loadEnded { try await Task.sleep(for: .milliseconds(1)) }
+        XCTAssertTrue(loadEnded, "the Stop cancels the load it does not need")
+        let ending = [Float](repeating: 0.2, count: 1_600)
+        coordinator.audioEngine.audioSamples += ending
+        for _ in 0..<500 where engine.heard == nil && coordinator.status != .failed {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertEqual(engine.heard?.count, speech.count + ending.count)
+        XCTAssertNotEqual(coordinator.status, .failed)
+        XCTAssertNil(DictationErrorChannel.current)
+        XCTAssertTrue(store.recordings.isEmpty)
+    }
+
+    /// Without a Stop, the failure is the user's to read, even when the load was given up
+    /// elsewhere and arrives as a cancellation: this dictation's own task is still alive.
+    func testAColdStartWhoseModelDoesNotLoadKeepsTheAudioAndSaysSo() async {
+        for error in [NSError(domain: "test", code: 1) as Error, CancellationError()] {
+            store.deleteAll()
+            DictationErrorChannel.clear()
+            coldStart { throw error }
+            await waitForFailure()
+
+            XCTAssertEqual(store.recordings.map(\.durationSeconds), [3], "\(error)")
+            XCTAssertEqual(DictationErrorChannel.current, DictationFailureMessage.recordingKept, "\(error)")
+            coordinator.resetStatus()
+        }
+    }
+
     // MARK: - A retry while a dictation is on its way to the keyboard
 
     private let newer = "Rendez-vous lundi."
@@ -613,6 +676,25 @@ final class FailedRecordingRetryTests: XCTestCase {
         await retry(recording)
         XCTAssertEqual(coordinator.status, .ready)
         XCTAssertTrue(store.recordings.isEmpty)
+    }
+
+    /// The keyboard takes the raw first, records what it took next, and removes the policy last.
+    /// Between the first two steps, only the policy says that a dictation is on its way.
+    func testARetryDoesNotStartWhileTheKeyboardIsTakingTheNewerDictation() async throws {
+        _ = try await loadHearingEngine()
+        let recording = try failDictation(armed: nil)
+        handOff(newer)
+        addTeardownBlock { @MainActor [coordinator] in coordinator.clearHandOffKeys() }
+        coordinator.endPolishHandoff(abandonedAs: nil)
+        coordinator.resetStatus()
+        AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+
+        XCTAssertNil(PendingDictationChannel.current)
+        try assertRetriesTouchNothing(recording, "the raw is taken, its record is not written yet")
+
+        coordinator.clearHandOffKeys()
+        await retry(recording)
+        XCTAssertEqual(coordinator.status, .ready)
     }
 
     func testARetryDoesNotStartWhileTheKeyboardIsFinishingTheNewerDictation() async throws {

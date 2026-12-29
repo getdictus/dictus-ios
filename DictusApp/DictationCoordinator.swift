@@ -71,7 +71,7 @@ class DictationCoordinator: ObservableObject {
     private(set) var currentModelName: String?
     /// The latest stopped dictation, for its failure's log line (#1247) and its retry (#933).
     var dictationRun: DictationRun?
-    private var dictationTask: Task<Void, Never>?
+    var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
     /// Held so it can be cancelled if the user stops before it fires. See
@@ -893,11 +893,7 @@ class DictationCoordinator: ObservableObject {
                     // #146 length budget, which is what that file exists for.
                     let state = self.modelLoadStateAfterFailedDictation(published: self.currentModelName)
                     self.setModelLoadState(state, reason: "cold-start-failed")
-                    guard self.mayReport(session, "cold start failure") else { return }
-                    self.handleError(self.coldStartFailureMessage(for: error, otherwise: message))
-                    // The keyboard has been told. Released here so the assertion ends on
-                    // a reported failure exactly as it does on a started engine.
-                    self.endColdStartAssertion(reason: "failure-reported")
+                    self.reportFailedColdStart(error, session: session, otherwise: message)
                 }
             }
         }
@@ -2101,19 +2097,6 @@ extension DictationCoordinator {
     /// Previous value was 1.0s (Parakeet requirement), but Parakeet is no longer used
     /// in the dictation pipeline — only WhisperKit via keyboard.
     var minimumRecordingDuration: TimeInterval { 0.5 }
-
-    /// The sentence for a cold start that failed. The model loads while the user speaks: what
-    /// they said so far goes to disk rather than away with `stopFailedCapture`.
-    /// - Parameter message: what is said when there is nothing to keep.
-    private func coldStartFailureMessage(for error: Error, otherwise message: String) -> String {
-        guard audioEngine.isRecording else { return message }
-        let run = DictationRun()
-        run.samples = audioEngine.collectSamples()
-        dictationRun = run
-        let kept = failureMessage(for: error, of: run)
-        run.isOver = true
-        return run.failedRecordingID == nil ? message : kept
-    }
 
     /// What `stopDictation` transcribes: the kept recording of a retry, or what the engine
     /// just captured. Nil when a teardown took the capture during the post-roll.
