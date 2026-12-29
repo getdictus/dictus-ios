@@ -1,0 +1,54 @@
+Test Suite 'Selected tests' started at 2026-12-29 14:30:09.987.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 14:30:09.988.
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 14:30:09.988.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:180: error: -[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes] : XCTAssertTrue failed - 376 of 5400 drags:
+line 4, develop 3, at step 20: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.2), then rest 0.4 s, 3 x (-0.6666666666666666, 3.0)
+line 4, develop 3, at step 7: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 3.9), then rest 0.4 s, 3 x (-0.6666666666666666, 3.0)
+line 4, develop 3, at step 7: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 3.9), then rest 0.4 s, 2 x (-0.0, 3.0)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 1 x (-5.0, 3.0)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 1 x (5.0, 3.0)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 3 x (-0.6666666666666666, 3.0)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 3 x (-5.0, 3.3000000000000003)
+line 4, develop 3, at step 18: hex, rows of 16.0 pt, 60 Hz: 16 x (-4.0, 1.56), then rest 0.4 s, 2 x (-0.0, 3.0)
+line 4, develop 3, at step 6: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then rest 0.4 s, 1 x (-5.0, 3.0)
+line 4, develop 3, at step 6: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then rest 0.4 s, 1 x (5.0, 3.0)
+line 4, develop 3, at step 6: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then rest 0.4 s, 3 x (-0.6666666666666666, 3.0)
+line 4, develop 3, at step 6: hex, rows of 16.0 pt, 60 Hz: 4 x (-13.0, 5.07), then rest 0.4 s, 3 x (-5.0, 3.3000000000000003)
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' failed (2.676 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' passed (0.080 seconds).
+Test Suite 'TrackpadSlantSweepTests' failed at 2026-12-29 14:30:12.744.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 2.756 (2.756) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 14:30:12.744.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' started.
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:185: error: -[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0: 4:2
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:185: error: -[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0: 4:24
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:185: error: -[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0: 4:0
+DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:185: error: -[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0: 4:27
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.003 seconds).
+Test Suite 'TrackpadSlantTests' failed at 2026-12-29 14:30:12.788.
+	 Executed 9 tests, with 4 failures (0 unexpected) in 0.043 (0.044) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 14:30:12.788.
+	 Executed 11 tests, with 5 failures (0 unexpected) in 2.799 (2.800) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 14:30:12.788.
+	 Executed 11 tests, with 5 failures (0 unexpected) in 2.799 (2.801) seconds
+TrackpadSlantSweepTests: 5400 drags, 376 off develop's line
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)

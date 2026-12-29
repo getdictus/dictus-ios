@@ -56,3 +56,11 @@ line). `2-red-with-the-review-s-rule.log`: the sweep with the review's suggested
 (0), and real slants with ways back, wandering or trembling (`LOSS` lines; the same lines in `1-…` are the older code's). These three runs
 came just before the last tidying of the code (a small type replaced by a point, for SwiftLint, same rule); `4-whole-suite.log` (5,555 tests,
 0 failures, 9 skipped, the sweep included, 0 drags) and `5-build.txt` are on the head itself. No simulator measurement.
+
+## After the third review (`review-3/`)
+
+Head `7fc5c5c68`. `1-red-on-9c82a5e63.log`: the new test and the sweep with mixed slopes on the code before this correction (376 of 5,400 drags off
+develop's line). `2-whole-suite.log`: the whole suite on the head (5,556 tests, 0 failures, 9 skipped; the sweep: 0 drags off, 2 s).
+`3-build.txt`: the app build. `4-slow-slants-and-rests.txt`: where a 60 by 30 pt slant ends (line reached / develop's line) by speed and by the
+step the finger is reported in, then with a rest in the middle; code before the correction, then after it. The sweep in that run had a rounding
+mistake (10.000000000000002 pt down in place of 10), corrected to 9.9 pt before the runs above. No simulator measurement.
