@@ -366,15 +366,16 @@ struct HomeView: View {
     /// - Parameter foldsTrialReminder: the trial reminder card is left out and the
     ///   header's badge opens the hub in its place. Nothing changes in any other state.
     /// - Parameter isTight: smaller gaps and a smaller logo, for a wide iPad window too short
-    ///   for the usual ones (`canTighten`).
+    ///   for the usual ones (`canTighten`). An iPhone always has them (`HomeCardsLayout`).
     private func dashboardCards(foldsTrialReminder: Bool, isTight: Bool = false) -> some View {
         let folded = foldsTrialReminder && showsTrialReminder
-        return VStack(spacing: isTight ? 12 : 24) {
+        let layout = HomeCardsLayout.resolve(idiom: UIDevice.current.userInterfaceIdiom, isTight: isTight)
+        return VStack(spacing: layout.spacing) {
             // Logo mark
-            logoSection(opensTrialOffer: folded, isTight: isTight)
+            logoSection(opensTrialOffer: folded, layout: layout)
 
             // Model status card
-            modelStatusCard
+            modelStatusCard(isCompact: layout.isCompact)
                 .iPadCardHover()
                 // The card's « Utiliser » with the model not ready yet (#1057): the usual
                 // preparation screen, as Models shows it. On this card and not on the try
@@ -423,7 +424,7 @@ struct HomeView: View {
 
             // Last transcription preview
             if let result = coordinator.lastResult {
-                transcriptionCard(result: result)
+                transcriptionCard(result: result, isCompact: layout.isCompact)
                     .iPadCardHover()
             }
 
@@ -455,11 +456,10 @@ struct HomeView: View {
     ///
     /// - Parameter opensTrialOffer: the trial reminder card is folded into the badge
     ///   (`dashboardCards(foldsTrialReminder:)`), so the badge takes its tap and a chevron.
-    /// - Parameter isTight: see `dashboardCards(foldsTrialReminder:isTight:)`.
-    private func logoSection(opensTrialOffer: Bool, isTight: Bool) -> some View {
+    private func logoSection(opensTrialOffer: Bool, layout: HomeCardsLayout) -> some View {
         VStack(spacing: 8) {
-            DictusLogo(height: isTight ? 44 : 60)
-                .padding(.top, isTight ? 0 : 8)
+            DictusLogo(height: layout.logoHeight)
+                .padding(.top, layout.logoTopPadding)
             if proStatus.isProActive {
                 Text("Dictus Pro")
                     .font(.dictusHeading)
@@ -508,37 +508,28 @@ struct HomeView: View {
     /// WHY a prominent card for "no model" state:
     /// First-time users need clear guidance. Without a model, the app can't transcribe.
     /// The card makes the first required action obvious (navigate to Models tab).
-    private var modelStatusCard: some View {
+    private func modelStatusCard(isCompact: Bool) -> some View {
         Group {
             // The engine that dictates now (#1083): Apple's when it is picked and ready,
             // even with a downloaded model on disk, which `activeModel` keeps naming.
             if modelManager.activeSpeechEngine?.engine == .apple {
-                appleEngineStatusCard
+                // The strings are the Models screen's Apple card's (#1057, #1083).
+                ActiveModelCard(
+                    name: Text("Apple (on-device)", comment: "Models screen: name of Apple's speech recognition as an engine the user can pick."),
+                    detail: Text("No download in Dictus", comment: "Apple engine card: where the size of a downloadable model is shown."),
+                    isCompact: isCompact
+                )
+                .accessibilityIdentifier("home.activeModel.apple")
             } else if let modelName = modelManager.activeSpeechEngine?.identifier {
                 // Active model display using ModelInfo for human-readable name/size.
                 // WHY ModelInfo.forIdentifier: The raw identifier (e.g. "openai_whisper-small")
                 // is not user-friendly. ModelInfo maps it to "Small" + "~250 MB".
-                HStack {
-                    let info = ModelInfo.forIdentifier(modelName)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Active model")
-                            .font(.dictusCaption)
-                            .foregroundColor(.secondary)
-                        Text(info?.localizedDisplayName ?? modelName)
-                            .font(.dictusSubheading)
-                        if let size = info?.sizeLabel {
-                            Text(size)
-                                .font(.dictusCaption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title2)
-                        .foregroundColor(.dictusSuccess)
-                }
-                .padding()
-                .dictusGlass()
+                let info = ModelInfo.forIdentifier(modelName)
+                ActiveModelCard(
+                    name: Text(info?.localizedDisplayName ?? modelName),
+                    detail: info.map { Text($0.sizeLabel) },
+                    isCompact: isCompact
+                )
             } else {
                 // No model — prompt to download
                 VStack(spacing: 12) {
@@ -555,31 +546,6 @@ struct HomeView: View {
                 .dictusGlass()
             }
         }
-    }
-
-    /// The active-model card when Apple's engine dictates: picked and ready, with or
-    /// without a downloaded model (#1057, #1083). The strings are the Models screen's
-    /// Apple card's.
-    private var appleEngineStatusCard: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Active model")
-                    .font(.dictusCaption)
-                    .foregroundColor(.secondary)
-                Text("Apple (on-device)", comment: "Models screen: name of Apple's speech recognition as an engine the user can pick.")
-                    .font(.dictusSubheading)
-                Text("No download in Dictus", comment: "Apple engine card: where the size of a downloadable model is shown.")
-                    .font(.dictusCaption)
-                    .foregroundColor(.secondary)
-            }
-            Spacer()
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title2)
-                .foregroundColor(.dictusSuccess)
-        }
-        .padding()
-        .dictusGlass()
-        .accessibilityIdentifier("home.activeModel.apple")
     }
 
     // MARK: - Recommended model card (#1057)
@@ -669,7 +635,12 @@ struct HomeView: View {
 
     /// Shows the most recent transcription result in a tappable glass card.
     /// Tap to copy to clipboard (same behavior as RecordingView result).
-    private func transcriptionCard(result: String) -> some View {
+    ///
+    /// - Parameter isCompact: two lines, kept even for a shorter text, so that the cards stay
+    ///   where they are from one dictation to the next (#1440).
+    ///
+    /// Not private: `HomeCompactLayoutTests` measures it.
+    func transcriptionCard(result: String, isCompact: Bool) -> some View {
         Button {
             UIPasteboard.general.string = result
             HapticFeedback.recordingStopped()
@@ -692,7 +663,7 @@ struct HomeView: View {
                 Text(result)
                     .font(.dictusBody)
                     .foregroundColor(.primary)
-                    .lineLimit(3)
+                    .lineLimit(isCompact ? 2 : 3, reservesSpace: isCompact)
                     .multilineTextAlignment(.leading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

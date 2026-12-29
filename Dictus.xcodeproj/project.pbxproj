@@ -29,6 +29,7 @@
 		6220A002 /* TranslationTargetPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6220A001 /* TranslationTargetPickerView.swift */; };
 		AA489002 /* HomeSmartModeRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA489001 /* HomeSmartModeRing.swift */; };
 		AA728002 /* HomeStatsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA728001 /* HomeStatsCard.swift */; };
+		AA144002 /* ActiveModelCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA144001 /* ActiveModelCard.swift */; };
 		AA728004 /* DictationStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA728003 /* DictationStatsView.swift */; };
 		AA728006 /* DictationStatsShareImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA728005 /* DictationStatsShareImage.swift */; };
 		AA800081 /* VocabularyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA800181 /* VocabularyListView.swift */; };
@@ -329,6 +330,7 @@
 		TF9000001348 /* ModelGridLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001348 /* ModelGridLayoutTests.swift */; };
 		TF9000001392 /* ModelComparisonPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001392 /* ModelComparisonPresentationTests.swift */; };
 		TF9000001351 /* PaywallPlanRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001351 /* PaywallPlanRowTests.swift */; };
+		TF9000001440 /* HomeCompactLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001440 /* HomeCompactLayoutTests.swift */; };
 		TF9000001347 /* HistoryColumnDetailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001347 /* HistoryColumnDetailTests.swift */; };
 		TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
@@ -648,6 +650,7 @@
 		6220A001 /* TranslationTargetPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationTargetPickerView.swift; sourceTree = "<group>"; };
 		AA489001 /* HomeSmartModeRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSmartModeRing.swift; sourceTree = "<group>"; };
 		AA728001 /* HomeStatsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStatsCard.swift; sourceTree = "<group>"; };
+		AA144001 /* ActiveModelCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveModelCard.swift; sourceTree = "<group>"; };
 		AA728003 /* DictationStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationStatsView.swift; sourceTree = "<group>"; };
 		AA728005 /* DictationStatsShareImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationStatsShareImage.swift; sourceTree = "<group>"; };
 		AA800181 /* VocabularyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyListView.swift; sourceTree = "<group>"; };
@@ -767,6 +770,7 @@
 		TF9100001348 /* ModelGridLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelGridLayoutTests.swift; sourceTree = "<group>"; };
 		TF9100001392 /* ModelComparisonPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelComparisonPresentationTests.swift; sourceTree = "<group>"; };
 		TF9100001351 /* PaywallPlanRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallPlanRowTests.swift; sourceTree = "<group>"; };
+		TF9100001440 /* HomeCompactLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCompactLayoutTests.swift; sourceTree = "<group>"; };
 		TF9100001347 /* HistoryColumnDetailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryColumnDetailTests.swift; sourceTree = "<group>"; };
 		TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkedStartAfterIdleReleaseTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
@@ -1088,6 +1092,7 @@
 				6220A001 /* TranslationTargetPickerView.swift */,
 				AA489001 /* HomeSmartModeRing.swift */,
 				AA728001 /* HomeStatsCard.swift */,
+				AA144001 /* ActiveModelCard.swift */,
 				AA728003 /* DictationStatsView.swift */,
 				AA728005 /* DictationStatsShareImage.swift */,
 				AA800181 /* VocabularyListView.swift */,
@@ -1414,6 +1419,7 @@
 				TF9100001348 /* ModelGridLayoutTests.swift */,
 				TF9100001392 /* ModelComparisonPresentationTests.swift */,
 				TF9100001351 /* PaywallPlanRowTests.swift */,
+				TF9100001440 /* HomeCompactLayoutTests.swift */,
 				TF9100001347 /* HistoryColumnDetailTests.swift */,
 				TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
@@ -1907,6 +1913,7 @@
 				6220A002 /* TranslationTargetPickerView.swift in Sources */,
 				AA489002 /* HomeSmartModeRing.swift in Sources */,
 				AA728002 /* HomeStatsCard.swift in Sources */,
+				AA144002 /* ActiveModelCard.swift in Sources */,
 				AA728004 /* DictationStatsView.swift in Sources */,
 				AA728006 /* DictationStatsShareImage.swift in Sources */,
 				AA800081 /* VocabularyListView.swift in Sources */,
@@ -2108,6 +2115,7 @@
 				TF9000001348 /* ModelGridLayoutTests.swift in Sources */,
 				TF9000001392 /* ModelComparisonPresentationTests.swift in Sources */,
 				TF9000001351 /* PaywallPlanRowTests.swift in Sources */,
+				TF9000001440 /* HomeCompactLayoutTests.swift in Sources */,
 				TF9000001347 /* HistoryColumnDetailTests.swift in Sources */,
 				TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
