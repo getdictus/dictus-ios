@@ -1,5 +1,20 @@
 # #1437, PR #1444: a held return acts like a tap
 
+## On the final head
+
+Before is `39ccd065f`, after is `bb54d588f` (develop `83b328dc1` merged in), 2026-12-29, same simulators and settings. 3 passes each.
+
+- `captures/final-iphone.png`, `captures/final-ipad.png`: before on top, after below. The iPad's second image is the finger
+  resting on Tab, return still held: after, Tab is the grey key and nothing opens.
+- `runs/final-<device>-<before|after>/results.txt`: what the host app received at each pass.
+  iPhone `accent` slides beside the menu, so « e » stays chosen on both builds; `accent-pick` slides up to « è ».
+- `tests/final-iphone.txt`, `tests/final-ipad.txt`: `KeyGridWidthTests` on `bb54d588f`.
+- `harness/final.sh`, `harness/slide-back.sh`: these gestures.
+
+These passes do not show that Tab's hold stays quiet: it types nothing. `tests/slid-over-tab-*.txt` does.
+
+## First series
+
 Before is `39ccd065f` (the code of #1435), after is `b90bd0caa`. Simulators: iPhone 17 and iPad Air 11" (M4),
 portrait, docked keyboard, iOS 26.5, slimmed with simslim. Debug builds, French AZERTY, no Full Access.
 
