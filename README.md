@@ -13,5 +13,16 @@ The recording state is written into the App Group: no microphone, no dictation.
 - `kbd.recording-after.png`: candidate for the repo's reference screen `kbd.recording`, which still shows the old shadow.
 - `captures/`: whole screens. `measures.txt`: raw numbers. `scripts/`: how they were taken.
 
-In some iPhone pairs iOS's own dictation microphone, under the keyboard, is missing on the right. iOS draws it, not Dictus.
+## iOS's microphone, under the keyboard
+
+iOS draws this microphone, not Dictus. On the iOS 26.5 simulator it comes and goes with the state of the simulator, not with the build:
+
+- `microphone-same-build.png`: one build (385cde21a), one iPhone 17 simulator, in the order taken. Apple's keyboard with the microphone (12:37:20), Dictus with it (12:37:43), Dictus without it (12:40:18, nothing installed in between), Apple's keyboard without it (12:41:51), Dictus with it again after a restart of the simulator (12:44:24). Whole screens: `captures/iphone26-same-build/`.
+- `microphone-control.png`: before, after, before (385cde21a, 7cd8f448d, 385cde21a). Rows: rest light, recording light, rest dark, recording dark. Three left columns: simulator left running, microphone absent every time. Three right columns: simulator restarted after each install, microphone present every time. Whole screens: `captures/iphone26-control/`.
+
+What exactly makes it go was not looked for.
+
+`iphone-26-recording.png` and the `iphone26-*-rest-*` and `iphone26-*-recording-*` captures come from the right half of that control: same simulator, same state, before = 385cde21a, after = 7cd8f448d.
+
+Taken in mixed states (microphone on the left only), kept for the record: `iphone-26-recording-mixed-state.png`, `captures/iphone26-mixed-state/`, `reader-iphone-26.png`, `reader-iphone-26-dark.png` and `captures/iphone26-*-reader-dark.png`.
 In `measures.txt`, the 6 "around menu" on iOS 26.5 light is the keyboard's own 1 px border at the screen edge.

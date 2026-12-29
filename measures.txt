@@ -354,3 +354,101 @@ steps: [(np.float64(541.0), np.float64(25.9)), (np.float64(541.7), np.float64(-7
 steps: [(np.float64(789.7), np.float64(5.8)), (np.float64(790.0), np.float64(9.9)), (np.float64(790.7), np.float64(-8.7)), (np.float64(791.0), np.float64(-10.9))]
 ipad26 dark reader, whole Dictus view, before vs after: max change 12 px changed >2: 713 of 1102080 | boxes pt x (np.int64(12), np.int64(807)) y (np.int64(834), np.int64(1151))
 iphone26 dark reader, whole Dictus view, before vs after: max change 12 px changed >2: 1092 of 969624 | boxes pt x (np.int64(12), np.int64(389)) y (np.int64(541), np.int64(790))
+
+== iOS's microphone (scripts/mic.py), iPhone 17, iOS 26.5
+NOT DICTUS 1-apple-present.png                          microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     2-dictus-present.png                         microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     3-dictus-absent.png                          microphone absent   (0 px)  globe present (3113 px)
+NOT DICTUS 4-apple-absent.png                           microphone absent   (0 px)  globe present (3113 px)
+Dictus     5-dictus-present-after-restart.png           microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-restarted-1-before-recording-dark.png      microphone PRESENT  (1614 px)  globe present (3118 px)
+Dictus     D-restarted-1-before-recording-light.png     microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-restarted-1-before-rest-dark.png           microphone PRESENT  (1614 px)  globe present (3118 px)
+Dictus     D-restarted-1-before-rest-light.png          microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-restarted-2-after-recording-dark.png       microphone PRESENT  (1614 px)  globe present (3118 px)
+Dictus     D-restarted-2-after-recording-light.png      microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-restarted-2-after-rest-dark.png            microphone PRESENT  (1614 px)  globe present (3118 px)
+Dictus     D-restarted-2-after-rest-light.png           microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-restarted-3-before-recording-dark.png      microphone PRESENT  (1614 px)  globe present (3118 px)
+Dictus     D-restarted-3-before-recording-light.png     microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-restarted-3-before-rest-dark.png           microphone PRESENT  (1614 px)  globe present (3118 px)
+Dictus     D-restarted-3-before-rest-light.png          microphone PRESENT  (1609 px)  globe present (3113 px)
+Dictus     D-running-1-before-recording-dark.png        microphone absent   (0 px)  globe present (3118 px)
+Dictus     D-running-1-before-recording-light.png       microphone absent   (0 px)  globe present (3113 px)
+Dictus     D-running-1-before-rest-dark.png             microphone absent   (0 px)  globe present (3118 px)
+Dictus     D-running-1-before-rest-light.png            microphone absent   (0 px)  globe present (3113 px)
+Dictus     D-running-2-after-recording-dark.png         microphone absent   (0 px)  globe present (3118 px)
+Dictus     D-running-2-after-recording-light.png        microphone absent   (0 px)  globe present (3113 px)
+Dictus     D-running-2-after-rest-dark.png              microphone absent   (0 px)  globe present (3118 px)
+Dictus     D-running-2-after-rest-light.png             microphone absent   (0 px)  globe present (3113 px)
+Dictus     D-running-3-before-recording-dark.png        microphone absent   (0 px)  globe present (3118 px)
+Dictus     D-running-3-before-recording-light.png       microphone absent   (0 px)  globe present (3113 px)
+Dictus     D-running-3-before-rest-dark.png             microphone absent   (0 px)  globe present (3118 px)
+Dictus     D-running-3-before-rest-light.png            microphone absent   (0 px)  globe present (3113 px)
+== iPhone 17, iOS 26.5, recording, same state: before, after, comparison; light then dark
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 24.8 -9.0 -9.0 -8.0 -6.5 -6.4 -5.5 -5.5 -5.0 -5.0 -4.1 0.0 0.0 0.0
+  below, per pt outward : -20.7 -20.0 -19.1 -18.6 -18.0 -17.0 -16.1 -16.0 -15.0 -14.1 -13.6 -13.0 -12.0 -11.1 -11.0 -10.0 -9.1 -9.0 -8.0 -8.0 -7.0 -6.5 -6.0 -5.4 -5.0 -5.0 -4.0 -4.0 -3.0 -3.0 -3.0 -2.1 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0
+  inner side, per pt    : -14.0 -13.1 -12.7 -12.0 -11.1 -10.8 -10.0 -9.2 -9.0 -8.0 -8.0 -7.0 -6.7 -6.0 -5.8 -5.0 -5.0 -4.0 -4.0 -3.5 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 4.1 at 10.33 pt above its top
+  out, beside and below: min -19.1 max 22.3, px over 2: 32445
+[check] centre (356.8,559.3)
+  above, per pt outward : 24.6 9.9 10.9 11.4 3.0 -36.2 -36.8 -5.8 -5.0 -5.0 -4.0 0.0 0.0 0.0
+  below, per pt outward : -2.2 -1.2 -0.3 -0.1 -42.1 -54.7 -16.0 -15.1 -14.7 -14.0 -13.0 -12.6 -12.0 -11.0 -10.4 -10.0 -9.0 -8.9 -8.0 -7.1 -7.0 -6.0 -6.0 -5.0 -5.0 -4.1 -4.0 -4.0 -3.0 -3.0 -3.0 -2.0 -2.0 -2.0 -2.0 -1.5 -1.0 -1.0 -1.0 -1.0
+  inner side, per pt    : 5.0 5.8 6.6 7.0 -37.1 -49.6 -10.0 -9.0 -8.7 -8.0 -7.3 -7.0 -6.1 -6.0 -5.2 -5.0 -4.8 -4.0 -4.0 -3.0 -3.0 -3.0 -2.3 -2.0 -2.0 -2.0 -2.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 -1.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 37.7 at 4.33 pt above its top
+  out, beside and below: min -14.7 max 24.3, px over 2: 26748
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 22.1 0.0 0.0 0.0 0.6 0.6 0.5 0.5 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.5 at 7.33 pt above its top
+  out, beside and below: min 0.0 max 26.3, px over 2: 410
+[check] centre (356.8,559.3)
+  above, per pt outward : 24.1 19.9 19.9 19.9 10.7 -30.5 -31.4 0.2 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 19.8 19.8 19.8 19.8 -27.0 -41.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 19.8 19.8 19.8 19.8 -27.5 -41.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 39.2 at 4.33 pt above its top
+  out, beside and below: min 0.0 max 26.3, px over 2: 389
+check glyph box px before/after: [1047, 1093, 1655, 1700] [1047, 1093, 1655, 1700]
+cross inside: px changed >2: 0 of 14304 max 0.0
+   before edges px L,R,T,B: [35, 203, 1622, 1730]
+   after edges px L,R,T,B: [35, 203, 1623, 1729]
+check inside: px changed >2: 0 of 14282 max 0.0
+   before edges px L,R,T,B: [986, 1154, 1622, 1730]
+   after edges px L,R,T,B: [986, 1154, 1623, 1729]
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 29.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+[check] centre (356.8,559.3)
+  above, per pt outward : 31.8 2.0 2.0 2.0 11.7 62.1 39.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 1.0 1.0 1.4 2.0 63.5 49.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 2.0 2.0 2.0 2.0 63.4 50.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 48.3 at 4.33 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+check glyph px x 1047-1093 y 1655-1700 centre pt (356.83,559.33)
+[cross] centre (40.0,559.3)
+  above, per pt outward : 25.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 0.0 at 13.67 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+[check] centre (356.8,559.3)
+  above, per pt outward : 28.6 2.0 2.0 2.0 11.7 62.7 39.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  below, per pt outward : 2.0 2.0 2.0 2.0 65.1 50.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  inner side, per pt    : 2.0 2.0 2.0 2.0 64.1 50.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  sharpest row step above the pill: 48.9 at 4.33 pt above its top
+  out, beside and below: min -22.0 max 2.1, px over 2: 33
+check glyph box px before/after: [1047, 1093, 1655, 1700] [1047, 1093, 1655, 1700]
+cross inside: px changed >2: 0 of 14304 max 0.0
+   before edges px L,R,T,B: [35, 203, 1622, 1730]
+   after edges px L,R,T,B: [35, 203, 1623, 1729]
+check inside: px changed >2: 0 of 14282 max 0.0
+   before edges px L,R,T,B: [986, 1154, 1622, 1730]
+   after edges px L,R,T,B: [986, 1154, 1623, 1729]
