@@ -494,7 +494,7 @@ final class VoiceNoteProcessor: ObservableObject {
         }
         guard recordingsCleared else {
             log("deleteFailed", "reason=historyCleared error=recordingsNotCleared")
-            return .journalLeft
+            return .recordingsLeft
         }
         return nil
     }

@@ -9141,6 +9141,29 @@
         }
       }
     },
+    "Your history is empty, but some recordings of failed dictations, or texts recovered from them, could not be deleted. Clear the history again." : {
+      "comment" : "Message of the 'Not everything was deleted' alert in Settings (#933). What is left is the audio of failed dictations, or the texts their retries gave.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Verlauf ist leer, aber einige Aufnahmen fehlgeschlagener Diktate oder daraus wiederhergestellte Texte konnten nicht gelöscht werden. Lösche den Verlauf noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu historial está vacío, pero no se han podido eliminar algunas grabaciones de dictados fallidos, o textos recuperados de ellas. Vuelve a borrar el historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre historique est vide, mais des enregistrements de dictées échouées, ou des textes retrouvés à partir d’eux, n’ont pas pu être supprimés. Effacez à nouveau l’historique."
+          }
+        }
+      }
+    },
     "Your idea" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
