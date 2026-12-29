@@ -1,0 +1,18 @@
+d73a3cd3e, nopro. Keyboard not suspended.
+== typed 18:25:45: journal      454 bytes
+@e117 [text-field] "la réunion est à dix heures. le train part à midi." [focused] [editable]
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedClearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "le train part \\U00e0 midi. ";
+    "dictus.lastPolishedWasInserted" = 1;
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798568742;
+== Settings before the clear: DictusApp pid 16874
+@e38 [button] "Effacer l’historique"
+== after the clear 18:25:54: DictusApp pid 16874, journal        0 bytes
+row absent
+    "dictus.clearNumber" = 2;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastTranscriptionClearNumber" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798568742;

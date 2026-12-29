@@ -1,0 +1,20 @@
+Same trial as journal-proof.txt, on 6523bd84f (fix). Marker: marqueur 1451
+== before the clear 12:40:04: keyboard suspended, journal        3 lines
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastPolishedTranscription" = "marqueur 1442 le code du portail est quatre deux sept et que il faut le donner \\U00e0 C
+    "dictus.lastPolishedWasInserted" = 1;
+    "dictus.lastTranscriptionTimestamp" = 1798547997;
+    "dictus.pendingDictation" = {length = 364, bytes = 0x7b22636c 61696d65 64417422 3a313739 ... 32413245 4132227d };
+== after the clear 12:40:19: keyboard still suspended, journal     1560 bytes
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastTranscriptionTimestamp" = 1798547997;
+    "dictus.pendingDictation" = {length = 364, bytes = 0x7b22636c 61696d65 64417422 3a313739 ... 32413245 4132227d };
+== keyboard resumed, back in Safari 12:40:24: journal        0 bytes, marker lines 0
+    "dictus.clearNumber" = 1;
+    "dictus.lastPolishedHandoffToken" = "proof-1441";
+    "dictus.lastTranscriptionTimestamp" = 1798547997;
+[2026-12-29T12:38:37Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=29
+[2026-12-29T12:39:09Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=136
+[2026-12-29T12:39:37Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=136
+[2026-12-29T12:39:58Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=102

@@ -26,7 +26,22 @@ The keyboard is suspended while it has the text, the history is cleared, then th
 
 - "Before" ran on an earlier head of #1369. The `historyClearedAt` key it shows belonged to that head and no longer exists.
 - "After" ran on `6523bd84f`. The merges made since do not change the code of this fix.
-- Screens, after the fix: [history cleared](after-1-after-clear.png), [Home after a relaunch](after-2-home-relaunched.png), [another field gets nothing](after-3-other-field.png), [the next dictation is typed once](after-4-next-dictation.png).
+- Screens, after the fix: [Home after a relaunch](after-1-home-relaunched.png), [another field gets nothing](after-2-other-field.png), [the next dictation is typed once](after-3-next-dictation.png).
+
+## The "Clear history" row, keyboard not suspended (`d73a3cd3e`)
+
+The dictation is typed in Safari, then the history is cleared in Settings. DictusApp is not relaunched: its process id is the same before and after.
+
+| | Before the clear | After the clear | Journal |
+|---|---|---|---|
+| With Dictus Pro (trial running) | [row active](case1-pro-before.png) | [row greyed out](case1-pro-after.png) | [446 bytes, then 0](case1-pro.txt) |
+| Without Dictus Pro (trial ended) | [row active](case1-nopro-before.png) | [row gone](case1-nopro-after.png) | [454 bytes, then 0](case1-nopro.txt) |
+
+The trial was ended with the Debug button "End the trial now".
+
+## A clear that waits for a suspended keyboard (already on `develop`)
+
+[This screen](lock-clear-waiting-for-suspended-keyboard.png) was first published here as "history cleared". That was wrong: the row is still red because the clear had not finished. The number had already moved, but the journal still held 1560 bytes ([log](lock-clear-waiting-for-suspended-keyboard.txt)). The keyboard had been suspended by force, most likely while it held the lock on the polish journal. Once the keyboard resumed, the journal went to 0 bytes. The wait on that lock is inferred from the log, not measured.
 
 ## Not proven
 
