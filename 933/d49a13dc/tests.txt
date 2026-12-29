@@ -1,0 +1,32 @@
+PR head d49a13dc, iOS 27.2 simulator
+	 Executed 5590 tests, with 9 tests skipped and 0 failures (0 unexpected) in 52.609 (52.879) seconds
+== whole DictusAppTests, app-run1
+	 Executed 237 tests, with 2 tests skipped and 2 failures (1 unexpected) in 323.477 (323.622) seconds
+	 Executed 237 tests, with 2 tests skipped and 2 failures (1 unexpected) in 323.477 (323.623) seconds
+** TEST EXECUTE FAILED **
+DictusAppTests/SubscriptionRefundRevocationTests.swift:221: error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates] : failed - timed out after 50 s: the listener receives the purchase of solutions.pivi.dictus.pro.lifetime2. 
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.044 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' failed (50.122 seconds).
+== whole DictusAppTests, app
+	 Executed 237 tests, with 2 tests skipped and 0 failures (0 unexpected) in 270.974 (271.073) seconds
+	 Executed 237 tests, with 2 tests skipped and 0 failures (0 unexpected) in 270.974 (271.074) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.035 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+== PR head, one simulator, 5 iterations
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' failed (51.431 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.266 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.244 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.244 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.247 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.261 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.259 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.252 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.249 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.254 seconds).
+== develop 385cde21, 4 new simulators
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (1.145 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (1.081 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' failed (51.097 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.730 seconds).

@@ -1,0 +1,76 @@
+## a. a keyboard dictation fails
+  FailedRecordings: 
+  FailedRecordings: EF8EC18A-484A-4C88-B40F-6408CBBEF4F6.wav (505520 bytes) 
+[2026-12-29T09:18:11Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T09:18:11Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T09:18:12Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T09:18:19Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T09:18:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=124878 injectedSamples=252738
+[2026-12-29T09:18:19Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T09:18:19Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T09:18:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T09:18:19Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+## b. the card
+  tap: button\] "Fermer"
+  screen: @e8 [text] "Dictée non transcrite"
+  screen: @e14 [text] "Gardée sur cet iPhone pendant 7 jours, puis supprimée. Si elle échoue encore, essayez un autre modèle."
+  FailedRecordings: EF8EC18A-484A-4C88-B40F-6408CBBEF4F6.wav (505520 bytes) 
+[2026-12-29T09:18:27Z] INFO    [dictation] <APP> statusChanged from=failed to=idle source=coordinator
+## c. Try again from the card
+  tap: button\] "Réessayer"
+  tap: button\] "Fermer"
+  screen: no « Dictée non transcrite »
+  FailedRecordings: 
+[2026-12-29T09:18:30Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=15
+[2026-12-29T09:18:30Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-29T09:18:35Z] INFO    [transcription] <APP> transcriptionCompleted duration=4309ms words=49
+[2026-12-29T09:18:35Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribed
+[2026-12-29T09:18:37Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+  entries 1
+  expected: Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. À la fin, chacun donnera son avis. Bonne journée à tous.
+  got     : Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous.
+  words expected 49 got 49
+  differences: [('replace', ['à'], ['a'])]
+## d. a new failure, the app closed by force, a relaunch
+  FailedRecordings: DBF6D62D-ADD3-42B2-BE97-48610F87DBD1.wav (505520 bytes) 
+  app pid before: 13120, still running after the force quit: no
+  screen: @e11 [text] "Dictée non transcrite"
+  screen: @e17 [text] "Gardée sur cet iPhone pendant 7 jours, puis supprimée. Si elle échoue encore, essayez un autre modèle."
+  FailedRecordings: DBF6D62D-ADD3-42B2-BE97-48610F87DBD1.wav (505520 bytes) 
+  same audio: yes
+[2026-12-29T09:18:50Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T09:18:57Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T09:18:58Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T09:18:58Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T09:19:06Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T09:19:06Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=140888 injectedSamples=252738
+[2026-12-29T09:19:06Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T09:19:06Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T09:19:06Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T09:19:06Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-29T09:19:11Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+## e. Clear history
+  FailedRecordings: DBF6D62D-ADD3-42B2-BE97-48610F87DBD1.wav (505520 bytes) 
+  tap: button\] "Effacer l.*historique
+  screen: @e39 [text] "Toutes les transcriptions enregistrées sur cet appareil et les enregistrements des dictées échouées seront supprimés. Cette action est irréversible."
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  screen: no « Dictée non transcrite »
+  FailedRecordings: 
+  wav left in the app's folders: 0
+  history: []
+## f. a normal keyboard dictation
+  FailedRecordings: 
+  screen: no « Dictée non transcrite »
+  FailedRecordings: 
+[2026-12-29T09:21:51Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T09:21:51Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T09:21:51Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T09:21:58Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T09:21:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=121676 injectedSamples=252738
+[2026-12-29T09:22:03Z] INFO    [transcription] <APP> transcriptionCompleted duration=4232ms words=49
+[2026-12-29T09:22:03Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=253
+[2026-12-29T09:22:03Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+  lines about a kept recording: 0
+  history entries 1 words expected 49 got 49 differences [(['à'], ['a'])]
+  every engine start was faked: 4
