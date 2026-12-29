@@ -779,7 +779,8 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     /// The rows changed under the finger being timed (#1394): UIKit still reports its hold, which
-    /// would open the menu of the key now there. Until the next first finger lands.
+    /// would open the menu of the key now there. Or return is held, whose hold does nothing wherever the
+    /// finger goes (#1437). Until the next first finger lands.
     private var ignoresHold = false
 
     private var isPadAccentMenuOpen: Bool {
@@ -1696,8 +1697,9 @@ final internal class GiellaKeyboardView: UIView,
                 break
             case .returnkey:
                 // Dictus (#1437): giellakbd held it for the same modes. The hold opens nothing, and
-                // the key acts on release like a tap.
-                break
+                // the key acts on release like a tap. UIKit goes on reporting it as the finger
+                // moves: over Tab, it would trigger Tab's hold.
+                if longpressGestureRecognizer.state == .began { ignoresHold = true }
             default:
                 delegate?.didTriggerHoldKey(key)
             }
