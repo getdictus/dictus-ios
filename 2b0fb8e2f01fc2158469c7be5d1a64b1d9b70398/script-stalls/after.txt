@@ -1,0 +1,9 @@
+PASS fail+silent: exit 1 after 2.0 s, curl left 0, temporary files left 0; [ERROR] eng/1-00001-of-00004.gz: incomplete download (curl exit 22). Run again: the verified shards are kept.
+PASS fail+stall: exit 1 after 2.1 s, curl left 0, temporary files left 0; [ERROR] eng/1-00001-of-00004.gz: incomplete download (curl exit 22). Run again: the verified shards are kept.
+PASS scowl-swap: first run: exit 0, RESULT ['good']; second run: exit 1, [ERROR] scowl-2020.12.07.tar.gz: SHA-256 c6023c3846a548f03b3; requests 2; good archive in the cache: True
+PASS scowl-badcache: first: exit 1, [ERROR] scowl-2020.12.07.tar.gz: SHA-256 c6023c3846a548f03b3; again: exit 0, RESULT ['good']
+PASS no-tls-answer: exit 1 after 30.7 s, curl left 0, temporary files left 0; [ERROR] eng/1-00000-of-00004.gz: incomplete download (curl exit 28). Run again: the verified shards are kept.
+PASS scowl-stall: exit 1 after 60.6 s, curl left 0, temporary files left 0; [ERROR] scowl-2020.12.07.tar.gz: download failed. Run again: the verified shards are kept.
+PASS stall: exit 1 after 60.8 s, curl left 0, temporary files left 0; [ERROR] eng/1-00000-of-00004.gz: incomplete download (curl exit 28). Run again: the verified shards are kept.
+PASS slow: exit 0 after 83.9 s, curl left 0, temporary files left 0; RESULT {'hello': 1.0, 't': 0}
+GREEN

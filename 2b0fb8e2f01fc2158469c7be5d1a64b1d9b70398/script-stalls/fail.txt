@@ -1,0 +1,12 @@
+== wrong-hash: exit 1 in 0.2 s, cached 3 of 4
+   [ERROR] eng/1-00002-of-00004.gz: SHA-256 c493189dde6e82f53a6eb91683d0fc0164e04658617024bfd5a69535ec0d0e70, expected 0000000000000000000000000000000000000000000000000000000000000000. Run again: the verified shards are kept.
+== truncated: exit 1 in 0.1 s, cached 3 of 4
+   [ERROR] eng/1-00002-of-00004.gz: incomplete download (curl exit 0). Run again: the verified shards are kept.
+== garbage: exit 1 in 0.2 s, cached 3 of 4
+   [ERROR] eng/1-00002-of-00004.gz: unreadable data (Error -3 while decompressing data: incorrect header check). Run again: the verified shards are kept.
+== missing: exit 1 in 0.2 s, cached 3 of 4
+   curl: missing file eng/1-00002-of-00004.gz
+[ERROR] eng/1-00002-of-00004.gz: incomplete download (curl exit 37). Run again: the verified shards are kept.
+== ok: exit 0 in 0.2 s, cached 4 of 4
+   g/1-00003-of-00004.gz: 1 words
+shares {'hello': 1.0, 't': 0}

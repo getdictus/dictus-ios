@@ -1,0 +1,9 @@
+FAIL scowl-swap: first run: exit 0, RESULT ['evil']; second run: exit 1, [ERROR] scowl-2020.12.07.tar.gz: SHA-256 c6023c3846a548f03b3; requests 2; good archive in the cache: False
+PASS scowl-badcache: first: exit 1, [ERROR] scowl-2020.12.07.tar.gz: SHA-256 c6023c3846a548f03b3; again: exit 0, RESULT ['good']
+PASS slow: exit 0 after 83.9 s, curl left 0, temporary files left 0; RESULT {'hello': 1.0, 't': 0}
+FAIL scowl-stall: BLOCKED after 110.0 s, curl left 0, temporary files left 0; 
+FAIL fail+stall: BLOCKED after 110.0 s, curl left 0, temporary files left 0; 
+FAIL stall: BLOCKED after 110.0 s, curl left 0, temporary files left 0; 
+FAIL no-tls-answer: BLOCKED after 110.0 s, curl left 0, temporary files left 0; 
+FAIL fail+silent: BLOCKED after 110.0 s, curl left 0, temporary files left 0; 
+RED: scowl-swap, scowl-stall, fail+stall, stall, no-tls-answer, fail+silent
