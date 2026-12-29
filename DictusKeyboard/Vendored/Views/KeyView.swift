@@ -349,7 +349,7 @@ final class KeyView: UIView {
             setupShift(page, traits, theme)
         case .shiftSymbols:
             setupShiftSymbols(page, traits)
-        case .spacer, .normalKeyboard, .splitKeyboard, .sideKeyboardLeft, .sideKeyboardRight:
+        case .spacer:
             imageView = UIImageView()
             if let imageView = self.imageView {
                 self.imageView?.translatesAutoresizingMaskIntoConstraints = false

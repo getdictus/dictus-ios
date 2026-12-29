@@ -344,25 +344,25 @@
         }
       }
     },
-    "%@: not applied. This is the text as dictated." : {
-      "comment" : "Under Home's last transcription (#933): a keyboard dictation made with a Smart Mode ended before the mode ran. The placeholder is the mode's name, e.g. \"→ EN\".",
+    "%@: not available right now. Your audio is saved in the Dictus app." : {
+      "comment" : "Shown in the app when the user retries a failed dictation made for a Smart Mode that cannot run right now, for example without Dictus Pro (issue #933). The placeholder is the mode's name, e.g. \"→ EN\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: nicht angewendet. Dies ist der Text, wie du ihn diktiert hast."
+            "value" : "%@: gerade nicht verfügbar. Dein Audio ist in der Dictus-App gespeichert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: no aplicado. Este es el texto tal como lo dictaste."
+            "value" : "%@: no disponible por ahora. Tu audio está guardado en la app Dictus."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ : non appliqué. Voici le texte tel que vous l’avez dicté."
+            "value" : "%@ : indisponible pour le moment. Votre audio est gardé dans l’app Dictus."
           }
         }
       }
@@ -1642,6 +1642,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilise toujours le micro intégré, même avec CarPlay."
+          }
+        }
+      }
+    },
+    "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again." : {
+      "comment" : "Shown in the app under \"Try again\" when the user retries a failed dictation while another one has not been typed by the keyboard yet (issue #933).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Diktat ist noch auf dem Weg zur Tastatur. Öffne die Dictus-Tastatur in einem Textfeld und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dictado todavía está en camino al teclado. Abre el teclado de Dictus en un campo de texto y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre dictée est encore en route vers le clavier. Ouvrez le clavier Dictus dans un champ de texte, puis réessayez."
           }
         }
       }
@@ -9304,6 +9327,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre historique est vide, mais une copie de vos dictées des 7 derniers jours est encore sur cet appareil. Libérez un peu d’espace, puis effacez à nouveau l’historique."
+          }
+        }
+      }
+    },
+    "Your history is empty, but some recordings of failed dictations, or texts recovered from them, could not be deleted. Clear the history again." : {
+      "comment" : "Message of the 'Not everything was deleted' alert in Settings (#933). What is left is the audio of failed dictations, or the texts their retries gave.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Verlauf ist leer, aber einige Aufnahmen fehlgeschlagener Diktate oder daraus wiederhergestellte Texte konnten nicht gelöscht werden. Lösche den Verlauf noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu historial está vacío, pero no se han podido eliminar algunas grabaciones de dictados fallidos, o textos recuperados de ellas. Vuelve a borrar el historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre historique est vide, mais des enregistrements de dictées échouées, ou des textes retrouvés à partir d’eux, n’ont pas pu être supprimés. Effacez à nouveau l’historique."
           }
         }
       }

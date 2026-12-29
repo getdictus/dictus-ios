@@ -205,6 +205,35 @@ final class FailedRecordingStoreTests: XCTestCase {
         XCTAssertTrue(relaunched.isEmpty)
     }
 
+    /// The Smart Mode is in the name: one write, and nothing to lose apart from the audio.
+    func testARecordingRemembersTheSmartModeItWasDictatedFor() throws {
+        let store = FailedRecordingStore(directory: directory)
+        for mode in ["translate.en", "translate.zh-Hant", "notes", nil] {
+            let kept = try XCTUnwrap(store.keep(seconds(2), smartModeID: mode))
+            let read = try XCTUnwrap(FailedRecordingStore(directory: directory).recordings.first { $0.id == kept.id })
+            XCTAssertEqual(FailedRecordingStore.smartModeID(of: read.id), mode)
+            XCTAssertNotNil(FailedRecordingStore.uuid(of: read.id))
+            guard case .samples(let samples) = store.audio(of: read.id) else { return XCTFail("not read back") }
+            XCTAssertEqual(samples.count, 32_000)
+            XCTAssertTrue(store.keepText("Hello.", of: read.id))
+            store.deleteTranscribed { _ in false }
+            XCTAssertFalse(store.recordings.contains(read), "its text is still found by its name")
+        }
+    }
+
+    /// A file named before the mode was part of it.
+    func testARecordingKeptBeforeTheModeWasNamedIsStillRead() throws {
+        let id = UUID()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try PCM16Wave.encode(seconds(2)).write(to: directory.appendingPathComponent("\(id.uuidString).wav"))
+
+        let recording = try XCTUnwrap(FailedRecordingStore(directory: directory).recordings.first)
+
+        XCTAssertEqual(recording.durationSeconds, 2)
+        XCTAssertNil(FailedRecordingStore.smartModeID(of: recording.id))
+        XCTAssertEqual(FailedRecordingStore.uuid(of: recording.id), id)
+    }
+
     /// The app killed once the text of a retry was saved, before its audio went.
     func testTheNextLaunchDeletesTheAudioOfASavedText() throws {
         let store = FailedRecordingStore(directory: directory)

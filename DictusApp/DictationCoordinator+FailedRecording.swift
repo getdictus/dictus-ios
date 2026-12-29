@@ -5,17 +5,78 @@ import DictusCore
 
 extension DictationCoordinator {
 
+    /// The recovered text `lastResult` is, when it came from a retry. Any other text put there
+    /// clears it, so it is set after `lastResult`. Static because an extension can only add
+    /// stored properties that way, and the coordinator is a singleton.
+    static var lastResultTextID: RecoveredText.ID?
+
     /// The kept recording behind the failure on screen, for its "Try again" button.
     var retryableRecording: FailedRecording? {
         guard status == .failed, let id = dictationRun?.failedRecordingID else { return nil }
         return FailedRecordingStore.shared.recordings.first { $0.id == id }
     }
 
-    /// The samples of a recording to retry, or nil once its failure is on screen.
-    func samplesToRetry(_ recording: FailedRecording) -> [Float]? {
+    /// The Smart Mode a dictation runs: the armed one, or for a retry the one it was dictated
+    /// for, whatever is armed now. The text as dictated must not pass for its translation.
+    func resolveSmartMode(of run: DictationRun) -> SmartModeResolution {
+        guard !run.isRetry else {
+            return SmartModeResolution(mode: run.smartModeID.flatMap(SmartModeCatalogue.mode(withIdentifier:)))
+        }
+        let resolution = SmartModeStore.resolveArmedMode()
+        run.smartModeID = resolution.mode?.id
+        return resolution
+    }
+
+    /// The sentence for a recording whose Smart Mode cannot run now, nil when it can or when
+    /// it has none.
+    private func unavailableSmartModeMessage(of recording: FailedRecording.ID) -> String? {
+        guard let id = FailedRecordingStore.smartModeID(of: recording) else { return nil }
+        let mode = SmartModeCatalogue.mode(withIdentifier: id)
+        guard mode == nil || SmartModeAvailability.forDictation.reason != nil else { return nil }
+        return DictationFailureMessage.smartModeUnavailable(
+            SmartMode.localizedDisplayName(identifier: id, fallback: mode?.displayName ?? id))
+    }
+
+    /// A dictation handed to the keyboard has not ended there: the app waits for its answer, a
+    /// keyboard has taken it, or none has. Its text may have no other copy than the shared keys
+    /// and Home's last transcription, and both are what a retry replaces when it ends.
+    ///
+    /// WHY the policy, with or without its raw, and read first: the keyboard removes the raw,
+    /// records what it took, then removes the policy. The policy alone covers the time between
+    /// the first two. Read after the record, both could be seen absent: the record before it is
+    /// written, the policy once it is gone.
+    var isDictationOnItsWayToKeyboard: Bool {
+        polishHandoffSession != nil
+            || AppGroup.defaults.data(forKey: SharedKeys.lastTranscriptionPolicy) != nil
+            || PendingDictationChannel.current != nil
+    }
+
+    enum RetryCheck {
+        case ready([Float])
+        /// With the sentence for the user.
+        case modeUnavailable(String)
+        case lost
+        case unreadable
+    }
+
+    /// Whether a retry of `recording` can start. Changes nothing.
+    func checkRetry(of recording: FailedRecording) -> RetryCheck {
+        // Before the transcription, whose text could only be thrown away.
+        if let message = unavailableSmartModeMessage(of: recording.id) { return .modeUnavailable(message) }
         switch FailedRecordingStore.shared.audio(of: recording.id) {
-        case .samples(let samples):
+        case .samples(let samples): return .ready(samples)
+        case .lost: return .lost
+        case .unreadable: return .unreadable
+        }
+    }
+
+    /// The samples of a retry that can start, or nil once its failure is on screen.
+    func samplesToRetry(_ recording: FailedRecording, after check: RetryCheck) -> [Float]? {
+        switch check {
+        case .ready(let samples):
             return samples
+        case .modeUnavailable(let message):
+            failRetry(of: recording, log: "kept recording's Smart Mode unavailable", message: message)
         case .lost:
             // Nothing left to retry: an entry that can only fail would stay for days.
             FailedRecordingStore.shared.delete(recording.id)
@@ -24,14 +85,19 @@ extension DictationCoordinator {
             PersistentLog.log(.dictationFailed(error: "kept recording lost"))
             handleError(DictationFailureMessage.unexplainedFailure)
         case .unreadable:
-            // Still there, so the failure on screen offers the same retry.
-            let run = DictationRun(retrying: recording.id)
-            run.isOver = true
-            dictationRun = run
-            PersistentLog.log(.dictationFailed(error: "kept recording unreadable"))
-            handleError(DictationFailureMessage.recordingKept)
+            failRetry(of: recording, log: "kept recording unreadable", message: DictationFailureMessage.recordingKept)
         }
         return nil
+    }
+
+    /// End a retry that did not start. The recording is still there, so the failure on screen
+    /// offers the same retry.
+    private func failRetry(of recording: FailedRecording, log: String, message: String) {
+        let run = DictationRun(retrying: recording.id)
+        run.isOver = true
+        dictationRun = run
+        PersistentLog.log(.dictationFailed(error: log))
+        handleError(message)
     }
 
     /// The id its history record gets: the recording's own for a retry, so an app killed before
@@ -48,7 +114,9 @@ extension DictationCoordinator {
     func keepTextOfRetry(_ text: String, savedAs historyID: UUID?) {
         guard let run = dictationRun, run.isRetry, let id = run.failedRecordingID else { return }
         run.isTextOnDisk = historyID.map(TranscriptionHistoryStore.shared.isOnDisk(id:)) == true
-            || FailedRecordingStore.shared.keepText(text, of: id)
+        guard !run.isTextOnDisk, FailedRecordingStore.shared.keepText(text, of: id) else { return }
+        run.isTextOnDisk = true
+        Self.lastResultTextID = FailedRecordingStore.textName(for: id)
     }
 
     /// A retry gave its text: the recording has done its job, once that text is on disk.
@@ -59,6 +127,48 @@ extension DictationCoordinator {
         guard let action else { return }
         PersistentLog.log(.diagnosticProbe(
             component: "FailedRecording", instanceID: "store", action: action, details: "reason=transcribed"))
+    }
+
+    /// The trash of a recovered text. Home's last transcription goes with it when it is that
+    /// text, which the user has just asked to delete.
+    func deleteRecoveredText(_ id: RecoveredText.ID) {
+        guard FailedRecordingStore.shared.delete(id), Self.lastResultTextID == id else { return }
+        lastResult = nil
+    }
+
+    /// "Clear history" empties Home's last transcription, which can be one of the texts it
+    /// deletes. Not while a dictation is on its way to the keyboard: until that one is typed,
+    /// Home can hold its only copy.
+    func forgetLastResult() {
+        guard !isDictationOnItsWayToKeyboard else { return }
+        lastResult = nil
+    }
+
+    /// Report a cold start that failed, from its own task, unless its dictation is over.
+    ///
+    /// A Stop cancels that task while the model loads. The audio is then the Stop's, which is
+    /// still recording its end, loads the model itself and reports a load that really fails.
+    /// WHY the task and not the error: a load given up elsewhere also arrives as a
+    /// cancellation, and this dictation would end with nothing said.
+    func reportFailedColdStart(_ error: Error, session: Int, otherwise message: String) {
+        guard !Task.isCancelled, mayReport(session, "cold start failure") else { return }
+        handleError(coldStartFailureMessage(for: error, otherwise: message))
+        // The keyboard has been told. Released here so the assertion ends on
+        // a reported failure exactly as it does on a started engine.
+        endColdStartAssertion(reason: "failure-reported")
+    }
+
+    /// The sentence for a cold start that failed. The model loads while the user speaks: what
+    /// they said so far goes to disk rather than away with `stopFailedCapture`.
+    /// - Parameter message: what is said when there is nothing to keep.
+    private func coldStartFailureMessage(for error: Error, otherwise message: String) -> String {
+        guard audioEngine.isRecording else { return message }
+        let run = DictationRun()
+        run.samples = audioEngine.collectSamples()
+        dictationRun = run
+        let kept = failureMessage(for: error, of: run)
+        run.isOver = true
+        return run.failedRecordingID == nil ? message : kept
     }
 
     /// Keep the audio of a failed run, and return the sentence for its failure.
@@ -72,7 +182,7 @@ extension DictationCoordinator {
         if !run.isRetry {
             let seconds = Double(run.samples.count) / 16_000
             guard seconds >= minimumRecordingDuration else { return sentence }
-            run.failedRecordingID = FailedRecordingStore.shared.keep(run.samples)?.id
+            run.failedRecordingID = FailedRecordingStore.shared.keep(run.samples, smartModeID: run.smartModeID)?.id
             PersistentLog.log(.diagnosticProbe(
                 component: "FailedRecording", instanceID: "store",
                 action: run.failedRecordingID == nil ? "notKept" : "kept", details: "seconds=\(Int(seconds))"))
@@ -83,41 +193,5 @@ extension DictationCoordinator {
         // needs before any retry. The recording is on Home either way.
         if let speechError = error as? SpeechModelError, !speechError.isLoadAbandoned { return sentence }
         return DictationFailureMessage.recordingKept
-    }
-
-    /// The launch sweep of a keyboard dictation nobody finished.
-    func sweepExpiredPendingDictation() {
-        guard let pending = PendingDictationChannel.current else { return }
-        guard pending.isExpired() else {
-            // The keyboard may still type it. Look again once it no longer can.
-            let wait = pending.expiresAt - Date().timeIntervalSince1970 + 1
-            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
-                self?.sweepExpiredPendingDictation()
-                if self?.status == .idle { self?.showWaitingTranscriptionAtLaunch() }
-            }
-            return
-        }
-        // As the keyboard does with one it finds expired itself (#933).
-        guard PendingDictationChannel.offerUnfinished(pending) else { return }
-        PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
-    }
-
-    /// The text the keyboard could not type (#881), on the "Last transcription" card of a
-    /// process launched since: the paste pill offers it for ten minutes, and past them this
-    /// card is where it stays readable. Also with the pill off when a Smart Mode never ran:
-    /// the card is what says so.
-    func showWaitingTranscriptionAtLaunch() {
-        guard lastResult == nil, KeyboardFeatureSettings().isPasteTranscriptionEffective
-                || RecoveredTranscriptionChannel.unappliedMode() != nil else { return }
-        showWaitingTranscription()
-    }
-
-    /// Show the waiting text, with the Smart Mode it did not go through.
-    func showWaitingTranscription() {
-        guard let waiting = RecoveredTranscriptionChannel.waiting() else { return }
-        lastResult = waiting.text
-        unappliedSmartMode = waiting.unappliedMode.map {
-            SmartMode.localizedDisplayName(identifier: $0.identifier, fallback: $0.displayName)
-        }
     }
 }
