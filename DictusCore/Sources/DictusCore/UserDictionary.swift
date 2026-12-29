@@ -120,7 +120,8 @@ import os
 /// writing, reads one number.
 ///
 /// WHY no lock between the processes: one person uses both screens, so two saves in the
-/// same milliseconds are rare. They can still lose one of the two changes, as before. The
+/// same milliseconds are rare. They can still lose one of the two changes, a word just
+/// learned included, where the keyboard's old copy used to write it back (PR #1446). The
 /// counter only tells what a change must read, and `reload()` stays the way to pick up
 /// everything, writes of an older build included.
 public final class UserDictionary: @unchecked Sendable {
@@ -542,9 +543,10 @@ private struct Store {
     let sharedDefaults: () -> UserDefaults
     private var defaults: UserDefaults { sharedDefaults() }
 
-    /// The save count this copy is up to date with (#1293). Nil once a save was refused: this
-    /// copy then holds words the store does not, and only `reload()` replaces it.
-    private var knownSaves: Int?
+    /// The save count this copy is up to date with (#1293), 0 before the first read. Nil once
+    /// a save was refused: this copy then holds words the store does not, and only `reload()`
+    /// replaces it.
+    private var knownSaves: Int? = 0
 
     /// Whether anything was written since the last `countSave`.
     private var saved = false
@@ -791,14 +793,32 @@ private struct Store {
 
     mutating func load(reporting reports: inout Reports) {
         let defaults = defaults
-        // Before the words: if the other process saves while they are read, its count is
-        // higher than this one, and the next change reads again (#1293).
-        knownSaves = defaults.integer(forKey: UserDictionary.saveCountKey)
-        learnedWords = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
-        pendingWords = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int] ?? [:]
-        lastUsed = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:]
-        casings = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+        var count = 0
+        var isWhole = false
+        // Read again if the other process saved meanwhile (#1293): the repairs below would drop
+        // the date and casing of a word it just learned. The words come last, so that a save
+        // still under way shows a word with no date rather than a date with no word.
+        for _ in 0..<3 where !isWhole {
+            count = max(count, defaults.integer(forKey: UserDictionary.saveCountKey))
+            let casing = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String]
+            let used = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int]
+            let pending = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int]
+            let words = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int]
+            guard words != nil || count == 0 else {
+                // Something was saved, yet there is no list: it cannot be read, so this copy
+                // stays and the next change reads again. Or no word was ever learned, only
+                // seen once: the probation is taken for that.
+                pendingWords = pending ?? pendingWords
+                knownSaves = knownSaves ?? 0
+                return
+            }
+            (learnedWords, pendingWords, lastUsed, casings) = (words ?? [:], pending ?? [:], used ?? [:], casing ?? [:])
+            isWhole = defaults.integer(forKey: UserDictionary.saveCountKey) == count
+        }
+        knownSaves = count
         casingsChanged = false
+        // Never whole: nothing is repaired, and the next change reads again.
+        guard isWhole else { return }
         stampEntriesMissingATimestamp(reporting: &reports)
         discardStaleEntries(reporting: &reports)
         dropCasingsOfWordsNoLongerLearned()

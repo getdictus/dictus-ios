@@ -35,6 +35,10 @@ final class UserDictionarySaveCountTests: XCTestCase {
         AppGroup.defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
     }
 
+    private var storedCasings: [String: String] {
+        AppGroup.defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+    }
+
     private var saveCount: Int { AppGroup.defaults.integer(forKey: UserDictionary.saveCountKey) }
 
     // MARK: - A store that refuses writes, or reads back empty
@@ -73,22 +77,149 @@ final class UserDictionarySaveCountTests: XCTestCase {
         XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "kubernetes": 1, "wisprflow": 1])
     }
 
+    // MARK: - A list that cannot be read while the counter can
+
+    /// The next change reads again because the app saved, and the list does not come: the copy
+    /// in memory stays, and the change that follows a good read finds the app's word.
+    func testAnUnreadableListIsNotTakenForAnEmptyOne() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let keyboard = UserDictionary(defaults: { store })
+        UserDictionary().recordUsage("grokbot")
+
+        store.unreadableKey = UserDictionary.storageKey
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1, "kubernetes": 1], "The list shrank")
+
+        UserDictionary().learn("WisprFlow")
+        keyboard.recordUsage("zorgo")
+        store.unreadableKey = nil
+        keyboard.recordUsage("grokbot")
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "kubernetes": 1, "wisprflow": 1])
+    }
+
+    /// Same with `reload()`, which repairs nothing from what it could not read.
+    func testAReloadThatCannotReadTheListKeepsTheCopy() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let keyboard = UserDictionary(defaults: { store })
+        keyboard.learn("WisprFlow")
+
+        store.unreadableKey = UserDictionary.storageKey
+        XCTAssertEqual(posts { keyboard.reload() }, 0, "A repair was written")
+        XCTAssertEqual(keyboard.allLearnedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1])
+        keyboard.learn("Kubernetes")
+
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1, "kubernetes": 1])
+        XCTAssertEqual(UserDictionary().casing(of: "wisprflow"), "WisprFlow")
+    }
+
+    /// The list cannot be read when the process starts: the first change after it can be reads
+    /// it, instead of saving one word over everything. A prune waits.
+    func testAnUnreadableStartReadsAgainAtTheNextChange() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        UserDictionary().recordUsage("grokbot")
+
+        store.unreadableKey = UserDictionary.storageKey
+        let keyboard = UserDictionary(defaults: { store })
+        XCTAssertEqual(keyboard.count, 0, "Precondition: nothing could be read")
+        keyboard.pruneTrieDuplicatesIfNeeded(using: NoWords())
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2], "The prune saved an empty list")
+        store.unreadableKey = nil
+        keyboard.learn("Kubernetes")
+
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "kubernetes": 1])
+    }
+
+    /// An empty list written by a reset is a list: the other process takes it.
+    func testAnEmptyListLeftByAResetIsTaken() {
+        let keyboard = UserDictionary()
+        UserDictionary().resetAll()
+        XCTAssertNotNil(AppGroup.defaults.dictionary(forKey: UserDictionary.storageKey), "Precondition: an empty list")
+
+        keyboard.recordUsage("zorgo")
+        XCTAssertEqual(keyboard.count, 0)
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedWords, ["kubernetes": 1])
+    }
+
+    /// On a new install, a word seen once raises the counter and no list exists yet. That is
+    /// not an unreadable list: the next keyboard finds the probation, and learns the word.
+    func testAWordSeenOnceBeforeAnyListExistsIsStillCounted() {
+        clearStore()
+        UserDictionary().recordUsage("zorgo")
+        XCTAssertNil(AppGroup.defaults.object(forKey: UserDictionary.storageKey), "Precondition: no list yet")
+
+        UserDictionary().recordUsage("maeche")
+        XCTAssertTrue(UserDictionary().recordUsage("zorgo"), "The first use was forgotten")
+        XCTAssertTrue(UserDictionary().recordUsage("maeche"))
+        XCTAssertEqual(storedWords, ["zorgo": 2, "maeche": 2])
+    }
+
     // MARK: - A save in the middle of a read
 
-    /// The app saves while the keyboard is reading the maps: the keyboard's copy may be half
-    /// old. It reads again at its next change, even after its own save.
+    /// The app learns « Kubernetes » while the keyboard is reading the maps: the keyboard reads
+    /// them again, and does not drop the new word's date and casing as orphans.
     func testAReadOverlappingASaveIsDoneAgain() throws {
         let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
         let app = UserDictionary()
-        // `load` asks for the counter, then the words, then the probation: the save lands
-        // between the last two.
-        store.beforeReading = (UserDictionary.pendingKey, { app.learn("Kubernetes") })
+        var stamps: [String: Int]?
+        store.beforeReading = (UserDictionary.pendingKey, {
+            app.learn("Kubernetes")
+            // A date the repair would not write by itself.
+            stamps = ["maeche": self.now, "grokbot": self.now, "kubernetes": self.now - 60]
+            AppGroup.defaults.set(stamps, forKey: UserDictionary.lastUsedKey)
+        })
         let keyboard = UserDictionary(defaults: { store })
-        XCTAssertFalse(keyboard.isLearned("kubernetes"), "Precondition: the words were read before the save")
+        XCTAssertNotNil(stamps, "Precondition: the save landed during the read")
 
+        XCTAssertEqual(AppGroup.defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int], stamps)
+        XCTAssertEqual(storedCasings["kubernetes"], "Kubernetes")
         keyboard.recordUsage("grokbot")
-
         XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "kubernetes": 1])
+        XCTAssertEqual(storedCasings["kubernetes"], "Kubernetes")
+    }
+
+    /// The app's save is still under way, its counter not raised yet: nothing tells the
+    /// keyboard to read again, and the new word's casing is not dropped all the same.
+    func testAReadDuringASaveNotCountedYetKeepsTheCasing() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        store.beforeReading = (UserDictionary.pendingKey, {
+            let words = ["maeche": 1, "grokbot": 1, "kubernetes": 1]
+            AppGroup.defaults.set(words, forKey: UserDictionary.storageKey)
+            AppGroup.defaults.set(words.mapValues { _ in self.now }, forKey: UserDictionary.lastUsedKey)
+            AppGroup.defaults.set(["kubernetes": "Kubernetes"], forKey: UserDictionary.casingKey)
+        })
+        let keyboard = UserDictionary(defaults: { store })
+
+        XCTAssertTrue(keyboard.isLearned("kubernetes"))
+        XCTAssertEqual(storedCasings["kubernetes"], "Kubernetes")
+    }
+
+    /// The app saves during every try. The keyboard stops after three, repairs nothing, and
+    /// reads again at its next change.
+    func testAReadThatIsNeverWholeRepairsNothingAndIsDoneAgain() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let app = UserDictionary()
+        var tries = 0
+        func saveAtEachTry() {
+            tries += 1
+            app.learn("Mot\(tries)")
+            store.beforeReading = (UserDictionary.storageKey, saveAtEachTry)
+        }
+        store.beforeReading = (UserDictionary.storageKey, saveAtEachTry)
+        let keyboard = UserDictionary(defaults: { store })
+        XCTAssertEqual(tries, 3)
+        XCTAssertNil(keyboard.learnedWordsByLastUsed["mot3"], "Precondition: a word with no date in memory")
+        XCTAssertTrue(keyboard.isLearned("mot3"))
+        XCTAssertEqual(saveCount, 3, "A repair was written")
+
+        store.beforeReading = nil
+        app.forget("mot1")
+        keyboard.learn("Kubernetes")
+
+        let words = ["maeche": 1, "grokbot": 1, "mot2": 1, "mot3": 1, "kubernetes": 1]
+        XCTAssertEqual(storedWords, words)
+        XCTAssertEqual(Set(keyboard.learnedWordsByLastUsed.keys), Set(words.keys))
+        XCTAssertEqual(storedCasings["mot3"], "Mot3")
     }
 
     /// The app deletes « maeche » in the middle of the keyboard's save. One of the two changes
@@ -182,6 +313,7 @@ final class UserDictionarySaveCountTests: XCTestCase {
 private final class FlakyDefaults: UserDefaults {
     var refusesWrites = false
     var readsNothing = false
+    var unreadableKey: String?
     var beforeReading: (key: String, run: () -> Void)?
     var beforeWriting: (key: String, run: () -> Void)?
 
@@ -197,7 +329,7 @@ private final class FlakyDefaults: UserDefaults {
 
     override func dictionary(forKey key: String) -> [String: Any]? {
         runOnce(&beforeReading, key)
-        return readsNothing ? nil : super.dictionary(forKey: key)
+        return readsNothing || key == unreadableKey ? nil : super.dictionary(forKey: key)
     }
 
     override func integer(forKey key: String) -> Int {
@@ -209,4 +341,12 @@ private final class FlakyDefaults: UserDefaults {
         hook = nil
         current.run()
     }
+}
+
+/// A loaded base dictionary that knows no word.
+private struct NoWords: FrequencyProvider {
+    let isReady = true
+    let frequencyScale = FrequencyScale.corpusCount
+    func frequency(of word: String) -> UInt16 { 0 }
+    func wordExists(_ word: String) -> Bool { false }
 }
