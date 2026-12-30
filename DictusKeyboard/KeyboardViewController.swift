@@ -743,6 +743,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             details: "\(inputContextProbeDetails) live=\(KeyboardLifecycleProbe.liveCount)"
         ))
 
+        // #1458: a dictation that waited for a keyboard is taken here, not in
+        // KeyboardRootView.onAppear, which runs before `viewWillAppear` wires the controller,
+        // nor in `viewWillAppear`, which may run outside a window (#982).
+        KeyboardState.shared.claimWaitingDictation()
+
         // Issue #129 investigation: viewDidAppear fires BEFORE iOS finishes the
         // keyboard entry animation, so bounds captured here may still be
         // transient. Schedule deferred snapshots to confirm whether 504pt is

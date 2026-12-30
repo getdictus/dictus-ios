@@ -542,13 +542,8 @@ struct KeyboardRootView: View {
             // Language is set in KeyboardViewController.viewWillAppear, which fires
             // on every keyboard appearance and picks up any App Group preference changes.
 
-            // A dictation a previous keyboard claimed and never typed (#361 decision
-            // 7). Checked on appearance because that is the moment the two facts it
-            // needs are both true: the controller is wired, so the document can be
-            // identified, and the keyboard is on screen, so the user is here to
-            // receive the text. Returns immediately when there is nothing pending,
-            // which is every ordinary appearance.
-            state.claimWaitingDictation()
+            // A dictation that waited for a keyboard is not taken here: the controller is
+            // not wired yet, so its field is unknown (#1458). See `viewDidAppear`.
 
             syncWaveformDriver()
         }

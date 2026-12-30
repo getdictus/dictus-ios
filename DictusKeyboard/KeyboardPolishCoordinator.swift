@@ -185,6 +185,7 @@ final class KeyboardPolishCoordinator {
     ///
     /// ### It has never fired, and probably cannot
     ///
+    /// Until #1458 it also ran before the controller was wired, so it could name no field.
     /// Four device sessions on this branch, `step=recovered` zero times. Two measured
     /// facts close it off from both ends. Measurement 3 on #361 found the extension is
     /// *suspended* rather than killed, so the process it exists for usually survives
@@ -198,9 +199,8 @@ final class KeyboardPolishCoordinator {
     /// a dictation degrades to raw insertion, never to nothing. Do not read its
     /// presence as evidence that the raw is recoverable in practice.
     func recoverPendingIfNeeded() {
-        // Two rescues in the order a dictation would have reached them, behind one
-        // call because `KeyboardRootView.onAppear` is a SwiftUI closure the type
-        // checker already struggles with. First a hand-off whose `transcriptionReady`
+        // Two rescues in the order a dictation would have reached them, behind the one
+        // call `claimWaitingDictation` makes. First a hand-off whose `transcriptionReady`
         // was dropped and which nobody has claimed; then, below, a claimed one nobody
         // finished. Both return immediately when there is nothing outstanding.
         guard !isPolishing else { return }

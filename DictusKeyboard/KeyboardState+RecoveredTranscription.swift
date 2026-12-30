@@ -9,9 +9,17 @@ import DictusCore
 /// own file because `KeyboardState.swift` is at the `file_length` budget.
 extension KeyboardState {
 
-    /// Take the dictation that waited for a keyboard, if there is one.
+    /// Take the dictation that waited for a keyboard, if there is one: a hand-off nobody
+    /// heard, or a record a previous keyboard claimed and never typed (#361 decision 7).
+    ///
+    /// Not before the controller is wired and in a window (#1458). The field is recorded as
+    /// the text is taken, and `PendingDictation.mayInsert` refuses a text with no field or a
+    /// keyboard off screen: taken too early, it can never be typed. Left alone, it is still
+    /// there for the next appearance, or for DictusApp's hand-off watchdog.
     @MainActor
     func claimWaitingDictation() {
+        guard keyboardIsAttached else { return }
+        Self.hasBeenOnScreen = true
         KeyboardPolishCoordinator.shared.recoverPendingIfNeeded()
     }
 
@@ -21,7 +29,16 @@ extension KeyboardState {
     static var hasBeenOnScreen = false
 
     /// `transcriptionReady` arrived: type the text DictusApp has just written.
+    ///
+    /// While this process's first keyboard is still opening, the text is left for
+    /// `claimWaitingDictation`, which that keyboard calls once it is on screen (#1458). Only
+    /// the first: once a keyboard has been shown and is gone, the text is refused at once, as
+    /// before, or it would wait for the next keyboard, in whatever app that one opens.
     func receiveTranscriptionReady() {
+        guard Self.hasBeenOnScreen || keyboardIsAttached else {
+            logProbe("transcriptionReadyLeftForAppearance")
+            return
+        }
         handleTranscriptionReady()
     }
 
