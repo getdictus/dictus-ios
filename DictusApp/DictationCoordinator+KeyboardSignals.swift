@@ -81,12 +81,20 @@ extension DictationCoordinator {
         guard KeyboardDictationRequest.mayTakeUp(in: defaults) else { return false }
         let latest = KeyboardDictationRequest.latestRequestID(in: defaults)
         if !ColdStartResolutionPolicy.canStartNewDictation(from: status), latest != liveKeyboardRequestID {
-            // The dictation under way was called off before this tap, and its cancel is still to
-            // come: handle it now, or it would refuse the tap that replaces it (#899).
-            if defaults.bool(forKey: SharedKeys.cancelRequested) { handleKeyboardCancel() }
+            if isLiveDictationCalledOff { handleKeyboardCancel() }
             if !ColdStartResolutionPolicy.canStartNewDictation(from: status) { Self.refusedKeyboardRequestID = latest }
         }
         return latest != Self.refusedKeyboardRequestID
+    }
+
+    /// Whether the keyboard dictation under way was called off before the latest tap, its cancel
+    /// notification still to come: it must not refuse the tap that replaces it (#899). A raised flag
+    /// alone does not say so. The keyboard raises it with no id when it gives up on a recording, and
+    /// if Dictus was dead by then, it stays raised through the next dictation or retry (#933).
+    private var isLiveDictationCalledOff: Bool {
+        guard defaults.bool(forKey: SharedKeys.cancelRequested), let live = liveKeyboardRequestID else { return false }
+        guard let cancelled = KeyboardDictationRequest.cancelledRequestID(in: defaults) else { return status == .recording }
+        return cancelled == live
     }
 
     /// Remember the keyboard's latest request id for the session `startDictation` just began.

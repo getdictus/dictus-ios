@@ -102,6 +102,12 @@ final class LateKeyboardCancelTests: XCTestCase {
     /// A1; the keyboard giving up on a recording it believes dead names none.
     /// Returns the id of A2, a new one each time as in the keyboard: a refusal is remembered by id.
     private func callOffA1ThenTapA2(in status: DictationStatus, requestKnown: Bool) -> String {
+        beginA1(in: status, origin: .keyboard)
+        KeyboardDictationRequest.markCancelled(in: AppGroup.defaults, requestKnown: requestKnown)
+        return tapA2()
+    }
+
+    private func beginA1(in status: DictationStatus, origin: DictationOrigin) {
         let coordinator = DictationCoordinator.shared
         let defaults = AppGroup.defaults
         defaults.set(true, forKey: SharedKeys.modelReady)
@@ -113,11 +119,13 @@ final class LateKeyboardCancelTests: XCTestCase {
         coordinator.resetStatus()
         coordinator.releaseWarmEngine(reason: "idleTimeout")
         KeyboardDictationRequest.markRequested(in: defaults, requestID: UUID().uuidString)
-        coordinator.recordKeyboardRequest(for: .keyboard)
+        coordinator.recordKeyboardRequest(for: origin)
         if status == .recording { coordinator.updateStatus(.recording) } else { coordinator.enterTranscription(audioSeconds: 5) }
-        KeyboardDictationRequest.markCancelled(in: defaults, requestKnown: requestKnown)
+    }
+
+    private func tapA2() -> String {
         let newTap = UUID().uuidString
-        KeyboardDictationRequest.markRequested(in: defaults, requestID: newTap)
+        KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: newTap)
         return newTap
     }
 
@@ -129,7 +137,10 @@ final class LateKeyboardCancelTests: XCTestCase {
         ]
         for status in [DictationStatus.recording, .transcribing] {
             for requestKnown in [true, false] {
-                for order in orders {
+                // The keyboard gives up on a recording. When DictusApp already transcribes it, the
+                // cancel with no id could as well be an old one: only its notification counts.
+                let isAmbiguous = status == .transcribing && !requestKnown
+                for order in orders where !isAmbiguous || order.first == .cancel {
                     let context = "A1 \(status.rawValue), \(requestKnown ? "✕" : "given up"), \(order.map(\.rawValue))"
                     let newTap = callOffA1ThenTapA2(in: status, requestKnown: requestKnown)
 
@@ -143,6 +154,28 @@ final class LateKeyboardCancelTests: XCTestCase {
                     coordinator.runParkedStartOnActivation(release: {}, start: { starts += 1 })
                     XCTAssertEqual(starts, 1, "A2 records, \(context)")
                 }
+            }
+        }
+    }
+
+    /// The keyboard gave up on a recording whose Dictus was dead: the flag stays raised, with no id
+    /// and no notification to come. A refused tap must not end what runs now.
+    func testATapDoesNotHandleAnOldCancel() {
+        let coordinator = DictationCoordinator.shared
+        let running: [(DictationStatus, DictationOrigin)] = [(.transcribing, .keyboard), (.transcribing, .app), (.recording, .app)]
+        for (status, origin) in running {
+            for order in [[Delivery.start, .url], [.url, .start]] {
+                let context = "\(status.rawValue), \(origin), \(order.map(\.rawValue))"
+                beginA1(in: status, origin: origin)
+                KeyboardDictationRequest.markCancelled(in: AppGroup.defaults, requestKnown: false)
+                _ = tapA2()
+                let session = coordinator.dictationGeneration
+
+                order.forEach(deliver)
+
+                XCTAssertEqual(coordinator.status, status, context)
+                XCTAssertEqual(coordinator.dictationGeneration, session, context)
+                XCTAssertNil(coordinator.pendingColdStartDictation, context)
             }
         }
     }
