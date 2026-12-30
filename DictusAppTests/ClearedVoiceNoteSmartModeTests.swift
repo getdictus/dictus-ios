@@ -142,6 +142,49 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
         XCTAssertEqual(journalFile(), "")
     }
 
+    // MARK: - The result
+
+    /// Clears the history while it writes the summary, or does not.
+    private final class ClearingEngine: PolishEngineProtocol, @unchecked Sendable {
+        let identifier = "clearing"
+        let clear: @MainActor () -> Void
+        init(clear: @escaping @MainActor () -> Void) { self.clear = clear }
+        func polish(raw: String, targetLanguage: SupportedLanguage, task: PolishTask) async throws -> String {
+            await clear()
+            return "On se retrouve demain midi devant la gare avec les billets."
+        }
+    }
+
+    /// The history file could not be written during the clear, so the note is still there when
+    /// its Smart Mode ends.
+    func testARunThatEndsAfterAPartialClearStoresNoResult() async throws {
+        turnHistoryAndProOn()
+        let file = try XCTUnwrap(TranscriptionHistoryStore.defaultFileURL)
+        func setReadable(_ readable: Bool) {
+            try? FileManager.default.setAttributes([.posixPermissions: readable ? 0o600 : 0], ofItemAtPath: file.path)
+        }
+        let service = PolishCoordinator.shared.voiceNoteService
+        defer {
+            setReadable(true)
+            PolishCoordinator.shared.voiceNoteService = service
+        }
+        for clears in [false, true] {
+            let noteID = saveNote(transcript)
+            PolishCoordinator.shared.voiceNoteService = PolishService(sink: PolishMetricsRing(), engine: ClearingEngine {
+                guard clears else { return }
+                setReadable(false)
+                XCTAssertEqual(VoiceNoteProcessor.shared.clearHistory(), .someLeft)
+                setReadable(true)
+            }, now: Date.init)
+
+            let ended = await VoiceNoteProcessor.shared.runSmartMode(noteID: noteID, source: source(), trigger: .open)
+
+            XCTAssertEqual(ended?.attempt.action, .success)
+            let record = try XCTUnwrap(TranscriptionHistoryStore.shared.record(id: noteID), "the note is still there")
+            XCTAssertEqual(record.summary != nil, !clears)
+        }
+    }
+
     // MARK: - The card
 
     private func turnHistoryAndProOn() {

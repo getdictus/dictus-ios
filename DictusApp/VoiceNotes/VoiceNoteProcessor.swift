@@ -444,8 +444,9 @@ final class VoiceNoteProcessor: ObservableObject {
                 trigger: trigger
             )
         }
-        // A degraded outcome hands back the transcript itself: never stored as a result.
-        if run.attempt.action == .success,
+        // A degraded outcome hands back the transcript itself: never stored as a result. Nor is
+        // one from before a clear, when that clear could not delete the note (#1448).
+        if run.attempt.action == .success, !ClearHistory.isFromBeforeAClear(source.clearNumber),
            let summary = run.outcome.text?.trimmingCharacters(in: .whitespacesAndNewlines), !summary.isEmpty {
             storeSummary(summary, modeIdentifier: mode.id, for: noteID)
         }

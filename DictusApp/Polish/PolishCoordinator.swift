@@ -42,7 +42,9 @@ public final class PolishCoordinator {
     /// The cost is a second #315 availability gate in this process. That gate tracks
     /// Apple's background rate limit; this service only runs with DictusApp in front,
     /// so it never sees a background refusal.
-    private let voiceNoteService: PolishService
+    ///
+    /// A `var`, and not private, for the tests only, as `service` is (#1448).
+    var voiceNoteService: PolishService
 
     /// A third service, for voice note modes started with DictusApp in the background
     /// (#627).

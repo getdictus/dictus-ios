@@ -499,7 +499,8 @@ struct VoiceNoteCardView: View {
             summaryState = run.attempt.action == .declined ? .declined : .failed(VoiceNoteCopy.summaryFailed(failure))
             return
         }
-        guard run.attempt.action == .success else {
+        // A result from before a clear was not stored: without this the card would wait for it.
+        guard run.attempt.action == .success, !ClearHistory.isFromBeforeAClear(content.clearNumber) else {
             summaryState = .failed(String(localized: "The summary could not be produced."))
             return
         }
