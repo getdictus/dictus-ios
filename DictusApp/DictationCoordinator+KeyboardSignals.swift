@@ -142,6 +142,25 @@ extension DictationCoordinator {
     /// always active and a start is only parked while it is not.
     static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
 
+    /// What brings the user back to the app they were typing in. A hosted test replaces it: the
+    /// real one would send the test's own app to the background.
+    static var openHostApp: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void = {
+        UIApplication.shared.open($0, options: [:], completionHandler: $1)
+    }
+
+    /// Whether a `dictate` URL starts nothing: it reached DictusApp after its request was over
+    /// (#1393), or while a retry runs, which the return to the host app would take off screen
+    /// (#933). Only the keyboard's recording URL has a request: the widget's has no intent, and
+    /// `prepare` records nothing.
+    func refusesDictateURL(intent: KeyboardDictationIntent?) -> Bool {
+        guard intent == .record else { return false }
+        let isOver = !KeyboardDictationRequest.mayTakeUp(in: defaults)
+        guard isOver || isRetryUnderWay else { return false }
+        PersistentLog.log(.dictationDeferred(
+            reason: "\(isOver ? "keyboard request is over" : "a retry is under way"), dictate URL refused"))
+        return true
+    }
+
     /// Start the dictation the keyboard asked for over the Darwin notification, unless
     /// onboarding is not done and the app is not in the foreground.
     ///
@@ -156,6 +175,11 @@ extension DictationCoordinator {
             appIsActive: appState == .active
         ) else {
             PersistentLog.log(.dictationDeferred(reason: "keyboard start before onboarding with app not active"))
+            return
+        }
+        // iOS can hold the notification until DictusApp resumes, long after the tap (#1393).
+        guard KeyboardDictationRequest.mayTakeUp(in: defaults) else {
+            PersistentLog.log(.dictationDeferred(reason: "keyboard request is over"))
             return
         }
         // This tap's URL can get here before its Darwin notification, which iOS holds while

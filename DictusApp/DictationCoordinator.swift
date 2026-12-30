@@ -83,7 +83,7 @@ class DictationCoordinator: ObservableObject {
     /// Set by `startDictation` and read by `stopDictation`, which is the whole
     /// reason it exists: the two are seconds apart, `stopDictation` is reached
     /// identically from both origins, and the answer decides which process polishes.
-    private var dictationOrigin: DictationOrigin = .app
+    private(set) var dictationOrigin: DictationOrigin = .app
 
     /// The session whose polish DictusApp is waiting for the keyboard to finish
     /// (#361 decision 6), or nil when it is waiting for none.
@@ -643,6 +643,19 @@ class DictationCoordinator: ObservableObject {
     func startDictation(fromURL: Bool = false,
                         allowInactiveStart: Bool = false,
                         origin: DictationOrigin) {
+        // Guard against duplicate calls while actively recording or transcribing.
+        // The predicate moved to DictusCore in #311 so the stranded-cold-start path
+        // can ask the same question before it calls in, instead of restating this
+        // list and drifting from it.
+        // Before everything else (#933): a refused start must change nothing. Below, it would
+        // cancel the polish or the Smart Mode of the dictation under way.
+        guard ColdStartResolutionPolicy.canStartNewDictation(from: status) else {
+            if #available(iOS 14.0, *) {
+                DictusLogger.app.info("Ignoring duplicate startDictation — already \(self.status.rawValue, privacy: .public)")
+            }
+            return
+        }
+
         // Clear previous recording state before starting new recording.
         // WHY here (not in stopDictation): DI tap and lockscreen paths call
         // startDictation directly without going through stopDictation first.
@@ -663,17 +676,6 @@ class DictationCoordinator: ObservableObject {
         PolishCoordinator.shared.cancelInflight()
         polishPrewarmTask?.cancel()
         PersistentLog.log(.statusChanged(from: status.rawValue, to: "clearing-for-new", source: "startDictation-reset"))
-
-        // Guard against duplicate calls while actively recording or transcribing.
-        // The predicate moved to DictusCore in #311 so the stranded-cold-start path
-        // can ask the same question before it calls in, instead of restating this
-        // list and drifting from it.
-        guard ColdStartResolutionPolicy.canStartNewDictation(from: status) else {
-            if #available(iOS 14.0, *) {
-                DictusLogger.app.info("Ignoring duplicate startDictation — already \(self.status.rawValue, privacy: .public)")
-            }
-            return
-        }
 
         // New session supersedes any pending delayed reset (issue #60) and any
         // outstanding work from the previous one (#267).
