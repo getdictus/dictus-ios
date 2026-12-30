@@ -164,12 +164,46 @@ final class KeyboardDictationRequestTests: XCTestCase {
     }
 
     func testACancelWithNoKnownRequestKeepsTheOldRule() {
-        // `reconcileAbandonedDictation` aims at whatever is still recording.
-        tapMic("A1")
-        KeyboardDictationRequest.markCancelled(in: defaults, requestKnown: false)
+        // An id left by an earlier cancel must not stand in for the unknown one.
+        defaults.set("A0", forKey: SharedKeys.cancelledRequestID)
+        tapCancel()
         tapMic("A2")
         XCTAssertNil(KeyboardDictationRequest.cancelledRequestID(in: defaults))
         XCTAssertEqual(appHandlesCancel(status: .idle, live: nil), .honor)
+    }
+
+    func testTheKeyboardGivingUpDoesNotEndTheNextTap() {
+        tapMic("A1")
+        KeyboardDictationRequest.markGivenUp(in: defaults)
+        tapMic("A2")
+        XCTAssertEqual(appHandlesCancel(status: .idle, live: "A2"), .ignore(reason: "superseded cancelled=A1 latest=A2"))
+        XCTAssertEqual(parkedStartResolution(), .retry)
+        // A1 still recording or transcribing is ended, and A2 goes on waiting.
+        XCTAssertEqual(appHandlesCancel(status: .recording, live: "A1"), .honor)
+        XCTAssertEqual(appHandlesCancel(status: .transcribing, live: "A1"), .honor)
+        applyHonouredCancel()
+        XCTAssertEqual(publishedStatuses, [DictationStatus.requested.rawValue])
+    }
+
+    // MARK: - A dictation that serves no keyboard request (#1457)
+
+    func testAnOlderRequestStillCancelsARecordingStartedInTheApp() {
+        // The keyboard only knows A1, long over, when it calls off a recording started in the app.
+        tapMic("A1")
+        tapCancel()
+        tapMic("A2")
+        XCTAssertEqual(appHandlesCancel(status: .recording, live: nil), .honor)
+    }
+
+    func testAnOutOfDateCancelKeepsATranscriptionOrARetryInTheApp() {
+        // A1's cancel comes late or twice, its flag still raised: the text on its way is kept.
+        tapMic("A1")
+        tapCancel()
+        tapMic("A2")
+        for status in [DictationStatus.transcribing, .processing] {
+            XCTAssertEqual(appHandlesCancel(status: status, live: nil),
+                           .ignore(reason: "superseded cancelled=A1 latest=A2"), status.rawValue)
+        }
     }
 
     func testAStaleReadOfEitherIDKeepsTheOldRule() {
