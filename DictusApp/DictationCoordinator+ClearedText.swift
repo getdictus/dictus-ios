@@ -26,7 +26,9 @@ extension DictationCoordinator {
     /// one it could not type. The first before anything can show it.
     func settleKeyboardDictationAtLaunch() {
         sweepTextFromBeforeAClear()
-        if let pending = PendingDictationChannel.current, pending.isExpired() {
+        // One from before a clear is the sweep's: it leaves a long text the time of its polish.
+        if let pending = PendingDictationChannel.current, pending.isExpired(),
+           !ClearHistory.isFromBeforeAClear(pending.clearNumber, in: defaults) {
             PendingDictationChannel.clear()
             PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
         }

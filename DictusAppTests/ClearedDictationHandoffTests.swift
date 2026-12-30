@@ -121,6 +121,38 @@ final class ClearedDictationHandoffTests: XCTestCase {
         }
     }
 
+    /// PR #1449. The polish of a long text may take longer than the 30 s after which a launch drops
+    /// a dictation a keyboard never finished: the clear left it that time, and so does the launch.
+    func testARelaunchAfterAClearLeavesALongDictationTheTimeOfItsPolish() throws {
+        let long = String(repeating: "Bonjour à tous. ", count: 100)
+        let delay = PolishTimeBudget.handoffCeiling(forCharacters: long.count)
+        XCTAssertGreaterThan(delay, PendingDictation.recoveryWindow + 10)
+        let cases: [(name: String, age: TimeInterval, clears: Bool, isKept: Bool)] = [
+            ("cleared, still in its delay", PendingDictation.recoveryWindow + 5, true, true),
+            ("cleared, past its delay", delay + 1, true, false),
+            ("not cleared", PendingDictation.recoveryWindow + 5, false, false)
+        ]
+        for (name, age, clears, isKept) in cases {
+            reset()
+            handOff(long)
+            // The clear comes early in the polish and leaves the dictation; the relaunch comes at
+            // `age`. Cleared at that age, one past its delay would be gone before the relaunch.
+            let claimed = try claim(age: 1)
+            if clears { clearHistory() }
+            XCTAssertEqual(PendingDictationChannel.current, claimed, name)
+            let pending = PendingDictation(
+                raw: claimed.raw, policy: policy, recordingDuration: 3, documentIdentifier: "field",
+                claimedAt: SharedInstant.now.date - age, claimedUptime: SharedInstant.now.uptime - age,
+                clearNumber: claimed.clearNumber)
+            PendingDictationChannel.store(pending)
+
+            relaunch()
+
+            XCTAssertEqual(PendingDictationChannel.current, isKept ? pending : nil, name)
+            XCTAssertNil(coordinator.lastResult, name)
+        }
+    }
+
     /// PR #1369, J-5m2. No keyboard took it, and DictusApp died before its timer fired.
     func testARelaunchDeletesAHandOffNoKeyboardTook() async throws {
         for age in [2.0, 10] {

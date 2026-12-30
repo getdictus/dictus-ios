@@ -258,6 +258,30 @@ public struct PendingDictation: Codable, Equatable, Sendable {
         return left > 0 ? left : nil
     }
 
+    /// What a keyboard may still do with the dictation it claimed.
+    public enum ClaimState: Equatable, Sendable {
+        /// Still this keyboard's to type or refuse.
+        case held
+        /// Its record is gone, or a newer dictation's has replaced it: whoever removed it has
+        /// ended this dictation.
+        case gone
+        /// From before a clear, and past the time the clear left it.
+        case overAfterAClear
+    }
+
+    /// Asked before the keyboard types or reports anything: iOS can have suspended it for any
+    /// length of time since the claim, and DictusApp may not have swept yet (#1441). Without a
+    /// clear, a record still there is held whatever its age.
+    ///
+    /// - Parameters:
+    ///   - stored: the record in the App Group now.
+    ///   - clearNumber: `ClearHistory.currentNumber`.
+    public func claimState(stored: PendingDictation?, clearNumber: Int?, now: SharedInstant) -> ClaimState {
+        guard stored == self else { return .gone }
+        guard (self.clearNumber ?? 0) < (clearNumber ?? 0) else { return .held }
+        return timeLeftAfterAClear(now: now) == nil ? .overAfterAClear : .held
+    }
+
     /// What the keyboard's recovery path does with a record it may recover (#391).
     public enum Recovery: Equatable, Sendable {
         /// Type this text: the raw, tailed exactly as the other insertion sites tail it.
@@ -307,6 +331,16 @@ public enum PendingDictationChannel {
         guard let data = try? JSONEncoder().encode(pending) else { return }
         defaults.set(data, forKey: SharedKeys.pendingDictation)
         defaults.synchronize()
+    }
+
+    /// End a claim: say what the keyboard may still do with it, and take its record off the App
+    /// Group. One that is gone leaves the slot alone, which may hold a newer dictation.
+    public static func end(_ pending: PendingDictation, in defaults: UserDefaults = AppGroup.defaults,
+                           now: SharedInstant = .now) -> PendingDictation.ClaimState {
+        let state = pending.claimState(
+            stored: current(in: defaults), clearNumber: ClearHistory.currentNumber(in: defaults), now: now)
+        if state != .gone { clear(in: defaults) }
+        return state
     }
 
     public static func clear(in defaults: UserDefaults = AppGroup.defaults) {

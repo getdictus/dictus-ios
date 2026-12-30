@@ -127,6 +127,52 @@ final class ClearedDictationTests: XCTestCase {
         }
     }
 
+    /// PR #1449. iOS suspends the keyboard, and its timer or its generation comes back late. With
+    /// `.held` it types the text; the slot is what the App Group holds afterwards.
+    func testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear() {
+        let newer = PendingDictation(raw: "acheter du pain", policy: policy, recordingDuration: 3,
+                                     documentIdentifier: "field", claimedAt: start.date + 40,
+                                     claimedUptime: start.uptime + 40, clearNumber: 1)
+        let sweep = { ClearHistory.deleteTextFromBeforeAClear(in: self.defaults, now: self.instant(31)) }
+        let store = { PendingDictationChannel.store(newer, in: self.defaults) }
+        let cases: [(name: String, clears: Bool, before: () -> Void, at: TimeInterval,
+                     state: PendingDictation.ClaimState, slot: PendingDictation?)] = [
+            ("swept by DictusApp", true, { _ = sweep() }, 45, .gone, nil),
+            ("over, not swept yet", true, {}, 31, .overAfterAClear, nil),
+            ("replaced by a newer dictation", true, store, 45, .gone, newer),
+            ("still good after the clear", true, {}, 29, .held, nil),
+            ("no clear", false, {}, 1, .held, nil),
+            ("no clear, an hour old", false, {}, 3_600, .held, nil),
+            ("no clear, withdrawn by DictusApp", false, { PendingDictationChannel.clear(in: self.defaults) }, 45, .gone, nil)
+        ]
+        for (name, clears, before, at, state, slot) in cases {
+            defaults.removePersistentDomain(forName: suite)
+            let pending = claim()
+            if clears { ClearHistory.deleteDictatedText(in: defaults, now: instant(1)) }
+            before()
+
+            XCTAssertEqual(PendingDictationChannel.end(pending, in: defaults, now: instant(at)), state, name)
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), slot, name)
+        }
+    }
+
+    /// The text of such a dictation is offered to paste when only DictusApp withdrew it, and never
+    /// after a clear.
+    func testAWithdrawnDictationIsOfferedOnlyWithoutAClear() {
+        for clears in [false, true] {
+            defaults.removePersistentDomain(forName: suite)
+            let pending = claim()
+            if clears { ClearHistory.deleteDictatedText(in: defaults, now: instant(1)) }
+            PendingDictationChannel.clear(in: defaults)
+            XCTAssertEqual(PendingDictationChannel.end(pending, in: defaults, now: instant(45)), .gone)
+
+            RecoveredTranscriptionChannel.note(.refused(pending.raw), clearNumber: pending.clearNumber, in: defaults)
+
+            XCTAssertEqual(RecoveredTranscriptionChannel.offer(in: defaults, pastes: true), clears ? .none : .paste)
+            XCTAssertEqual(RecoveredTranscriptionChannel.current(in: defaults), clears ? nil : dictated)
+        }
+    }
+
     /// What a keyboard that finds the text does with it. Without the paste pill, one from no
     /// clear is typed whatever its age (#881).
     func testAKeyboardTypesATextFromBeforeTheClearForFiveSecondsOnly() throws {

@@ -21,17 +21,40 @@ public actor PolishMetricsRing: PolishEventSink {
 
     private var pruned = false
 
+    /// The clear number at which the dictation polished in this task was closed, nil while it
+    /// runs. Read when its line is ready: the user can close it during the polish, which goes on.
+    ///
+    /// Task-local for the reason `AppendOnlyPolishEventSink.clearNumber` is.
+    @TaskLocal static var clearNumberWhenClosed: (@MainActor @Sendable () -> Int?)?
+
     public init() {}
 
     // MARK: - PolishEventSink
 
     public func record(_ entry: PolishDebugEntry) async {
         pruneIfNeeded()
-        // A dictation in DictusApp still running at a clear counts as a new one (#1441). A
-        // voice note does not: its run says which number it started under (#1448).
-        let number = AppendOnlyPolishEventSink.clearNumber ?? ClearHistory.currentNumber()
+        // A dictation in DictusApp still running at a clear counts as a new one. One closed
+        // before it does not: its text would be back in the journal (#1441). Nor does a voice
+        // note: its run says which number it started under (#1448).
+        let number: Int?
+        if let started = AppendOnlyPolishEventSink.clearNumber {
+            number = started
+        } else if let closed = Self.clearNumberWhenClosed {
+            number = await Self.number(whenClosed: closed)
+        } else {
+            number = ClearHistory.currentNumber()
+        }
+        // The clear can land since: it closes a retry, whose line was about to be written.
         guard !ClearHistory.isFromBeforeAClear(number) else { return }
         PolishEventStore.append(entry.numbered(number))
+    }
+
+    /// The number a line carries: the one its dictation was closed at, or the current one while it
+    /// runs. Both are read at once on the main actor, where a clear moves the number.
+    @MainActor
+    private static func number(whenClosed: @MainActor () -> Int?) -> Int? {
+        let current = ClearHistory.currentNumber()
+        return whenClosed() ?? current
     }
 
     // MARK: - Debug screen
