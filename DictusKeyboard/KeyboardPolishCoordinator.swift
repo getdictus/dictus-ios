@@ -218,7 +218,8 @@ final class KeyboardPolishCoordinator {
             PersistentLog.log(.polishHandoff(step: "recovered", outcome: "expired", chars: pending.raw.count))
             return
         }
-        PendingDictationChannel.clear()
+        // `mayRecover` reads the clock only: set back after a clear, it takes an old text for a new one.
+        guard endClaim(pending) else { return }
 
         // The third insertion site, and the one that used to skip the rule the other
         // two enforce (#391). A pending record carrying an armed mode is a dictation
@@ -302,17 +303,7 @@ final class KeyboardPolishCoordinator {
         // Or the record went while nothing replaced it: the recovery path typed the
         // raw, or DictusApp's launch sweep found it expired. Either way the dictation
         // has already been concluded by whoever cleared it, including the Darwin post.
-        guard PendingDictationChannel.current == pending else {
-            PersistentLog.log(.polishInsertionRefused(reason: "record-gone", ageMs: pending.ageMs))
-            KeyboardState.shared.endLocalProcessingStage()
-            // Withdrawn by DictusApp's hand-off timer or its launch sweep, the raw
-            // is in its history and on its card, and nothing here said so (#933,
-            // #942's third hypothesis). Point at it with the #860 banner.
-            RecoveredTranscriptionChannel.note(.refused(pending.raw), clearNumber: pending.clearNumber)
-            KeyboardState.shared.refreshRecoveredTranscription()
-            return
-        }
-        PendingDictationChannel.clear()
+        guard endClaim(pending) else { return }
 
         let current = KeyboardState.shared.currentDocumentIdentifier
         let attached = KeyboardState.shared.keyboardIsAttached
@@ -685,7 +676,9 @@ final class KeyboardPolishCoordinator {
         service.cancelInflight()
         activePolish = nil
         stageWatchdog = nil
-        PendingDictationChannel.clear()
+        // This timer can fire long after its time: iOS suspends the keyboard, and DictusApp may
+        // have ended the dictation since, or the history been cleared (#1441).
+        guard endClaim(pending) else { return }
         // The generation was cancelled a line above, but the raw is still here, and
         // ending on nothing threw the user's words away in silence (#933, #942's
         // second hypothesis). A Normal dictation types its raw, exactly as the
@@ -701,6 +694,23 @@ final class KeyboardPolishCoordinator {
         } else {
             finish(reporting: pending.raw, inserting: nil, clearNumber: pending.clearNumber)
         }
+    }
+
+    /// Take the record of a dictation that ends here off the App Group. False when it is no
+    /// longer this keyboard's to type or report: nothing is typed then, and the stage goes.
+    private func endClaim(_ pending: PendingDictation) -> Bool {
+        let state = PendingDictationChannel.end(pending)
+        guard state != .held else { return true }
+        PersistentLog.log(.polishInsertionRefused(
+            reason: state == .gone ? "record-gone" : "cleared-expired", ageMs: pending.ageMs))
+        KeyboardState.shared.endLocalProcessingStage()
+        // Withdrawn by DictusApp's hand-off timer or its launch sweep, the raw
+        // is in its history and on its card, and nothing here said so (#933,
+        // #942's third hypothesis). Point at it with the #860 banner. A text from
+        // before "Clear history" is not kept: `note` drops it.
+        RecoveredTranscriptionChannel.note(.refused(pending.raw), clearNumber: pending.clearNumber)
+        KeyboardState.shared.refreshRecoveredTranscription()
+        return false
     }
 
     /// Tell DictusApp the dictation is over for display purposes, without touching the
