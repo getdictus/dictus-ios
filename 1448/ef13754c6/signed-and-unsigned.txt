@@ -1,0 +1,29 @@
+Head ef13754c6b7d4b769b2a42ff7bd9ea210e866ba9, on #1449 at f479a2a8a. 2026-12-30, Xcode 27.3, iPhone 17 simulator, iOS 27.2, a new simulator for each run.
+Since 10d0bad9f only PRIVACY.md and two test files have changed. Totals only.
+
+Job 52758822604 on 10d0bad9f: 12 tests failed (30 failures), all in the two classes below.
+The job tests an unsigned app: CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=""
+Same commit, same options, on the Mac: the same 12 tests, the same 30 failures. The app has no App Group container.
+
+ClearedVoiceNoteSmartModeTests and ClearHistoryRowTests    passed  failed  skipped
+  signed                                                      12       0        0
+  unsigned, before (10d0bad9f and PRIVACY.md)                  0      12        0
+  unsigned, after                                              0       0       12
+Whole app suite, unsigned, options of the job               339       0       18   (357 tests, 2 expected failures, Mac load 7.94 at the start)
+swiftlint lint --strict: 0
+
+Skipped without a container, "no App Group container"
+  ClearHistoryRowTests testTheRowComesBackHoweverLongThePageHasBeenUp
+  ClearHistoryRowTests testTheRowIsNotLookedAtInTheBackground
+  ClearedVoiceNoteSmartModeTests testACardOnScreenThatSkipsItsModeWritesUnderTheCurrentNumber
+  ClearedVoiceNoteSmartModeTests testAClearBetweenTheCheckAndTheWriteLeavesNoLine
+  ClearedVoiceNoteSmartModeTests testAModeTheCardSkipsLeavesNothingAfterTheClear
+  ClearedVoiceNoteSmartModeTests testARunThatEndsAfterAPartialClearStoresNoResult
+  ClearedVoiceNoteSmartModeTests testARunThatEndsAfterTheClearLeavesNothingInTheJournal
+  ClearedVoiceNoteSmartModeTests testARunWritesTheTranscriptUnderTheCurrentNumber
+  ClearedVoiceNoteSmartModeTests testASecondRunOnATranscriptReadBeforeTheClearLeavesNothingEither
+  ClearedVoiceNoteSmartModeTests testASkippedModeLeavesNothingAfterTheClear
+  ClearedVoiceNoteSmartModeTests testEveryClearIsSignalledToTheKeyboard
+  ClearedVoiceNoteSmartModeTests testTryAgainTouchedJustBeforeTheClearLeavesNothingInTheJournal
+
+The 6 others skipped in the whole suite are the 6 the job already skipped.
