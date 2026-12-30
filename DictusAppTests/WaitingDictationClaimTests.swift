@@ -199,6 +199,31 @@ final class WaitingDictationClaimTests: XCTestCase {
         XCTAssertEqual(keyboard.recoveredTranscriptionOffer, .paste)
     }
 
+    /// DictusApp stops waiting before any keyboard came. The text is fresh, so only the
+    /// withdrawal keeps the next keyboard from typing it.
+    func testATextDictusAppStoppedWaitingForIsKeptAndNeverTypedWithThePasteSettingOff() async throws {
+        defaults.set(false, forKey: SharedKeys.keyboardPasteTranscription)
+        let coordinator = DictationCoordinator.shared
+        addTeardownBlock { @MainActor in
+            coordinator.endPolishHandoff(abandonedAs: nil)
+            coordinator.lastResult = nil
+        }
+        leaveADictationWaiting()
+        coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: raw)
+
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+
+        XCTAssertNil(UnclaimedHandoff.waitingRaw(in: defaults), "a keyboard can still take it")
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(), raw)
+
+        let controller = open()
+        keyboard.receiveTranscriptionReady()
+        // An empty hand-off is read again 100 ms later.
+        try await Task.sleep(for: .milliseconds(200))
+        await settle()
+        assertKeptForTheBanner(controller, "withdrawn")
+    }
+
     // MARK: - The guard still refuses
 
     func testAnotherFieldGetsNothingAndTheTextIsKept() async {
