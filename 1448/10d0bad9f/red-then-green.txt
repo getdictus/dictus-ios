@@ -1,0 +1,20 @@
+Two tests, played on the behaviour of f6ca71056 (plus one test seam: the voice note polish service can be
+replaced), then on 10d0bad9f. All texts are invented.
+
+RED, 2026-12-30
+
+DictusCore, ClearHistoryVoiceNoteTests testAHistoryThatCannotBeReadKeepsTheRowUntilASecondClear: failed
+  :317 XCTAssertTrue failed - asked to clear again, with no way to
+  :318 XCTAssertTrue failed - after a relaunch
+  :321 XCTAssertTrue failed - the note can be read again
+  Executed 38 tests, with 3 failures (0 unexpected)
+
+App, ClearedVoiceNoteSmartModeTests testARunThatEndsAfterAPartialClearStoresNoResult: failed (0.224 s)
+  :184 XCTAssertEqual failed: ("true") is not equal to ("false")
+       the summary was stored in the note the clear could not delete
+  Executed 10 tests, with 1 failure (0 unexpected)   iPhone 17 simulator, iOS 27.2
+
+GREEN on 10d0bad9f
+
+testAHistoryThatCannotBeReadKeepsTheRowUntilASecondClear    passed
+testARunThatEndsAfterAPartialClearStoresNoResult            passed
