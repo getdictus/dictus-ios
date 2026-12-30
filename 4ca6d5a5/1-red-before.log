@@ -1,0 +1,14 @@
+** TEST BUILD SUCCEEDED **
+MEASURE layout: alert shown +5.016070008277893, next queued +6.0010809898376465, next shown +6.007244944572449, between the two contents 0.9911749362945557
+HandoffIslandHoldLiveActivityTests.swift:454: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnAlertSentAtOnceKeepsItsLayoutAfterALongQueueWait] : XCTAssertGreaterThanOrEqual failed: ("6.0010809898376465") is less than ("10.75") - the layout was cleared early
+MEASURE window: alert shown +5.004065990447998, next queued +4.010784029960632, next shown +5.009577989578247, between the two contents 0.0055119991302490234
+HandoffIslandHoldLiveActivityTests.swift:439: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnAlertSentAtOnceKeepsItsWindowAfterALongQueueWait] : XCTAssertGreaterThanOrEqual failed: ("4.010784029960632") is less than ("8.75") - the update went out right behind the alert
+MEASURE window: alert shown +0.002472996711730957, next queued +4.003178954124451, next shown +5.019062042236328, between the two contents 5.016589045524597
+HandoffIslandHoldLiveActivityTests.swift:439: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnAlertSentAtOnceKeepsItsWindowAfterItsSlowWrite] : XCTAssertGreaterThanOrEqual failed: ("4.003178954124451") is less than ("8.75") - the update went out right behind the alert
+HandoffIslandHoldLiveActivityTests.swift:472: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForLateInTheQueueWaitIsHeld] : XCTAssertEqual failed: ("["content", "alert", "content"]") is not equal to ("["content", "alert", "held"]")
+HandoffIslandHoldLiveActivityTests.swift:474: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForLateInTheQueueWaitIsHeld] : XCTAssertGreaterThanOrEqual failed: ("-0.0002180337905883789") is less than ("3.75") - the update went out right behind the alert
+HandoffIslandHoldLiveActivityTests.swift:582: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedAlertDoesNotBringBackARingThatRanOut] : XCTAssertFalse failed - the alert brought back the ring that ran out
+HandoffIslandHoldLiveActivityTests.swift:518: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAReplacedAlertLeavesTheWindowToTheNewerOne] : XCTAssertGreaterThanOrEqual failed: ("-0.00040602684020996094") is less than ("3.75") - the update went out right behind the second alert
+HandoffIslandHoldLiveActivityTests.swift:521: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAReplacedAlertLeavesTheWindowToTheNewerOne] : XCTAssertEqual failed: ("["content", "alert", "alert", "content", "content"]") is not equal to ("["content", "alert", "alert", "held", "content"]") - a window stayed open
+	 Executed 9 tests, with 8 failures (0 unexpected) in 45.139 (45.143) seconds
+	 Executed 9 tests, with 8 failures (0 unexpected) in 45.139 (45.144) seconds

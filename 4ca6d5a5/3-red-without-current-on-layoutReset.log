@@ -1,0 +1,3 @@
+** TEST BUILD SUCCEEDED **
+HandoffIslandHoldLiveActivityTests.swift:636: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheLayoutResetShowsTheRingOfItsSend] : XCTAssertEqual failed: ("Optional([DictusCore.VoiceNoteSegment.ready])") is not equal to ("Optional([DictusCore.VoiceNoteSegment.ready, DictusCore.VoiceNoteSegment.ready])") - the layout reset showed an older ring
+	 Executed 2 tests, with 1 failure (0 unexpected) in 10.608 (10.611) seconds

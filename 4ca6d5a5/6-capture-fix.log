@@ -1,0 +1,3 @@
+** TEST BUILD SUCCEEDED **
+MEASURE capture: alert shown +5.058765888214111, next queued +9.055048942565918, next shown +9.057331919670105, between the two contents 3.9985660314559937
+** TEST EXECUTE SUCCEEDED **

@@ -1,0 +1,4 @@
+** TEST BUILD SUCCEEDED **
+HandoffIslandHoldLiveActivityTests.swift:614: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheHeldUpdateShowsTheRingOfItsSend] : XCTAssertEqual failed: ("Optional([DictusCore.VoiceNoteSegment.ready, DictusCore.VoiceNoteSegment.pending])") is not equal to ("Optional([DictusCore.VoiceNoteSegment.ready, DictusCore.VoiceNoteSegment.ready])") - the held update showed an older ring
+	 Executed 2 tests, with 1 failure (0 unexpected) in 10.881 (10.883) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 10.881 (10.884) seconds

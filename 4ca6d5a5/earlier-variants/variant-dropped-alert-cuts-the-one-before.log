@@ -1,0 +1,2 @@
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:538: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedAlertDoesNotCutTheOneBeforeItShort] : XCTAssertGreaterThanOrEqual failed: ("0.010172009468078613") is less than ("3.75") - the first alert was cut short
+** TEST EXECUTE FAILED **

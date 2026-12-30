@@ -1,0 +1,7 @@
+** TEST BUILD SUCCEEDED **
+MEASURE layout: alert shown +5.006394028663635, next queued +11.020210981369019, next shown +11.032750964164734, between the two contents 6.026356935501099
+MEASURE window: alert shown +5.020648956298828, next queued +9.019043922424316, next shown +9.024286985397339, between the two contents 4.003638029098511
+MEASURE window: alert shown +0.002595067024230957, next queued +9.045594096183777, next shown +9.055700063705444, between the two contents 9.053104996681213
+	 Executed 11 tests, with 0 failures (0 unexpected) in 62.257 (62.262) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 62.257 (62.263) seconds
+** TEST EXECUTE SUCCEEDED **
