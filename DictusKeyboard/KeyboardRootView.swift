@@ -548,7 +548,7 @@ struct KeyboardRootView: View {
             // identified, and the keyboard is on screen, so the user is here to
             // receive the text. Returns immediately when there is nothing pending,
             // which is every ordinary appearance.
-            KeyboardPolishCoordinator.shared.recoverPendingIfNeeded()
+            state.claimWaitingDictation()
 
             syncWaveformDriver()
         }

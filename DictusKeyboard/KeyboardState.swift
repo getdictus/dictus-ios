@@ -429,7 +429,7 @@ class KeyboardState: ObservableObject {
         ) { [weak self] in
             DispatchQueue.main.async {
                 self?.logProbe("receivedDarwinTranscriptionReady")
-                self?.handleTranscriptionReady()
+                self?.receiveTranscriptionReady()
             }
         }
 
@@ -830,7 +830,9 @@ class KeyboardState: ObservableObject {
     /// Phase 3 behavior: instead of displaying transcription in a banner,
     /// insert it directly into the text field via textDocumentProxy.insertText().
     /// This matches the standard iOS dictation UX — user speaks, text appears at cursor.
-    private func handleTranscriptionReady() {
+    ///
+    /// Called through `receiveTranscriptionReady`, in another file, hence not `private` (#1458).
+    func handleTranscriptionReady() {
         logProbe("handleTranscriptionReady", details: sessionDetails())
         refreshFromDefaults()
 

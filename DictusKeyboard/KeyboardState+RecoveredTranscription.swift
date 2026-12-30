@@ -1,5 +1,5 @@
 // DictusKeyboard/KeyboardState+RecoveredTranscription.swift
-// Clearing the waiting dictation text, and pasting it from the pill (#860, #881).
+// Taking, clearing and pasting a dictation text that waits for the keyboard (#860, #881, #1458).
 
 import Foundation
 import DictusCore
@@ -8,6 +8,22 @@ import DictusCore
 /// they need no access to the `private(set)` offer, and the pill's expiry timer. In their
 /// own file because `KeyboardState.swift` is at the `file_length` budget.
 extension KeyboardState {
+
+    /// Take the dictation that waited for a keyboard, if there is one.
+    @MainActor
+    func claimWaitingDictation() {
+        KeyboardPolishCoordinator.shared.recoverPendingIfNeeded()
+    }
+
+    /// Whether a keyboard of this process has been on screen, set by `claimWaitingDictation`.
+    /// Static for the reason `recoveredTranscriptionExpiry` gives. Not `private`, so a hosted
+    /// test can play a new process.
+    static var hasBeenOnScreen = false
+
+    /// `transcriptionReady` arrived: type the text DictusApp has just written.
+    func receiveTranscriptionReady() {
+        handleTranscriptionReady()
+    }
 
     /// A new dictation is the user moving on: the banner describes the previous one.
     /// DictusApp clears it too, in `startDictation`, for dictations started in the app.
