@@ -1,0 +1,114 @@
+Run on 382ae16baee492e16467de0e3ff4cf25f334d0ba; the pushed head 080d129e9bf1fa97198ec4666135d32d8fdbed51 differs from it by PRIVACY.md only.
+iPhone 17 simulator, iOS 27.2, Debug. One line per suite; tests that passed are not listed.
+Test Suite 'AccentFollowsProTests' passed at 2026-12-30 09:02:58.825.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.430 (1.433) seconds
+Test Suite 'AudioInputPortNameTests' passed at 2026-12-30 09:02:59.939.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 1.104 (1.113) seconds
+Test Suite 'ClearedDictationHandoffTests' passed at 2026-12-30 09:03:07.019.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 7.075 (7.080) seconds
+Test Suite 'DictationFailureLogTests' passed at 2026-12-30 09:03:07.142.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.121 (0.123) seconds
+DictusAppTests/ExpiredMicRequestTests.swift:296: warning: -[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ExpiredMicRequestTests.swift:322: warning: -[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ExpiredMicRequestTests.swift:491: warning: -[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsInTheBackgroundDespiteAnOldKeyboardRequest] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ExpiredMicRequestTests.swift:491: warning: -[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ExpiredMicRequestTests.swift:322: warning: -[DictusAppTests.ExpiredMicRequestTests testASlowColdStartStillRuns] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ExpiredMicRequestTests.swift:322: warning: -[DictusAppTests.ExpiredMicRequestTests testAStartWhoseRequestIsOverIsDroppedAndGivesTheAudioSessionBack] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'ExpiredMicRequestTests' passed at 2026-12-30 09:03:24.906.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 17.753 (17.764) seconds
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testADictationAfterAClearIsInTheJournalWhenTheClosedOneEndsLast] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testADictationClosedBeforeAClearWritesNothingInTheJournal] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringThePolishOrTheSmartModeChangesNothing] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:436: -[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio] : Test skipped - this device runs Smart Modes by itself
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.226 seconds).
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testASmartModeThatGivesNoTextKeepsTheAudio] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testCancellingASmartModeKeepsNothing] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesTheDictationUnderWayInTheApp] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryMakesTheRetryUnderWayLapse] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 09:05:27.000.
+	 Executed 54 tests, with 1 test skipped and 0 failures (0 unexpected) in 122.074 (122.094) seconds
+DictusAppTests/FailedWarmInferenceTests.swift:252: warning: -[DictusAppTests.FailedWarmInferenceTests testCallersDuringAndAfterTheInferenceStartNoOtherLoadOrInference] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'FailedWarmInferenceTests' passed at 2026-12-30 09:05:27.846.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.843 (0.845) seconds
+Test Suite 'GlassCloseLabelTests' passed at 2026-12-30 09:05:27.888.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.042 (0.043) seconds
+Test Suite 'HandoffIslandHoldLiveActivityTests' passed at 2026-12-30 09:09:05.267.
+	 Executed 45 tests, with 0 failures (0 unexpected) in 217.351 (217.379) seconds
+Test Suite 'HistoryColumnDetailTests' passed at 2026-12-30 09:09:09.249.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 3.978 (3.981) seconds
+DictusAppTests/HomeCompactLayoutTests.swift:59: warning: -[DictusAppTests.HomeCompactLayoutTests testTheLastTranscriptionKeepsItsHeightWhateverItsLength] : Accessing State<Bool>'s value without being installed on a View. This will create a new Bool instance each time.
+Test Suite 'HomeCompactLayoutTests' passed at 2026-12-30 09:09:09.335.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.084 (0.086) seconds
+Test Suite 'IPadCommandsTests' passed at 2026-12-30 09:09:09.340.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+DictusAppTests/KeyGridWidthTests.swift:493: -[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven] : Test skipped - this simulator leaves no gap between the keys here: run it on an iPad mini
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.030 seconds).
+DictusAppTests/KeyGridWidthTests.swift:184: -[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows] : Test skipped - only the 13-inch iPad draws it
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+Test Suite 'KeyGridWidthTests' passed at 2026-12-30 09:09:37.900.
+	 Executed 53 tests, with 2 tests skipped and 0 failures (0 unexpected) in 28.541 (28.560) seconds
+DictusAppTests/KeyboardPreparationLoadTests.swift:199: warning: -[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAfterTheForegroundLoadLeavesTheModelReady] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'KeyboardPreparationLoadTests' passed at 2026-12-30 09:10:00.594.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 22.684 (22.694) seconds
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testA1EndsOnceWhenItsCancelArrivesAfterwards] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testAfterTheKeyboardGaveUpNothingIsRefusedForGood] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testARefusedTapCalledOffStartsNothing] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:97: warning: -[DictusAppTests.LateKeyboardCancelTests testTheCancelOfA1DoesNotEndA2] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrder] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'LateKeyboardCancelTests' passed at 2026-12-30 09:10:09.681.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 9.083 (9.086) seconds
+Test Suite 'MediaServicesResetEndingTests' passed at 2026-12-30 09:10:09.947.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.265 (0.266) seconds
+DictusAppTests/MicTapDuringReleaseTests.swift:63: warning: -[DictusAppTests.MicTapDuringReleaseTests testACancelJustAfterTheDecisionStillEndsOnIdle] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/MicTapDuringReleaseTests.swift:63: warning: -[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/MicTapDuringReleaseTests.swift:63: warning: -[DictusAppTests.MicTapDuringReleaseTests testAnIdleTheKeyboardWritesAfterTheDecisionStands] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/MicTapDuringReleaseTests.swift:63: warning: -[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/MicTapDuringReleaseTests.swift:63: warning: -[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/MicTapDuringReleaseTests.swift:63: warning: -[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'MicTapDuringReleaseTests' passed at 2026-12-30 09:10:11.874.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.925 (1.927) seconds
+Test Suite 'ModelComparisonPresentationTests' passed at 2026-12-30 09:10:11.876.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ModelGridLayoutTests' passed at 2026-12-30 09:10:11.910.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.032 (0.033) seconds
+Test Suite 'OnboardingLayoutTests' passed at 2026-12-30 09:10:11.919.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.004 (0.009) seconds
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:47: warning: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:47: warning: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testANewerTapWrittenBeforeTheActivationGetsTheOneDictation] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:47: warning: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:47: warning: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:47: warning: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'ParkedStartAfterIdleReleaseTests' passed at 2026-12-30 09:10:13.270.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.349 (1.351) seconds
+Test Suite 'PaywallPlanRowTests' passed at 2026-12-30 09:10:13.302.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.030 (0.031) seconds
+Test Suite 'PolishHandoffDisplayConcludedTests' passed at 2026-12-30 09:10:13.374.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.069 (0.072) seconds
+Test Suite 'RefusedInsertionLiveActivityTests' passed at 2026-12-30 09:10:13.380.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+ScreenWaitTests.swift:34: Expected failure in -[DictusAppTests.ScreenWaitTests testSlowLooksEndAtTheTimeLimitWithTheStepAndTheLooks]: failed - timed out: the slow step (5 looks in 1,2 s, 1,2 s since the test's first wait)Reason: (The wait must fail with its step.)
+ScreenWaitTests.swift:34: Expected failure in -[DictusAppTests.ScreenWaitTests testTheStepsOfOneTestShareTheLimit]: failed - timed out: the next step (1 looks in 0,0 s, 1,0 s since the test's first wait)Reason: (The wait must fail with its step.)
+Test Suite 'ScreenWaitTests' passed at 2026-12-30 09:10:15.617.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.235 (2.236) seconds
+Test Suite 'SmartModeFailureCleanupTests' passed at 2026-12-30 09:10:15.655.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.037 (0.038) seconds
+Test Suite 'StuckStageEndingTests' passed at 2026-12-30 09:10:15.676.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.020 (0.020) seconds
+Test Suite 'SubscriptionForegroundRefreshTests' passed at 2026-12-30 09:10:16.210.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.534 (0.534) seconds
+Test Suite 'SubscriptionRefundRevocationTests' passed at 2026-12-30 09:10:16.727.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.516 (0.517) seconds
+Test Suite 'UnitTestHostGuardTests' passed at 2026-12-30 09:10:16.730.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'VoiceNoteLinkBehindOverlayTests' passed at 2026-12-30 09:10:27.742.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 11.009 (11.012) seconds
+Test Suite 'WhatsNewViewTests' passed at 2026-12-30 09:10:27.757.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'WordBoundaryStaleSuggestionsTests' passed at 2026-12-30 09:10:27.943.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.183 (0.185) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-30 09:10:27.943.
+	 Executed 345 tests, with 3 tests skipped and 0 failures (0 unexpected) in 450.395 (450.551) seconds
+Test Suite 'All tests' passed at 2026-12-30 09:10:27.943.
+	 Executed 345 tests, with 3 tests skipped and 0 failures (0 unexpected) in 450.395 (450.553) seconds
+** TEST SUCCEEDED **

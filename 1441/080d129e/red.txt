@@ -1,0 +1,13 @@
+The new test without the fix of 382ae16b. Invented sentence.
+DictusAppTests/FailedRecordingRetryTests.swift:643: warning: -[DictusAppTests.FailedRecordingRetryTests testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:1508: error: -[DictusAppTests.FailedRecordingRetryTests testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal] : XCTAssertEqual failed: ("["Bonjour à tous."]") is not equal to ("[]")
+DictusAppTests/FailedRecordingRetryTests.swift:1509: error: -[DictusAppTests.FailedRecordingRetryTests testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal] : XCTAssertEqual failed: ("338") is not equal to ("0") - nothing in the file
+DictusAppTests/FailedRecordingRetryTests.swift:1512: error: -[DictusAppTests.FailedRecordingRetryTests testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal] : XCTAssertEqual failed: ("338") is not equal to ("0") - nor from its own polish
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal]' failed (4.210 seconds).
+Test Suite 'FailedRecordingRetryTests' failed at 2026-12-30 08:57:14.853.
+	 Executed 1 test, with 3 failures (0 unexpected) in 4.210 (4.211) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-30 08:57:14.853.
+	 Executed 1 test, with 3 failures (0 unexpected) in 4.210 (4.212) seconds
+Test Suite 'Selected tests' failed at 2026-12-30 08:57:14.853.
+	 Executed 1 test, with 3 failures (0 unexpected) in 4.210 (4.212) seconds
+** TEST FAILED **

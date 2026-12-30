@@ -2,9 +2,25 @@
 
 "Clear history" deletes the dictated text shared with the keyboard.
 
-## Pushed head `921e0870` (contains `develop` at `130ba1ad4`)
+## Pushed head `080d129e` (contains `develop` at `130ba1ad4`)
 
-The app tests ran on `16e07489f`. The pushed head differs from it by `PRIVACY.md` only, which no target and no test reads. DictusCore, Release and SwiftLint ran on the pushed head.
+The app tests ran on `382ae16b`. The pushed head differs from it by `PRIVACY.md` only (2 lines), which no target and no test reads. DictusCore, Release and SwiftLint ran on the pushed head.
+
+| Run | Result |
+|---|---|
+| [ClearedDictationHandoffTests, FailedRecordingRetryTests, LateKeyboardCancelTests](080d129e/classes.txt) | 73 tests: 72 passed, 0 failed, 1 skipped |
+| [All app tests](080d129e/app-full.txt), iPhone 17 simulator, iOS 27.2 | 345 tests: 342 passed (2 of them hold an expected failure), 0 failed, 3 skipped |
+| [DictusCore](080d129e/core.txt) | 5616 tests: 5607 passed, 0 failed, 9 skipped |
+| [Release build](080d129e/release.txt), iOS Simulator | succeeded |
+| [SwiftLint strict](080d129e/swiftlint.txt) | 0 violations |
+
+`testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal` [fails](080d129e/red.txt) without the fix of `382ae16b` and [passes](080d129e/green.txt) with it.
+
+No new video: those below were not made again on this head.
+
+## Earlier head `921e0870` (contains `develop` at `130ba1ad4`)
+
+The app tests ran on `16e07489f`. That head differs from it by `PRIVACY.md` only, which no target and no test reads. DictusCore, Release and SwiftLint ran on `921e0870`.
 
 | Run | Result |
 |---|---|
@@ -23,7 +39,7 @@ Five tests are new since `13b798d4`. Without the fixes [4 of them fail](921e0870
 | iPhone 17 | [video](921e0870/before-iphone-x-then-clear.mp4): the text is written in the journal after the clear | [video](921e0870/after-iphone-x-then-clear.mp4): the journal stays at 0 bytes, the next retry works |
 | iPad Pro 13-inch | [video](921e0870/before-ipad-sidebar.mp4): the same, and while the retry runs its screen covers the sidebar | [video](921e0870/after-ipad-x-then-clear.mp4): the journal stays at 0 bytes |
 
-The retry was slowed down on purpose by a local change, never committed. The journal is a file: its size was read beside the videos and does not show in them. VoiceOver and the iPad keyboard shortcuts were not tried.
+The "after" videos were made on `0aac0455d`, whose app code is the same as that of `921e0870`. The retry was slowed down on purpose by a local change, never committed. The journal is a file: its size was read beside the videos and does not show in them. VoiceOver and the iPad keyboard shortcuts were not tried.
 
 ## Earlier head `13b798d4`
 

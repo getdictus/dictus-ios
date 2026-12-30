@@ -1,0 +1,9 @@
+The same test with the fix.
+DictusAppTests/FailedRecordingRetryTests.swift:643: warning: -[DictusAppTests.FailedRecordingRetryTests testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 08:58:13.921.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.440 (3.442) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-30 08:58:13.921.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.440 (3.442) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 08:58:13.922.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.440 (3.443) seconds
+** TEST SUCCEEDED **
