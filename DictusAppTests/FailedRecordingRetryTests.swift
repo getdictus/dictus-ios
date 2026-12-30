@@ -1489,6 +1489,7 @@ final class FailedRecordingRetryTests: XCTestCase {
     func testADictationClosedBeforeAClearWritesNothingInTheJournal() async throws {
         try await prepareForAClear()
         let journal = try journalFile()
+        AppGroup.defaults.removeObject(forKey: SharedKeys.clearNumber)
         for clears in [false, true] {
             let polish = waitingPolishWithJournal()
             try await dictateInApp(armed: nil)
@@ -1501,7 +1502,12 @@ final class FailedRecordingRetryTests: XCTestCase {
             XCTAssertEqual(coordinator.status, .idle)
             XCTAssertNil(coordinator.lastResult)
             XCTAssertEqual(journalled().count, clears ? 0 : 1, "clears: \(clears)")
-            if clears { XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nothing in the file") }
+            let file = try String(contentsOf: journal, encoding: .utf8)
+            if clears {
+                XCTAssertEqual(file, "", "nothing in the file")
+            } else {
+                XCTAssertFalse(file.contains("clearNumber"), "never cleared: the line is the one of before")
+            }
         }
     }
 

@@ -135,8 +135,16 @@ final class ClearedDictationHandoffTests: XCTestCase {
         for (name, age, clears, isKept) in cases {
             reset()
             handOff(long)
-            let pending = try claim(age: age)
+            // The clear comes early in the polish and leaves the dictation; the relaunch comes at
+            // `age`. Cleared at that age, one past its delay would be gone before the relaunch.
+            let claimed = try claim(age: 1)
             if clears { clearHistory() }
+            XCTAssertEqual(PendingDictationChannel.current, claimed, name)
+            let pending = PendingDictation(
+                raw: claimed.raw, policy: policy, recordingDuration: 3, documentIdentifier: "field",
+                claimedAt: SharedInstant.now.date - age, claimedUptime: SharedInstant.now.uptime - age,
+                clearNumber: claimed.clearNumber)
+            PendingDictationChannel.store(pending)
 
             relaunch()
 
