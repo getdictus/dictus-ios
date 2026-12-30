@@ -27,6 +27,12 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
         PolishEventStore.clear()
     }
 
+    /// Unsigned builds, such as CI's, have no App Group container: no journal, no history file and
+    /// no voice note folder, so nothing here to check.
+    private func requireContainer() throws {
+        guard AppGroup.containerURL != nil else { throw XCTSkip("no App Group container") }
+    }
+
     private func source() -> VoiceNoteProcessor.SmartModeSource {
         .init(transcript: transcript, language: "fr", engine: .parakeet, durationSeconds: 30,
               clearNumber: ClearHistory.currentNumber() ?? 0)
@@ -49,6 +55,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     /// Without a clear since, the line is the one written before #1448: the transcript, under
     /// the current number, which is absent when nothing was ever cleared.
     func testARunWritesTheTranscriptUnderTheCurrentNumber() async throws {
+        try requireContainer()
         for number in [nil, 3] {
             AppGroup.defaults.set(number, forKey: SharedKeys.clearNumber)
             for trigger in [VoiceNoteSmartModeTrigger.open, .background] {
@@ -62,6 +69,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
 
     /// From the card and from the queue, right after the transcription.
     func testARunThatEndsAfterTheClearLeavesNothingInTheJournal() async throws {
+        try requireContainer()
         for trigger in [VoiceNoteSmartModeTrigger.open, .background] {
             let running = Task { await run(nil, trigger) }
             await Task.yield()
@@ -77,6 +85,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     /// The card runs the mode a second time when Apple refused the first: same transcript, read
     /// before the clear.
     func testASecondRunOnATranscriptReadBeforeTheClearLeavesNothingEither() async throws {
+        try requireContainer()
         let read = source()
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
         await run(read)
@@ -86,6 +95,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     /// The clear comes between the check of `PolishMetricsRing` and its write, which waits its
     /// turn on the file.
     func testAClearBetweenTheCheckAndTheWriteLeavesNoLine() async throws {
+        try requireContainer()
         let ring = PolishMetricsRing()
         let journalURL = try XCTUnwrap(PolishEventStore.fileURL)
         // Its first read is done, or the line would wait there, before the check.
@@ -115,6 +125,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     /// A reader open on a note the keyboard no longer holds hears of the clear too, once the
     /// number has moved.
     func testEveryClearIsSignalledToTheKeyboard() async throws {
+        try requireContainer()
         XCTAssertEqual(VoiceNoteKeyboardDeliveryStore.appGroup?.allDeliveries(), [])
         let before = ClearHistory.currentNumber() ?? 0
         let signalled = expectation(description: "voiceNoteResultReady")
@@ -132,6 +143,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
 
     /// The line a note too short for its mode leaves holds its transcript too.
     func testASkippedModeLeavesNothingAfterTheClear() async throws {
+        try requireContainer()
         let mode = try XCTUnwrap(VoiceNoteSettings.load().mode.smartMode)
         let number = ClearHistory.currentNumber() ?? 0
         await PolishCoordinator.shared.recordSkippedForLength(mode, raw: "Oui", clearNumber: number)
@@ -158,6 +170,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     /// The history file could not be written during the clear, so the note is still there when
     /// its Smart Mode ends.
     func testARunThatEndsAfterAPartialClearStoresNoResult() async throws {
+        try requireContainer()
         turnHistoryAndProOn()
         let file = try XCTUnwrap(TranscriptionHistoryStore.defaultFileURL)
         func setReadable(_ readable: Bool) {
@@ -225,6 +238,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     /// "Try again" is touched, and the history cleared before its task has had a turn. The
     /// function is the one the button calls; the touch itself is not played.
     func testTryAgainTouchedJustBeforeTheClearLeavesNothingInTheJournal() async throws {
+        try requireContainer()
         turnHistoryAndProOn()
         // The second is under the floor of its mode, whose skip leaves the transcript too.
         for text in [transcript, "Bonjour à tous, nous commençons demain matin avec toute l'équipe."] {
@@ -251,6 +265,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
 
     /// The card skips the mode of a short note itself, on a transcript read before the clear.
     func testAModeTheCardSkipsLeavesNothingAfterTheClear() async throws {
+        try requireContainer()
         turnHistoryAndProOn()
         for clears in [false, true] {
             let noteID = saveNote("Oui")
@@ -268,6 +283,7 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
 
     /// The same skip by a card on screen, when nothing is cleared.
     func testACardOnScreenThatSkipsItsModeWritesUnderTheCurrentNumber() async throws {
+        try requireContainer()
         turnHistoryAndProOn()
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)

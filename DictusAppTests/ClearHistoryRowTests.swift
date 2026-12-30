@@ -26,6 +26,12 @@ final class ClearHistoryRowTests: XCTestCase {
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
     }
 
+    /// Unsigned builds, such as CI's, have no App Group container: no journal, no history file and
+    /// no voice note folder, so nothing here to check.
+    private func requireContainer() throws {
+        guard AppGroup.containerURL != nil else { throw XCTSkip("no App Group container") }
+    }
+
     private func show(_ phase: ScenePhase) {
         let proStatus = ProStatusManager()
         host.rootView = AnyView(
@@ -76,6 +82,7 @@ final class ClearHistoryRowTests: XCTestCase {
 
     /// It comes long after the page opened: one check a minute after that would miss it.
     func testTheRowComesBackHoweverLongThePageHasBeenUp() async throws {
+        try requireContainer()
         try await showSettings(.active)
 
         leaveSomethingUnannounced()
@@ -85,6 +92,7 @@ final class ClearHistoryRowTests: XCTestCase {
 
     /// Nothing is looked at while Dictus is not in front, and the row is right when it is again.
     func testTheRowIsNotLookedAtInTheBackground() async throws {
+        try requireContainer()
         try await showSettings(.background)
 
         leaveSomethingUnannounced()
