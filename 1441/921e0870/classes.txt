@@ -1,0 +1,28 @@
+Tests run on 16e07489f65fbede96228ee1b94a3890a1f02487; the pushed head 921e0870dd7e4f3d491ae06bd9215d0bd145aa53 differs from it by PRIVACY.md only.
+iPhone 17 simulator, iOS 27.2, Debug. One line per suite; tests that passed are not listed.
+Test Suite 'ClearedDictationHandoffTests' passed at 2026-12-30 08:21:32.122.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 7.321 (7.326) seconds
+DictusAppTests/FailedRecordingRetryTests.swift:643: warning: -[DictusAppTests.FailedRecordingRetryTests testADictationAfterAClearIsInTheJournalWhenTheClosedOneEndsLast] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testADictationClosedBeforeAClearWritesNothingInTheJournal] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringThePolishOrTheSmartModeChangesNothing] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:436: -[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio] : Test skipped - this device runs Smart Modes by itself
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.191 seconds).
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testASmartModeThatGivesNoTextKeepsTheAudio] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testCancellingASmartModeKeepsNothing] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesTheDictationUnderWayInTheApp] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/FailedRecordingRetryTests.swift:885: warning: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryMakesTheRetryUnderWayLapse] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 08:23:52.846.
+	 Executed 53 tests, with 1 test skipped and 0 failures (0 unexpected) in 140.706 (140.724) seconds
+DictusAppTests/LateKeyboardCancelTests.swift:97: warning: -[DictusAppTests.LateKeyboardCancelTests testA1EndsOnceWhenItsCancelArrivesAfterwards] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testAfterTheKeyboardGaveUpNothingIsRefusedForGood] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testARefusedTapCalledOffStartsNothing] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:97: warning: -[DictusAppTests.LateKeyboardCancelTests testTheCancelOfA1DoesNotEndA2] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+DictusAppTests/LateKeyboardCancelTests.swift:120: warning: -[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrder] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Suite 'LateKeyboardCancelTests' passed at 2026-12-30 08:24:29.704.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 36.855 (36.857) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-30 08:24:29.704.
+	 Executed 72 tests, with 1 test skipped and 0 failures (0 unexpected) in 184.881 (184.908) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 08:24:29.704.
+	 Executed 72 tests, with 1 test skipped and 0 failures (0 unexpected) in 184.881 (184.908) seconds
+** TEST SUCCEEDED **

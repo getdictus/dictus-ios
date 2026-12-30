@@ -1,0 +1,5 @@
+The same 5 tests with the fixes, at 0aac0455d.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.542 (0.544) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 20.853 (20.854) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 21.394 (21.398) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 21.394 (21.398) seconds

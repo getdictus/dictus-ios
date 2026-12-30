@@ -2,7 +2,30 @@
 
 "Clear history" deletes the dictated text shared with the keyboard.
 
-## Pushed head `13b798d4` (contains `develop` at `130ba1ad4`)
+## Pushed head `921e0870` (contains `develop` at `130ba1ad4`)
+
+The app tests ran on `16e07489f`. The pushed head differs from it by `PRIVACY.md` only, which no target and no test reads. DictusCore, Release and SwiftLint ran on the pushed head.
+
+| Run | Result |
+|---|---|
+| [ClearedDictationHandoffTests, FailedRecordingRetryTests, LateKeyboardCancelTests](921e0870/classes.txt) | 72 tests: 71 passed, 0 failed, 1 skipped |
+| [All app tests](921e0870/app-full.txt), iPhone 17 simulator, iOS 27.2 | 344 tests: 341 passed (2 of them hold an expected failure), 0 failed, 3 skipped |
+| [DictusCore](921e0870/core.txt) | 5616 tests: 5607 passed, 0 failed, 9 skipped |
+| [Release build](921e0870/release.txt), iOS Simulator | succeeded |
+| [SwiftLint strict](921e0870/swiftlint.txt) | 0 violations |
+
+Five tests are new since `13b798d4`. Without the fixes [4 of them fail](921e0870/red.txt); with the fixes [all 5 pass](921e0870/green.txt). The fifth, `testClearHistoryLeavesTheDictationUnderWayInTheApp`, holds what must not change and passes both times.
+
+### A "Try again" closed with the X, then "Clear history" (iOS 27.2, invented data)
+
+| | Before the fix | With the fix |
+|---|---|---|
+| iPhone 17 | [video](921e0870/before-iphone-x-then-clear.mp4): the text is written in the journal after the clear | [video](921e0870/after-iphone-x-then-clear.mp4): the journal stays at 0 bytes, the next retry works |
+| iPad Pro 13-inch | [video](921e0870/before-ipad-sidebar.mp4): the same, and while the retry runs its screen covers the sidebar | [video](921e0870/after-ipad-x-then-clear.mp4): the journal stays at 0 bytes |
+
+The retry was slowed down on purpose by a local change, never committed. The journal is a file: its size was read beside the videos and does not show in them. VoiceOver and the iPad keyboard shortcuts were not tried.
+
+## Earlier head `13b798d4`
 
 | Run | Result |
 |---|---|
