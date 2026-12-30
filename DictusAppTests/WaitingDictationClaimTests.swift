@@ -110,19 +110,81 @@ final class WaitingDictationClaimTests: XCTestCase {
         XCTAssertEqual(controller.proxy.inserted, [typed])
     }
 
-    // MARK: - Old texts (#881)
+    // MARK: - Five seconds, whatever the setting (#881)
 
-    func testAnOldTextIsTypedOnceWithThePasteSettingOff() async {
+    func testAFourSecondOldTextIsTypedOnceWithThePasteSettingOff() async {
         defaults.set(false, forKey: SharedKeys.keyboardPasteTranscription)
-        leaveADictationWaiting(age: 60)
-        keyboard.claimWaitingDictation()
-
         let controller = open()
+        leaveADictationWaiting(age: 4)
+
+        keyboard.claimWaitingDictation()
         keyboard.claimWaitingDictation()
         await settle()
 
         XCTAssertEqual(controller.proxy.inserted, [typed])
         XCTAssertNil(RecoveredTranscriptionChannel.current())
+    }
+
+    /// Six seconds old, with no date, and with a date to come: the age is over or unknown.
+    func testAnOldOrUndatedTextIsKeptAndNotTypedWithThePasteSettingOff() async {
+        defaults.set(false, forKey: SharedKeys.keyboardPasteTranscription)
+        for age in [6, nil, -60] as [TimeInterval?] {
+            leaveADictationWaiting(age: age)
+
+            let controller = open()
+            await settle()
+
+            assertKeptForTheBanner(controller, "age=\(age.map { "\($0)" } ?? "none")")
+        }
+    }
+
+    /// The keyboard goes, and the next one opens in another app, more than five seconds later.
+    func testAnotherAppGetsNothingAfterFiveSecondsWithThePasteSettingOff() async {
+        defaults.set(false, forKey: SharedKeys.keyboardPasteTranscription)
+        let dictatedInto = open()
+        dictatedInto.view.removeFromSuperview()
+        leaveADictationWaiting(age: 6)
+
+        let other = open()
+        await settle()
+
+        XCTAssertNotEqual(other.proxy.documentIdentifier, dictatedInto.proxy.documentIdentifier)
+        XCTAssertEqual(dictatedInto.proxy.inserted, [])
+        assertKeptForTheBanner(other, "another app")
+    }
+
+    /// A suspended keyboard receives `transcriptionReady` when it wakes up.
+    func testALateSignalTypesNothingWithThePasteSettingOff() async {
+        defaults.set(false, forKey: SharedKeys.keyboardPasteTranscription)
+        let controller = open()
+        leaveADictationWaiting(age: 6)
+
+        keyboard.receiveTranscriptionReady()
+        await settle()
+
+        assertKeptForTheBanner(controller, "late signal")
+    }
+
+    /// DictusApp still runs and waits for the keyboard: Home shows the text without the banner.
+    func testHomeShowsTheTextTheKeyboardDidNotTypeWithThePasteSettingOff() async {
+        defaults.set(false, forKey: SharedKeys.keyboardPasteTranscription)
+        let coordinator = DictationCoordinator.shared
+        addTeardownBlock { @MainActor in
+            coordinator.endPolishHandoff(abandonedAs: nil)
+            coordinator.lastResult = nil
+        }
+        leaveADictationWaiting(age: 6)
+        coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: raw)
+        coordinator.polishHandoffToken = defaults.string(forKey: SharedKeys.handoffToken)
+        coordinator.lastResult = nil
+
+        let controller = open()
+        await settle()
+        // The keyboard's post reaches this observer on a later turn: called by hand.
+        coordinator.polishHandoffFinished()
+
+        XCTAssertEqual(controller.proxy.inserted, [])
+        XCTAssertEqual(coordinator.lastResult, raw)
     }
 
     func testAnOldTextIsOfferedAndNotTypedWithThePasteSettingOn() async {
@@ -217,6 +279,18 @@ final class WaitingDictationClaimTests: XCTestCase {
 
     // MARK: - Helpers
 
+    /// Nothing typed, the banner drawn, and the text there for DictusApp when it is tapped.
+    private func assertKeptForTheBanner(
+        _ controller: FakeInputViewController, _ message: String, line: UInt = #line
+    ) {
+        XCTAssertEqual(controller.proxy.inserted, [], message, line: line)
+        XCTAssertFalse(isWaiting, "\(message): it could still be typed later", line: line)
+        XCTAssertEqual(keyboard.recoveredTranscriptionOffer, .openInApp, message, line: line)
+        // What `MainTabView` does with the URL the banner opens.
+        XCTAssertEqual(RecoveredTranscriptionChannel.take(), raw, message, line: line)
+        keyboard.refreshRecoveredTranscription()
+    }
+
     /// What the document receives: the text and the separator every dictation gets.
     private var typed: String { DictationTail.apply(raw, policy: policy) }
 
@@ -225,11 +299,16 @@ final class WaitingDictationClaimTests: XCTestCase {
     }
 
     /// What DictusApp writes when it hands a dictation over, and no keyboard hears it.
-    private func leaveADictationWaiting(age: TimeInterval = 0) {
+    /// `nil` leaves no date.
+    private func leaveADictationWaiting(age: TimeInterval? = 0) {
         defaults.set(try? JSONEncoder().encode(policy), forKey: SharedKeys.lastTranscriptionPolicy)
         defaults.set(4.0, forKey: SharedKeys.lastTranscriptionDuration)
         defaults.set(UUID().uuidString, forKey: SharedKeys.handoffToken)
-        defaults.set(Date().timeIntervalSince1970 - age, forKey: SharedKeys.lastTranscriptionTimestamp)
+        if let age {
+            defaults.set(Date().timeIntervalSince1970 - age, forKey: SharedKeys.lastTranscriptionTimestamp)
+        } else {
+            defaults.removeObject(forKey: SharedKeys.lastTranscriptionTimestamp)
+        }
         defaults.set(raw, forKey: SharedKeys.lastTranscription)
         defaults.set(DictationStatus.ready.rawValue, forKey: SharedKeys.dictationStatus)
     }

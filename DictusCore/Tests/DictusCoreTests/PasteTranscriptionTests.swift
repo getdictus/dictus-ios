@@ -119,39 +119,32 @@ final class PasteTranscriptionTests: XCTestCase {
 
     /// The path #881 filed: the raw is handed off, iOS kills the keyboard before
     /// `transcriptionReady` arrives, and a keyboard opens minutes later in another app.
-    /// With the pill on it is offered, never typed.
-    func testAStaleUnclaimedRawGoesToThePillNotIntoTheField() {
+    /// It is offered, never typed, whatever « Coller la transcription » says: `disposition`
+    /// is not told.
+    func testAStaleUnclaimedRawIsOfferedNotTyped() {
         handOff("Texte dicté.", at: storedAt)
         let threeMinutesLater = storedAt.addingTimeInterval(180)
 
         XCTAssertEqual(
             UnclaimedHandoff.disposition(
-                handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults), now: threeMinutesLater, pastes: true
+                handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults), now: threeMinutesLater
             ),
             .offer
         )
     }
 
-    /// Switch off, today's behaviour: every unclaimed raw is typed.
-    func testSwitchOffTheUnclaimedRawIsStillTyped() {
-        let threeMinutesLater = storedAt.addingTimeInterval(180)
-
-        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: threeMinutesLater, pastes: false), .type)
-        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: nil, now: threeMinutesLater, pastes: false), .type)
-    }
-
     /// The case worth keeping: a dropped post while the keyboard stayed on the field.
     func testAFreshUnclaimedRawIsStillTyped() {
-        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: storedAt.addingTimeInterval(2), pastes: true), .type)
-        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: storedAt.addingTimeInterval(5), pastes: true), .type)
-        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: storedAt.addingTimeInterval(5.1), pastes: true), .offer)
+        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: storedAt.addingTimeInterval(2)), .type)
+        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: storedAt.addingTimeInterval(5)), .type)
+        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: storedAt, now: storedAt.addingTimeInterval(5.1)), .offer)
     }
 
     /// No hand-off time, or one in the future: the age is unknown, so it is not typed.
     func testAnUnknownAgeIsNotTyped() {
-        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: nil, now: storedAt, pastes: true), .offer)
+        XCTAssertEqual(UnclaimedHandoff.disposition(handedOffAt: nil, now: storedAt), .offer)
         XCTAssertEqual(
-            UnclaimedHandoff.disposition(handedOffAt: storedAt.addingTimeInterval(60), now: storedAt, pastes: true), .offer
+            UnclaimedHandoff.disposition(handedOffAt: storedAt.addingTimeInterval(60), now: storedAt), .offer
         )
     }
 

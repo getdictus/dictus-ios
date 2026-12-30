@@ -39,7 +39,7 @@ public enum UnclaimedHandoff {
     ///   - handedOffAt: `SharedKeys.lastTranscriptionTimestamp`, nil when absent.
     ///   - pastes: `KeyboardFeatureSettings.isPasteTranscriptionEffective`. Off, every
     ///     unclaimed raw is typed, as before #881.
-    public static func disposition(handedOffAt: Date?, now: Date = Date(), pastes: Bool) -> Disposition {
+    public static func disposition(handedOffAt: Date?, now: Date = Date(), pastes: Bool = false) -> Disposition {
         guard pastes else { return .type }
         guard let handedOffAt else { return .offer }
         let age = now.timeIntervalSince(handedOffAt)
