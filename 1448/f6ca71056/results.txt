@@ -1,0 +1,29 @@
+Head f6ca710560da53aa000a23ac543b69ba38b40737, on #1449 at f479a2a8a, develop at 130ba1ad4. Xcode 27.3, 2026-12-30.
+Totals only: the full lists of passed tests are not published.
+
+Debug build                          BUILD SUCCEEDED
+Seven app classes (run first)        102 tests, 0 failures, 1 skipped
+  ClearHistoryRowTests                  2
+  ClearedDictationHandoffTests         11
+  ClearedVoiceNoteSmartModeTests        9
+  FailedRecordingRetryTests            54, 1 skipped
+  LateKeyboardCancelTests               8
+  PolishHandoffDisplayConcludedTests   11
+  RefusedInsertionLiveActivityTests     7
+The two classes with new tests, iOS 26.5   11 tests, 0 failures
+Whole app suite                      356 tests, 0 failures, 3 skipped, 2 expected failures
+  (iPhone 17 simulator, iOS 27.2, restarted and not erased after the seven classes, Mac load 7.62 at the start)
+DictusCore                           5667 tests, 0 failures, 9 skipped
+Smoke test                           SMOKE PASS commit=f6ca71056, iPhone 17, iOS 26.5, on the second run
+  (first run: SMOKE FAIL step 5 navigation. iOS showed its "Ready for Apple Intelligence" banner over the Back
+  button, and the tap opened Settings)
+Release build (generic iOS)          BUILD SUCCEEDED, unsigned
+swiftlint lint --strict              0
+
+Before the green runs, the test host did not start several times and no test ran ("The test runner hung before
+establishing connection", "Simulator device failed to launch"). The simulator was made again, then restarted before each run.
+
+Skipped in the app suite
+  FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio (this simulator can run Smart Modes)
+  KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven (needs another iPad)
+  KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows (needs another iPad)

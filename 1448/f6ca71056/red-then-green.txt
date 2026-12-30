@@ -1,0 +1,26 @@
+Three tests, played on the old behaviour (85e063ef1 plus the two seams the tests need: the card's
+resolution can be asked for, and the interval of the Settings check can be shortened), then on f6ca71056.
+Each clears the history between the moment the card resolved its text and the moment the work starts.
+All texts are invented. Lines shortened with "…".
+
+RED, 2026-12-30, iPhone 17 simulator, iOS 27.2
+
+ClearedVoiceNoteSmartModeTests testTryAgainTouchedJustBeforeTheClearLeavesNothingInTheJournal: failed (2.223 s)
+  :198 XCTAssertEqual failed: the journal holds {"polished":"Nous nous retrouvons demain midi devant …
+       the full transcript is back after the clear
+  :198 XCTAssertEqual failed: the journal holds {"metrics":{"outcome":"smartModeSkippedShortInput","rawCharCount":65,…
+       the same for a text too short for the mode
+  (:193 and :200 follow from the line :198 found; the journal was not emptied between two rounds then)
+ClearedVoiceNoteSmartModeTests testAModeTheCardSkipsLeavesNothingAfterTheClear: failed (0.264 s)
+  :218 XCTAssertEqual failed: the journal holds {…,"raw":"Oui","metrics":{…
+ClearHistoryRowTests testTheRowComesBackHoweverLongThePageHasBeenUp: failed (4.903 s)
+  :84  timed out: the row is available
+
+GREEN on f6ca71056
+
+                                                                              iOS 27.2   iOS 26.5
+testTryAgainTouchedJustBeforeTheClearLeavesNothingInTheJournal                passed     passed
+testAModeTheCardSkipsLeavesNothingAfterTheClear                               passed     passed
+testTheRowComesBackHoweverLongThePageHasBeenUp                                passed     passed
+
+"Try again" is played through VoiceNoteCardView.tryAgain, the function the button calls. The touch is not played.

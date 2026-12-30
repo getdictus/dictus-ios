@@ -1,0 +1,11 @@
+[2026-12-30T12:16:02Z] INFO    [keyboard] <KBD> keyboardDidAppear
+[2026-12-30T12:16:02Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=9D85BA38 action=waitingChanged details=reason=appearance from=0 to=1 ids=ECB123C0
+[2026-12-30T12:16:02Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=9D85BA38 action=appearanceDecision details=controllerID=6B4368FD waiting=1 unshown=1 autoOpen=true mode=keys decision=openReader
+[2026-12-30T12:16:02Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=9D85BA38 action=pageShown details=id=ECB123C0 used=true receipt=true
+[2026-12-30T12:16:02Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=9D85BA38 action=readerOpened details=source=appearance pages=1 ids=ECB123C0
+[2026-12-30T12:16:13Z] DEBUG   [keyboard] <KBD> KeyboardViewController instanceID=6B4368FD action=viewDidDisappear details=animated=true memMB=44 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false has
+[2026-12-30T12:16:13Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
+[2026-12-30T12:16:14Z] DEBUG   [keyboard] <KBD> KeyboardViewController instanceID=6B4368FD action=deinit details=memMB=43 live=0
+[2026-12-30T12:16:34Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=9D85BA38 action=waitingChanged details=reason=signal from=1 to=0 ids=
+[2026-12-30T12:16:34Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=9D85BA38 action=readerClosed details=reason=historyCleared waiting=0
+[2026-12-30T12:16:35Z] INFO    [keyboard] <KBD> keyboardDidAppear

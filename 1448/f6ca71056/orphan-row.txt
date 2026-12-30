@@ -1,0 +1,4 @@
+13:16:56 page up: @e44 [button] "Effacer l’historique" [disabled]
+13:18:07 audio left
+13:18:10 @e44 [button] "Effacer l’historique" [disabled]
+13:20:12 available: @e44 [button] "Effacer l’historique"
