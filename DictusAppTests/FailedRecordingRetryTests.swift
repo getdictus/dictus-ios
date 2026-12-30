@@ -1484,6 +1484,34 @@ final class FailedRecordingRetryTests: XCTestCase {
         }
     }
 
+    /// PR #1449. The clear lands while the line of the retry is being written, after the journal has
+    /// read that nobody closed it. The journal asks through the closure, so the clear is made there.
+    func testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal() async throws {
+        try await prepareForAClear()
+        let journal = try journalFile()
+        let polish = waitingPolishWithJournal()
+        XCTAssertTrue(coordinator.retryFailedRecording(try failDictation(armed: nil)))
+        try await wait("the polish runs") { polish.isAsked && coordinator.status == .processing }
+        let run = try XCTUnwrap(coordinator.dictationRun)
+        let entry = PolishDebugEntry(raw: "Bonjour à tous.", polished: "Bonjour à tous.", metrics: PolishMetrics(
+            engine: "waiting", mode: "natural", targetLanguage: .french, detectedLanguage: "fr",
+            rawCharCount: 15, polishedCharCount: 15, latencyMs: 1, outcome: .success))
+
+        await PolishMetricsRing.$clearNumberWhenClosed.withValue({
+            let closed = run.clearNumberWhenClosed
+            XCTAssertNil(closed, "the retry is still under way")
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+            return closed
+        }, operation: { await PolishMetricsRing().record(entry) })
+
+        XCTAssertTrue(run.wasAbandoned, "the clear ended the retry")
+        XCTAssertEqual(journalled(), [])
+        XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nothing in the file")
+        polish.mayAnswer = true
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nor from its own polish")
+    }
+
     /// The same for a dictation made in the app: closed before the clear, it writes nothing after
     /// it. Without a clear its line is written as before, closed or not.
     func testADictationClosedBeforeAClearWritesNothingInTheJournal() async throws {
