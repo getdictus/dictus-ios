@@ -355,6 +355,8 @@ final class VoiceNoteProcessor: ObservableObject {
         guard !transcript.isEmpty else { return fail(note, .noSpeech, detail: "empty transcript") }
         let record = TranscriptionRecord(id: note.id, text: transcript, policy: policy, duration: duration,
                                          createdAt: note.receivedAt, source: .sharedFile)
+        // Before the text is stored, where a clear can delete it (#1448).
+        let clearNumber = ClearHistory.currentNumber() ?? 0
         guard let completion = VoiceNoteLedger.shared.complete(record) else { return dropDeleted(note) }
         // Measured like a dictation's (#728), though the stats leave voice notes out:
         // every record the app writes carries the measure, so none is measured twice.
@@ -379,7 +381,7 @@ final class VoiceNoteProcessor: ObservableObject {
         // ready; a card opened meanwhile attaches to this run rather than starting one.
         await runSmartModeInBackground(noteID: note.id, source: SmartModeSource(
             transcript: kept.text, language: kept.language,
-            engine: policy.engine, durationSeconds: Int(duration.rounded())
+            engine: policy.engine, durationSeconds: Int(duration.rounded()), clearNumber: clearNumber
         ))
     }
 
@@ -394,8 +396,9 @@ final class VoiceNoteProcessor: ObservableObject {
         let durationSeconds: Int?
         /// The clear number the transcript was read under, 0 before the first clear. A run
         /// that ends after "Clear history" leaves no line in the diagnostic journal, which
-        /// would hold the transcript for seven more days (#1448).
-        let clearNumber = ClearHistory.currentNumber() ?? 0
+        /// would hold the transcript for seven more days (#1448). No default: whoever read the
+        /// transcript says under which number.
+        let clearNumber: Int
     }
 
     /// Run the note's Smart Mode right after its transcription, when the card would.

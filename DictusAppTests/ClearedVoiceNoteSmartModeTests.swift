@@ -1,5 +1,6 @@
 // DictusAppTests/ClearedVoiceNoteSmartModeTests.swift
 // "Clear history" while a voice note's Smart Mode runs (#1448).
+import SwiftUI
 import XCTest
 @testable import DictusCore
 @testable import DictusApp
@@ -27,7 +28,8 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
     }
 
     private func source() -> VoiceNoteProcessor.SmartModeSource {
-        .init(transcript: transcript, language: "fr", engine: .parakeet, durationSeconds: 30)
+        .init(transcript: transcript, language: "fr", engine: .parakeet, durationSeconds: 30,
+              clearNumber: ClearHistory.currentNumber() ?? 0)
     }
 
     private func run(_ source: VoiceNoteProcessor.SmartModeSource? = nil,
@@ -138,5 +140,104 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
         await PolishCoordinator.shared.recordSkippedForLength(mode, raw: "Oui", clearNumber: number)
         XCTAssertEqual(journalFile(), "")
+    }
+
+    // MARK: - The card
+
+    private func turnHistoryAndProOn() {
+        let forced = PremiumFlags.debugProEntitlementForced
+        let switches = ProFeatureSwitches.shared
+        let (historyWasOn, notesWereOn) = (switches.isOn(.history), switches.isOn(.voiceNotes))
+        addTeardownBlock { @MainActor in
+            _ = VoiceNoteProcessor.shared.clearHistory()
+            switches.set(.history, isOn: historyWasOn)
+            switches.set(.voiceNotes, isOn: notesWereOn)
+            PremiumFlags.debugProEntitlementForced = forced
+        }
+        PremiumFlags.debugProEntitlementForced = true
+        switches.set(.history, isOn: true)
+        switches.set(.voiceNotes, isOn: true)
+    }
+
+    private func card(of noteID: UUID) -> VoiceNoteCardView {
+        VoiceNoteCardView(noteID: noteID, isActive: true, engineState: { .available })
+    }
+
+    private func saveNote(_ transcript: String) -> UUID {
+        let record = TranscriptionRecord(id: UUID(), text: transcript, language: "fr", durationSeconds: 30,
+                                         sttProvider: SpeechEngine.parakeet.rawValue, source: .sharedFile)
+        XCTAssertNotNil(TranscriptionHistoryStore.shared.saveToFile(record))
+        return record.id
+    }
+
+    /// What the card draws and hands to its button.
+    private func content(of noteID: UUID) throws -> VoiceNoteCardView.Content {
+        let resolution = VoiceNoteCardView.resolution(
+            of: noteID, history: .shared, queue: VoiceNoteQueueStore.shared.queue)
+        var content: VoiceNoteCardView.Content?
+        if case .result(let result) = resolution { content = result }
+        return try XCTUnwrap(content)
+    }
+
+    /// "Try again" is touched, and the history cleared before its task has had a turn. The
+    /// function is the one the button calls; the touch itself is not played.
+    func testTryAgainTouchedJustBeforeTheClearLeavesNothingInTheJournal() async throws {
+        turnHistoryAndProOn()
+        // The second is under the floor of its mode, whose skip leaves the transcript too.
+        for text in [transcript, "Bonjour à tous, nous commençons demain matin avec toute l'équipe."] {
+            for clears in [false, true] {
+                let noteID = saveNote(text)
+                let content = try content(of: noteID)
+                let number = ClearHistory.currentNumber()
+
+                let retry = card(of: noteID).tryAgain(content)
+                XCTAssertTrue(journal().isEmpty, "the retry has not started yet")
+                if clears { XCTAssertNil(VoiceNoteProcessor.shared.clearHistory()) }
+                await retry.value
+
+                if clears {
+                    XCTAssertEqual(journalFile(), "", "the transcript is back after the clear")
+                } else {
+                    XCTAssertEqual(Set(journal().map(\.raw)), [text])
+                    XCTAssertEqual(Set(journal().map(\.clearNumber)), [number])
+                }
+                PolishEventStore.clear()
+            }
+        }
+    }
+
+    /// The card skips the mode of a short note itself, on a transcript read before the clear.
+    func testAModeTheCardSkipsLeavesNothingAfterTheClear() async throws {
+        turnHistoryAndProOn()
+        for clears in [false, true] {
+            let noteID = saveNote("Oui")
+            let shortNote = card(of: noteID)
+            let content = try content(of: noteID)
+            if clears { XCTAssertNil(VoiceNoteProcessor.shared.clearHistory()) }
+            await shortNote.summariseIfNeeded(content)
+            if clears {
+                XCTAssertEqual(journalFile(), "", "the transcript is back after the clear")
+            } else {
+                XCTAssertEqual(journal().map(\.raw), ["Oui"])
+            }
+        }
+    }
+
+    /// The same skip by a card on screen, when nothing is cleared.
+    func testACardOnScreenThatSkipsItsModeWritesUnderTheCurrentNumber() async throws {
+        turnHistoryAndProOn()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        for number in [nil, 3] {
+            AppGroup.defaults.set(number, forKey: SharedKeys.clearNumber)
+            PolishEventStore.clear()
+            window.rootViewController = UIHostingController(rootView: card(of: saveNote("Oui"))
+                .environmentObject(TranscriptionHistoryStore.shared))
+            window.isHidden = false
+            try await ScreenWait().until("the skip is in the journal") { !journal().isEmpty }
+            XCTAssertEqual(journal().map(\.raw), ["Oui"])
+            XCTAssertEqual(journal().map(\.clearNumber), [number])
+        }
     }
 }
