@@ -108,6 +108,9 @@ extension DictationCoordinator {
     /// test drives the same path (#899).
     func handleKeyboardCancel() {
         guard mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
+        // What refused the latest tap is over because the user called it off, not because it ended:
+        // the tap's other delivery may start, as before (#933).
+        Self.refusedKeyboardRequestID = nil
         // One write, so the keyboard never reads an `idle` meant for the earlier request.
         cancelDictation(sharedStatus: sharedStatusAfterKeyboardCancel())
     }

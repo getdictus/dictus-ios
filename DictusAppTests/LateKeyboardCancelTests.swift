@@ -186,6 +186,29 @@ final class LateKeyboardCancelTests: XCTestCase {
         }
     }
 
+    /// A2 is refused, then called off with ✕: the cancel lifts the refusal, and A2 must still not start.
+    func testARefusedTapCalledOffStartsNothing() {
+        let coordinator = DictationCoordinator.shared
+        for status in [DictationStatus.recording, .transcribing] {
+            for order in [[Delivery.cancel, .url], [.url, .cancel]] {
+                let context = "A1 \(status.rawValue), \(order.map(\.rawValue))"
+                beginA1(in: status, origin: .keyboard)
+                _ = tapA2()
+                deliver(.start)
+                XCTAssertEqual(coordinator.status, status, "A2 is refused, \(context)")
+                KeyboardDictationRequest.markCancelled(in: AppGroup.defaults)
+                published = []
+
+                order.forEach(deliver)
+
+                XCTAssertNil(coordinator.liveKeyboardRequestID, context)
+                XCTAssertNil(coordinator.pendingColdStartDictation, context)
+                XCTAssertEqual(coordinator.status, .idle, context)
+                XCTAssertEqual(published, [.idle], context)
+            }
+        }
+    }
+
     /// The keyboard gave up on a recording whose Dictus was dead: the flag stays raised, with no id
     /// and no notification to come. Nor is a cancel that names another dictation about this one. A
     /// refused tap must not end what runs now.
