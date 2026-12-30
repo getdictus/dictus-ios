@@ -1,0 +1,10 @@
+Head 2e673f8f1402066ccce3f8c71264799f78e8e903 (before the last merge of develop)
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed]' started.
+DictusAppTests/FailedRecordingRetryTests.swift:1248: error: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed] : XCTAssertTrue failed
+DictusAppTests/FailedRecordingRetryTests.swift:1249: error: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed] : XCTAssertFalse failed - its audio is still on disk
+DictusAppTests/FailedRecordingRetryTests.swift:1251: error: -[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed] : XCTAssertNil failed: "FailedRecording(id: "B53F380D-41D1-4605-B896-B4688DA18053+translate.en.wav", recordedAt: 2026-12-30 03:21:29 +0000, durationSeconds: 3.0)" - "Try again" is still offered
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed]' failed (4.067 seconds).
+	 Executed 1 test, with 3 failures (0 unexpected) in 4.067 (4.070) seconds
+	 Executed 1 test, with 3 failures (0 unexpected) in 4.067 (4.070) seconds
+	 Executed 1 test, with 3 failures (0 unexpected) in 4.067 (4.071) seconds
+** TEST FAILED **

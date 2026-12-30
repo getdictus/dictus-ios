@@ -1,0 +1,3 @@
+Head 13b798d418f74a22bc997269bbe0c2752e7cbadd, xcodebuild build -configuration Release, generic iOS Simulator, Xcode 27.3
+errors: 0
+** BUILD SUCCEEDED **

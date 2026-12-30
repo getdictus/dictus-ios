@@ -1,0 +1,7 @@
+Head 2e673f8f1402066ccce3f8c71264799f78e8e903 (before the last merge of develop)
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed]' started.
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheAudioOfASmartModeThatFailed]' passed (4.096 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.096 (4.099) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.096 (4.099) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.096 (4.100) seconds
+** TEST SUCCEEDED **

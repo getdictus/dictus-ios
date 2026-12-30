@@ -2,6 +2,20 @@
 
 "Clear history" deletes the dictated text shared with the keyboard.
 
+## Pushed head `13b798d4` (contains `develop` at `130ba1ad4`)
+
+| Run | Result |
+|---|---|
+| [FailedRecordingRetryTests, LateKeyboardCancelTests, ClearedDictationHandoffTests](13b798d4/classes.txt) | 67 tests, 0 failures, 1 skipped |
+| [All app tests](13b798d4/app-full.txt), iPhone 17 simulator, iOS 27.2 | 339 tests, 0 failures, 3 skipped, 2 expected failures |
+| [DictusCore](13b798d4/core.txt) | 5616 tests, 0 failures, 9 skipped |
+| [Release build](13b798d4/release.txt), iOS Simulator | succeeded |
+| [SwiftLint strict](13b798d4/swiftlint.txt) | 0 violations |
+
+`testClearHistoryDeletesTheAudioOfASmartModeThatFailed` [fails](13b798d4/new-test-mutant-red.txt) when `clearHistory()` no longer deletes the recordings, and [passes](13b798d4/new-test-restored-green.txt) with the line back. Both runs were made at `2e673f8f`, before the last merge of `develop`.
+
+The sections below are older runs, on the heads they name.
+
 ## Tests, red then green
 
 | | Before the fix | After the fix |
@@ -10,7 +24,7 @@
 | App | [red-app.txt](red-app.txt): 11 tests fail, and [1 more](red-app-report-after-clear.txt), the case found in the review of #1369 | [green-app.txt](green-app.txt): 5 classes, 107 tests, 0 failures, 0 skipped |
 
 - `testWithoutAClearTheTimerDoesWhatItDid` was red only because the old timer wrote to the Live Activity directly, where a test could not read it.
-- The green runs were made at `3335bcd07`, whose files are identical to the pushed head `d73a3cd3e`.
+- The green runs were made at `3335bcd07`, whose files are identical to the earlier head `d73a3cd3e`.
 - In `red-app.txt`, 45 Live Activity tests were skipped (widgets turned off on that simulator). They run in `green-app.txt`.
 
 ## Simulator, before and after (iOS 26.5)
