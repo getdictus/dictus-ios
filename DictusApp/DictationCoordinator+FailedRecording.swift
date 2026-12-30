@@ -176,6 +176,16 @@ extension DictationCoordinator {
         return run.failedRecordingID == nil ? message : kept
     }
 
+    /// Keep the audio of a run that failed, for its "Try again". A retry already has its recording.
+    func keepRecording(of run: DictationRun) {
+        let seconds = Double(run.samples.count) / 16_000
+        guard !run.isRetry, seconds >= minimumRecordingDuration else { return }
+        run.failedRecordingID = FailedRecordingStore.shared.keep(run.samples, smartModeID: run.smartModeID)?.id
+        PersistentLog.log(.diagnosticProbe(
+            component: "FailedRecording", instanceID: "store",
+            action: run.failedRecordingID == nil ? "notKept" : "kept", details: "seconds=\(Int(seconds))"))
+    }
+
     /// Keep the audio of a failed run, and return the sentence for its failure.
     ///
     /// A recording with no words in it is not kept: the engine worked, there was nothing to
@@ -184,14 +194,7 @@ extension DictationCoordinator {
     func failureMessage(for error: Error?, of run: DictationRun?) -> String {
         let sentence = error.map(DictationFailureMessage.userFacing(for:)) ?? DictationFailureMessage.unexplainedFailure
         guard let run, sentence != DictationFailureMessage.noWordsDetected else { return sentence }
-        if !run.isRetry {
-            let seconds = Double(run.samples.count) / 16_000
-            guard seconds >= minimumRecordingDuration else { return sentence }
-            run.failedRecordingID = FailedRecordingStore.shared.keep(run.samples, smartModeID: run.smartModeID)?.id
-            PersistentLog.log(.diagnosticProbe(
-                component: "FailedRecording", instanceID: "store",
-                action: run.failedRecordingID == nil ? "notKept" : "kept", details: "seconds=\(Int(seconds))"))
-        }
+        keepRecording(of: run)
         // Asked of the store: a retried recording can expire while it is being retried.
         guard FailedRecordingStore.shared.recordings.contains(where: { $0.id == run.failedRecordingID }) else { return sentence }
         // A model that is missing or will not load names what to do about it, which the user

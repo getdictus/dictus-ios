@@ -640,6 +640,9 @@ final class FailedRecordingRetryTests: XCTestCase {
         defaults.set(true, forKey: SharedKeys.modelReady)
         DictationCoordinator.applicationState = { .inactive }
         coordinator.releaseWarmEngine(reason: "idleTimeout")
+        // An earlier test's dictation, still on its way to the keyboard, would block a retry.
+        coordinator.endPolishHandoff(abandonedAs: nil)
+        coordinator.clearHandOffKeys()
         XCTAssertFalse(coordinator.isEngineRunning)
         XCTAssertTrue(Self.hostShowsItsTabs)
         return engine
@@ -835,6 +838,175 @@ final class FailedRecordingRetryTests: XCTestCase {
         try await tapTheKeyboardsMic()
         XCTAssertEqual(coordinator.dictationGeneration, dictation)
         XCTAssertFalse(Self.hostShowsItsTabs)
+    }
+
+    // MARK: - A refused start changes nothing
+
+    /// Answers when told to, and stops when cancelled, as a real engine asked to.
+    private final class WaitingPolishEngine: PolishEngineProtocol, @unchecked Sendable {
+        let identifier = "waiting"
+        private(set) var isAsked = false
+        var mayAnswer = false
+        var error: Error?
+        func polish(raw: String, targetLanguage: SupportedLanguage, task: PolishTask) async throws -> String {
+            isAsked = true
+            if let error { throw error }
+            for _ in 0..<3_000 where !mayAnswer { try await Task.sleep(for: .milliseconds(10)) }
+            return task.smartMode == nil ? FailedRecordingRetryTests.polished : FailedRecordingRetryTests.english
+        }
+    }
+
+    private static let polished = "Bonjour à tous. Nous commençons demain matin avec toute l'équipe."
+    private static let english = "Hello everyone, we start tomorrow morning with the whole team."
+
+    /// `prepareForKeyboardTaps`, with a polish that waits.
+    private func prepareForPolish() async throws -> WaitingPolishEngine {
+        let polishKey = AppGroup.defaults.object(forKey: SharedKeys.polishEnabled)
+        let service = PolishCoordinator.shared.service
+        addTeardownBlock { @MainActor in
+            PolishCoordinator.shared.service = service
+            AppGroup.defaults.set(polishKey, forKey: SharedKeys.polishEnabled)
+            AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        }
+        try await prepareForKeyboardTaps().text = "Bonjour à tous, nous commençons demain matin avec toute l'équipe."
+        AppGroup.defaults.set(true, forKey: SharedKeys.polishEnabled)
+        return wait(for: WaitingPolishEngine())
+    }
+
+    private func wait(for engine: WaitingPolishEngine) -> WaitingPolishEngine {
+        PolishCoordinator.shared.service = PolishService(sink: DiscardedPolishEvents(), engine: engine, now: Date.init)
+        return engine
+    }
+
+    /// Dictates in DictusApp, up to the Stop: the samples are where the microphone puts them.
+    private func dictateInApp(armed mode: SmartMode?) async throws {
+        if let mode { SmartModeStore.arm(mode) } else { SmartModeStore.disarm() }
+        coordinator.startDictation(fromURL: true, origin: .app)
+        coordinator.pendingColdStartDictation = nil
+        coordinator.endMicrophonePreparation()
+        coordinator.audioEngine.audioSamples = speech
+        coordinator.audioEngine.isRecording = true
+        coordinator.updateStatus(.recording)
+        coordinator.stopDictation(playsStopSound: false)
+        XCTAssertEqual(coordinator.dictationOrigin, .app)
+    }
+
+    private func wait(_ context: String, until isTrue: () -> Bool) async throws {
+        for _ in 0..<800 where !isTrue() { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(isTrue(), context)
+    }
+
+    private func notifyStart() async throws {
+        KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
+        DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
+        try await Task.sleep(for: .milliseconds(700))
+    }
+
+    private func clean(_ text: String?) -> String? {
+        text?.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\u{00A0}", with: " ")
+    }
+
+    /// The tap reaches `startDictation`, which refuses it. It used to cancel the polish first: the
+    /// text came out raw, and a Smart Mode gave nothing.
+    func testAMicTapDuringThePolishOrTheSmartModeChangesNothing() async throws {
+        _ = try await prepareForPolish()
+        for isRetry in [false, true] {
+            for mode in [nil, SmartModeCatalogue.translate(to: .english)] {
+                let context = "\(isRetry ? "retry" : "dictation"), \(mode?.displayName ?? "Normal")"
+                let polish = wait(for: WaitingPolishEngine())
+                if isRetry {
+                    XCTAssertTrue(coordinator.retryFailedRecording(try failDictation(armed: mode)))
+                } else {
+                    try await dictateInApp(armed: mode)
+                }
+                try await wait("the polish runs, \(context)") { polish.isAsked && coordinator.status == .processing }
+                let session = coordinator.dictationGeneration
+
+                try await notifyStart()
+
+                XCTAssertEqual(coordinator.status, .processing, context)
+                XCTAssertEqual(coordinator.dictationGeneration, session, context)
+                polish.mayAnswer = true
+                try await wait("it ends, \(context)") { [.ready, .failed].contains(coordinator.status) }
+                XCTAssertEqual(coordinator.status, .ready, context)
+                XCTAssertEqual(clean(coordinator.lastResult), mode == nil ? Self.polished : Self.english, context)
+                XCTAssertNil(DictationErrorChannel.current, context)
+                XCTAssertEqual(try logLines(containing: "polishCallSuperseded"), 0, context)
+                try await wait("the audio goes, \(context)") { store.recordings.isEmpty }
+
+                try await assertAMicTapStartsADictation(context)
+                try await Self.endTheStart(in: coordinator)
+                store.deleteAll()
+            }
+        }
+    }
+
+    /// Nobody taps anything: the translation fails by itself. There is no text to give, so the audio
+    /// stays, for the same mode, once, until a retry works.
+    func testASmartModeThatGivesNoTextKeepsTheAudio() async throws {
+        let polish = try await prepareForPolish()
+        polish.error = NSError(domain: "test", code: 1)
+        let english = SmartModeCatalogue.translate(to: .english)
+        try await dictateInApp(armed: english)
+        try await wait("it fails") { coordinator.status == .failed }
+
+        XCTAssertNil(coordinator.lastResult)
+        XCTAssertTrue(DictationErrorChannel.current?.contains(english.displayName) == true, DictationErrorChannel.current ?? "nil")
+        let recording = try XCTUnwrap(store.recordings.first)
+        XCTAssertEqual(recording.durationSeconds, 3, accuracy: 0.01)
+        XCTAssertEqual(FailedRecordingStore.smartModeID(of: recording.id), english.id)
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+
+        SmartModeStore.disarm()
+        await retry(recording)
+        XCTAssertEqual(coordinator.status, .failed)
+        XCTAssertEqual(store.recordings, [recording], "a retry that fails keeps the one recording")
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+
+        polish.error = nil
+        polish.mayAnswer = true
+        await retry(recording)
+        XCTAssertEqual(coordinator.status, .ready)
+        XCTAssertEqual(clean(coordinator.lastResult), Self.english)
+        try await wait("the audio goes") { store.recordings.isEmpty }
+        try await assertAMicTapStartsADictation("after a Smart Mode that failed")
+    }
+
+    func testCancellingASmartModeKeepsNothing() async throws {
+        let polish = try await prepareForPolish()
+        try await dictateInApp(armed: SmartModeCatalogue.translate(to: .english))
+        try await wait("the mode runs") { polish.isAsked && coordinator.status == .processing }
+
+        coordinator.cancelDictation()
+        polish.mayAnswer = true
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(coordinator.status, .idle)
+        XCTAssertTrue(store.recordings.isEmpty)
+        XCTAssertNil(coordinator.lastResult)
+    }
+
+    /// A mode that cannot work keeps the sentence that names why. Under half a second, no audio is kept.
+    func testASmartModeThatCannotWorkKeepsTheAudioAndNamesTheCause() {
+        let english = SmartModeCatalogue.translate(to: .english)
+        for (samples, kept) in [(speech, 1), ([Float](repeating: 0.1, count: 7_000), 0)] {
+            store.deleteAll()
+            let run = DictationRun()
+            run.samples = samples
+            run.smartModeID = english.id
+            coordinator.dictationRun = run
+
+            coordinator.finishInApp(
+                outcome: PolishOutcome(failure: SmartModeFailure(
+                    modeIdentifier: english.id, modeDisplayName: english.displayName,
+                    outcome: PolishMetrics.Outcome.unsupportedInputLanguage.rawValue, reason: "unsupported", detectedLanguage: "ar")),
+                transcript: DictationTranscript(engine: "مرحبا", corrected: "مرحبا"),
+                languagePolicy: policy, audioDuration: 3, session: coordinator.dictationGeneration)
+
+            XCTAssertEqual(store.recordings.count, kept)
+            XCTAssertEqual(coordinator.retryableRecording != nil, kept == 1)
+            XCTAssertTrue(DictationErrorChannel.current?.contains(PolishLanguageName.display(for: "ar")) == true)
+        }
     }
 
     // MARK: - A retry while a dictation is on its way to the keyboard
