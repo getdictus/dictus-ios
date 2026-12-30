@@ -302,6 +302,30 @@ final class ClearHistoryVoiceNoteTests: XCTestCase {
         try assertAFolderThatStaysIsReported(deliveries.deliveriesDirectory, .keyboard, holding: .finished)
     }
 
+    /// The history file could not be read at launch, so the history looks empty. The clear says
+    /// that something is left: the row must be there to ask again.
+    func testAHistoryThatCannotBeReadKeepsTheRowUntilASecondClear() throws {
+        let file = root.appendingPathComponent("history.json")
+        try leaveANote(.finished, in: launch(history: true))
+        try setPermissions(0, file)
+        let app = launch(history: true)
+        XCTAssertTrue(app.history.isEmpty)
+        try leaveANote(.failed, in: app)
+        XCTAssertTrue(rowIsAvailable(app))
+
+        XCTAssertEqual(try clear(app), [.history])
+        XCTAssertTrue(rowIsAvailable(app), "asked to clear again, with no way to")
+        XCTAssertTrue(rowIsAvailable(launch(history: true)), "after a relaunch")
+
+        try setPermissions(0o600, file)
+        XCTAssertTrue(rowIsAvailable(app), "the note can be read again")
+        XCTAssertEqual(try clear(app), [])
+
+        XCTAssertEqual(TranscriptionHistoryStore.read(from: file), [])
+        XCTAssertFalse(rowIsAvailable(app))
+        assertNothingLeft(app, history: true, "second clear")
+    }
+
     /// An inbox note whose audio cannot be deleted for now.
     private func clearWithALockedInboxAudio(_ app: VoiceNoteLedger) throws -> () throws -> Void {
         let drop = try share()

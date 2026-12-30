@@ -136,6 +136,14 @@ public final class TranscriptionHistoryStore: ObservableObject {
 
     public var isEmpty: Bool { records.isEmpty }
 
+    /// Whether "Clear history" has something to delete here (#1448). An empty copy says nothing
+    /// of a file that could not be read when it was loaded, so the file is then looked at: one
+    /// that cannot be read counts, since nobody can say it is empty.
+    var hasSomethingToClear: Bool {
+        guard records.isEmpty, let fileURL else { return !records.isEmpty }
+        return FileManager.default.isUnreadable(fileURL) || !Self.read(from: fileURL).isEmpty
+    }
+
     // MARK: - Writing
 
     /// Save a dictation, or refuse. Returns the record so the caller can update its

@@ -25,7 +25,7 @@ public enum ClearHistory {
     public static func hasSomethingToDelete(ledger: VoiceNoteLedger,
                                             journalURL: URL? = PolishEventStore.fileURL,
                                             now: Date = Date()) -> Bool {
-        guard ledger.history.isEmpty, !ledger.hasVoiceNoteToClear(now: now) else { return true }
+        guard !ledger.history.hasSomethingToClear, !ledger.hasVoiceNoteToClear(now: now) else { return true }
         guard let journalURL else { return false }
         return PolishEventStore.hasEntries(at: journalURL)
     }
