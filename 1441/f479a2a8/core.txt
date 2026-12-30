@@ -1,0 +1,903 @@
+Test Suite 'AccentExpanderTests' passed at 2026-12-30 09:28:57.977.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'AccentFillCallSiteTests' passed at 2026-12-30 09:28:57.984.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'AccentPaletteTests' passed at 2026-12-30 09:28:57.988.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'AccentPopupFitTests' passed at 2026-12-30 09:28:57.989.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AccentPopupReleaseTests' passed at 2026-12-30 09:28:57.989.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'AccentRefreshTests' passed at 2026-12-30 09:28:57.991.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AccentRelationTests' passed at 2026-12-30 09:28:57.995.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'AccentRestorationTests' passed at 2026-12-30 09:28:57.997.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'AccentReturnKeyRepaintTests' passed at 2026-12-30 09:28:58.004.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'AccentSettingsTests' passed at 2026-12-30 09:28:58.011.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'AccentStaleAppGroupTests' passed at 2026-12-30 09:28:58.031.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.020 (0.020) seconds
+Test Suite 'AccentedCharacterTests' passed at 2026-12-30 09:28:58.035.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'ActiveCallPolicyTests' passed at 2026-12-30 09:28:58.036.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ActiveSpeechEngineTests' passed at 2026-12-30 09:28:58.039.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'AdaptiveTouchGateTests' passed at 2026-12-30 09:28:58.040.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'AdaptiveTouchRuntimeTests' passed at 2026-12-30 09:28:58.142.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.102 (0.103) seconds
+Test Suite 'AdaptiveTouchStatusTests' passed at 2026-12-30 09:29:00.305.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 2.162 (2.162) seconds
+Test Suite 'AdaptiveTouchTests' passed at 2026-12-30 09:29:00.370.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.065 (0.066) seconds
+Test Suite 'AddressLikeTokenTests' passed at 2026-12-30 09:29:00.380.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'ApostropheReturnBorderTests' passed at 2026-12-30 09:29:00.381.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AppDistributionTests' passed at 2026-12-30 09:29:00.388.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'AppIconColorTests' passed at 2026-12-30 09:29:00.411.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.022 (0.023) seconds
+Test Suite 'AppIconRenderTests' passed at 2026-12-30 09:29:02.338.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.926 (1.926) seconds
+Test Suite 'AppScenePhaseProbeTests' passed at 2026-12-30 09:29:02.342.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'AppleDictionarySettingTests' passed at 2026-12-30 09:29:02.344.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'AppleDictionaryWordsTests' passed at 2026-12-30 09:29:02.346.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'AppleIntelligenceChecklistTests' passed at 2026-12-30 09:29:02.346.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AppleIntelligenceOnboardingTests' passed at 2026-12-30 09:29:02.348.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AppleIntelligenceStepStateTests' passed at 2026-12-30 09:29:02.350.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'AppleSpeechEngineChoiceTests' passed at 2026-12-30 09:29:02.356.
+	 Executed 34 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'AudioConverterCachePolicyTests' passed at 2026-12-30 09:29:02.357.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AudioFlowCheckTests' passed at 2026-12-30 09:29:02.358.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AudioInputFormatPolicyTests' passed at 2026-12-30 09:29:02.359.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AudioInputPreferenceTests' passed at 2026-12-30 09:29:02.363.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'AudioSessionActivationPolicyTests' passed at 2026-12-30 09:29:02.365.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'AudioSessionActivationRunTests' passed at 2026-12-30 09:29:02.373.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'AudioStartReadinessPolicyTests' passed at 2026-12-30 09:29:02.374.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AutocorrectRejectionMemoryTests' passed at 2026-12-30 09:29:02.382.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+Test Suite 'AutocorrectReplacementTests' passed at 2026-12-30 09:29:02.384.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'AutocorrectRetypeTests' passed at 2026-12-30 09:29:02.390.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'AutocorrectTriggerTests' passed at 2026-12-30 09:29:02.391.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'BilingualAutocorrectSwitchTests' passed at 2026-12-30 09:29:02.395.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'BilingualCheckAccentTests' passed at 2026-12-30 09:29:02.396.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BilingualCheckHex2186Tests' passed at 2026-12-30 09:29:02.396.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'BilingualCheckKnownWordTests' passed at 2026-12-30 09:29:02.397.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BilingualCheckOtherWordTests' passed at 2026-12-30 09:29:02.397.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'BilingualCheckOwnSpellingsTests' passed at 2026-12-30 09:29:02.398.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BilingualCheckSentenceStartTests' passed at 2026-12-30 09:29:02.399.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'BilingualCheckSplitTests' passed at 2026-12-30 09:29:02.399.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'BilingualCheckTests' passed at 2026-12-30 09:29:02.401.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'BilingualKeepRuleTests' passed at 2026-12-30 09:29:02.402.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BuildChannelTests' passed at 2026-12-30 09:29:02.402.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'CallGuardCallSiteTests' passed at 2026-12-30 09:29:02.407.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ClearHistoryTests' passed at 2026-12-30 09:29:02.453.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.045 (0.046) seconds
+Test Suite 'ClearedDictationTests' passed at 2026-12-30 09:29:02.513.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.059 (0.060) seconds
+Test Suite 'ClipboardPasteOfferTests' passed at 2026-12-30 09:29:02.547.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'CohereNanoCapRecoveryTests' passed at 2026-12-30 09:29:03.128.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.581 (0.581) seconds
+Test Suite 'CohereNanoTests' passed at 2026-12-30 09:29:03.135.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'ColdStartResolutionPolicyTests' passed at 2026-12-30 09:29:03.136.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ContextualContractionTests' passed at 2026-12-30 09:29:03.138.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ContractionExpanderTests' passed at 2026-12-30 09:29:03.140.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'CorrectedWordAccentsTests' passed at 2026-12-30 09:29:03.140.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'CorrectionRankingTests' passed at 2026-12-30 09:29:03.143.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'CountingSitePropertyTests' passed at 2026-12-30 09:29:03.177.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'CountingSiteReplayTests' passed at 2026-12-30 09:29:03.179.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'CuratedNameCorrectionTests' passed at 2026-12-30 09:29:03.183.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'CuratedNamesTests' passed at 2026-12-30 09:29:03.184.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'CustomVocabularyTests' passed at 2026-12-30 09:29:03.185.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'DebugOnlySwitchesTests' passed at 2026-12-30 09:29:03.193.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'DebugRefusingPolishEngineTests' passed at 2026-12-30 09:29:03.194.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'DebugSwitchesTests' passed at 2026-12-30 09:29:03.195.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DecodeLoopGuardTests' passed at 2026-12-30 09:29:04.096.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.900 (0.901) seconds
+Test Suite 'DeleteWordBoundaryTests' passed at 2026-12-30 09:29:04.099.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'DeleteWordSwipeTests' passed at 2026-12-30 09:29:04.104.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'DetachedDeadlineTests' passed at 2026-12-30 09:29:13.811.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 9.707 (9.708) seconds
+Test Suite 'DeviceCapabilitiesDynamicIslandTests' passed at 2026-12-30 09:29:13.814.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'DeviceCapabilitiesTests' passed at 2026-12-30 09:29:13.819.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Suite 'DeviceNounTests' passed at 2026-12-30 09:29:13.820.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DeviceOutlineGeometryTests' passed at 2026-12-30 09:29:13.822.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'DictationErrorChannelTests' passed at 2026-12-30 09:29:13.825.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'DictationErrorCopyTests' passed at 2026-12-30 09:29:13.877.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.052 (0.053) seconds
+Test Suite 'DictationFailureStageTests' passed at 2026-12-30 09:29:13.878.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'DictationLanguageDetectorTests' passed at 2026-12-30 09:29:13.895.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+Test Suite 'DictationReadinessTests' passed at 2026-12-30 09:29:13.899.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'DictationSessionGenerationTests' passed at 2026-12-30 09:29:13.900.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DictationSessionLivenessTests' passed at 2026-12-30 09:29:13.902.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'DictationStatsCallSiteTests' passed at 2026-12-30 09:29:13.915.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.012 (0.012) seconds
+Test Suite 'DictationStatsTests' passed at 2026-12-30 09:29:13.918.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'DictationTailTests' passed at 2026-12-30 09:29:13.919.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DictationTallyCallSiteTests' passed at 2026-12-30 09:29:14.124.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.204 (0.205) seconds
+Test Suite 'DictationTallyTests' passed at 2026-12-30 09:29:14.136.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.012 (0.012) seconds
+Test Suite 'DictationUndoTests' passed at 2026-12-30 09:29:14.139.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'DictusCoreTests' passed at 2026-12-30 09:29:14.140.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DictusKeyboardPresenceTests' passed at 2026-12-30 09:29:14.141.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'DictusLogoGeometryTests' passed at 2026-12-30 09:29:14.141.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'DownloadSessionPolicyTests' passed at 2026-12-30 09:29:14.142.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'DownloadStallPolicyTests' passed at 2026-12-30 09:29:14.144.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'DriftRetryClipTests' passed at 2026-12-30 09:29:14.145.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DriftRetrySpliceTests' passed at 2026-12-30 09:29:14.148.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'DriftRetryTests' passed at 2026-12-30 09:29:14.600.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.451 (0.452) seconds
+Test Suite 'DriftSpanDetectorTests' passed at 2026-12-30 09:29:15.424.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.823 (0.824) seconds
+Test Suite 'DuoGridHeightTests' passed at 2026-12-30 09:29:15.427.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'DuoSplitKeyboardTests' passed at 2026-12-30 09:29:15.434.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'EditSiteArmingTests' passed at 2026-12-30 09:29:15.435.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ElisionLetterTests' passed at 2026-12-30 09:29:15.437.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ElisionOnsetTests' passed at 2026-12-30 09:29:15.439.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ElisionRepairTests' passed at 2026-12-30 09:29:15.440.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'EmojiShortcodeTests' passed at 2026-12-30 09:29:15.529.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.088 (0.089) seconds
+Test Suite 'EmojiSuggesterTests' passed at 2026-12-30 09:29:15.946.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.417 (0.418) seconds
+Test Suite 'EnglishCapitalITests' passed at 2026-12-30 09:29:15.951.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'EnglishContextChoiceTests' passed at 2026-12-30 09:29:15.969.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.016 (0.018) seconds
+Test Suite 'EnglishPairRankingTests' passed at 2026-12-30 09:29:15.971.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'EvenKeyGridTests' passed at 2026-12-30 09:29:15.972.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ExperimentsMenuTests' passed at 2026-12-30 09:29:15.975.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'FailedRecordingStoreTests' passed at 2026-12-30 09:29:16.603.
+	 Executed 30 tests, with 0 failures (0 unexpected) in 0.627 (0.629) seconds
+Test Suite 'FeatureScenesScriptTests' passed at 2026-12-30 09:29:16.623.
+	 Executed 32 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+Test Suite 'FeedbackDeliveryTests' passed at 2026-12-30 09:29:16.631.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'FeedbackReportTests' passed at 2026-12-30 09:29:16.878.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.246 (0.247) seconds
+Test Suite 'FieldPeriodKeyTests' passed at 2026-12-30 09:29:16.878.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'FirstDictationStageTests' passed at 2026-12-30 09:29:16.880.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'FirstSampleProbeTests' passed at 2026-12-30 09:29:16.881.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ForegroundAudioRecoveryPolicyTests' passed at 2026-12-30 09:29:16.882.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'FrenchAGraveTests' passed at 2026-12-30 09:29:16.886.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'FrenchAdaptiveKeyTests' passed at 2026-12-30 09:29:16.888.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'FrenchEverydayWordsTests' passed at 2026-12-30 09:29:16.891.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'FrequencyDictionaryTests' passed at 2026-12-30 09:29:17.385.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.494 (0.494) seconds
+Test Suite 'FrequencyProviderTests' passed at 2026-12-30 09:29:17.386.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'GermanCapitalsTests' passed at 2026-12-30 09:29:18.412.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.027 (1.027) seconds
+Test Suite 'GermanLanguageTests' passed at 2026-12-30 09:29:18.455.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.042 (0.043) seconds
+Test Suite 'GluedWordSplitTests' passed at 2026-12-30 09:29:18.456.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HTTPRangeResumeTests' passed at 2026-12-30 09:29:18.459.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HandoffIslandHoldTests' passed at 2026-12-30 09:29:18.461.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'HeldDeleteTargetTests' passed at 2026-12-30 09:29:18.463.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'HesitationSoundsTests' passed at 2026-12-30 09:29:20.785.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 2.321 (2.323) seconds
+Test Suite 'HideKeyboardKeyTests' passed at 2026-12-30 09:29:20.786.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'HistoryAvailabilityTests' passed at 2026-12-30 09:29:20.787.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HistoryColumnSelectionTests' passed at 2026-12-30 09:29:20.787.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'HistoryDayTests' passed at 2026-12-30 09:29:20.792.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'HomeStatsCopyTests' passed at 2026-12-30 09:29:20.799.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'HostFieldPolicyTests' passed at 2026-12-30 09:29:20.800.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HostFieldPolicyTrackerTests' passed at 2026-12-30 09:29:20.803.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HostForegroundDebtTests' passed at 2026-12-30 09:29:20.803.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'HostPidTableTests' passed at 2026-12-30 09:29:20.805.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'IdleInputMuteCallSiteTests' passed at 2026-12-30 09:29:20.811.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'IdleReleasePolicyTests' passed at 2026-12-30 09:29:20.813.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'InFlightCallsTests' passed at 2026-12-30 09:29:20.814.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'InFlightModelWorkTests' passed at 2026-12-30 09:29:20.829.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'InterruptedDictationPolicyTests' passed at 2026-12-30 09:29:20.830.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'InterruptionResumeTests' passed at 2026-12-30 09:29:20.834.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'IntroAutoAdvanceTests' passed at 2026-12-30 09:29:20.834.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyBorderCushionTests' passed at 2026-12-30 09:29:20.835.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'KeyCaseTransformTests' passed at 2026-12-30 09:29:20.837.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KeyClickCallSiteTests' passed at 2026-12-30 09:29:20.937.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.100 (0.100) seconds
+Test Suite 'KeyPlaneDuoTests' passed at 2026-12-30 09:29:20.941.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'KeyPlaneGeometryTests' passed at 2026-12-30 09:29:20.960.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'KeyPlanePadTests' passed at 2026-12-30 09:29:20.978.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+Test Suite 'KeyRepeatLogEventTests' passed at 2026-12-30 09:29:20.978.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyTargetModelTests' passed at 2026-12-30 09:29:21.111.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.132 (0.133) seconds
+Test Suite 'KeyboardAreaModeTests' passed at 2026-12-30 09:29:21.113.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KeyboardDefaults21Tests' passed at 2026-12-30 09:29:21.118.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'KeyboardDictationAvailabilityTests' passed at 2026-12-30 09:29:21.119.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyboardDictationRequestTests' passed at 2026-12-30 09:29:21.140.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.021 (0.021) seconds
+Test Suite 'KeyboardDictationURLTests' passed at 2026-12-30 09:29:21.142.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KeyboardEdgeGlassTests' passed at 2026-12-30 09:29:21.148.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'KeyboardExperimentsPageTests' passed at 2026-12-30 09:29:21.148.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'KeyboardFeatureSettingsTests' passed at 2026-12-30 09:29:21.155.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'KeyboardFieldSwitchTests' passed at 2026-12-30 09:29:21.156.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyboardFullAccessTests' passed at 2026-12-30 09:29:21.156.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'KeyboardHandoffStageTests' passed at 2026-12-30 09:29:21.158.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KeyboardLanguageModelSwitchTests' passed at 2026-12-30 09:29:21.161.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'KeyboardLanguagePairTests' passed at 2026-12-30 09:29:21.162.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'KeyboardLayoutPreferenceTests' passed at 2026-12-30 09:29:21.173.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Suite 'KeyboardOnboardingGateTests' passed at 2026-12-30 09:29:21.176.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'KeyboardOpenURLTests' passed at 2026-12-30 09:29:21.177.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyboardOrientationTests' passed at 2026-12-30 09:29:21.179.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyboardOwnershipTests' passed at 2026-12-30 09:29:21.181.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KeyboardProximityTests' passed at 2026-12-30 09:29:21.195.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+Test Suite 'KeyboardRebuildTests' passed at 2026-12-30 09:29:21.196.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyboardRepresentationTests' passed at 2026-12-30 09:29:21.197.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeyboardSetupChecklistTests' passed at 2026-12-30 09:29:21.199.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KeyboardToolbarMetricsTests' passed at 2026-12-30 09:29:21.200.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KnownAppSchemesTests' passed at 2026-12-30 09:29:21.202.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'KnownMisspellingsTests' passed at 2026-12-30 09:29:21.249.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.046 (0.047) seconds
+Test Suite 'LanguageLeanTests' passed at 2026-12-30 09:29:21.249.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LanguageModelErrorMappingTests' passed at 2026-12-30 09:29:21.250.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LanguageModelRerankTests' passed at 2026-12-30 09:29:21.469.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.217 (0.218) seconds
+Test Suite 'LanguageProfileTests' passed at 2026-12-30 09:29:21.473.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Suite 'LanguageSetupTests' passed at 2026-12-30 09:29:21.480.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'LanguageWindowTests' passed at 2026-12-30 09:29:21.481.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LayoutTypeTests' passed at 2026-12-30 09:29:21.484.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'LearnedWordCompletionsTests' passed at 2026-12-30 09:29:21.488.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'LearnedWordCorrectionTests' passed at 2026-12-30 09:29:21.489.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'LearnedWordDeletionTests' passed at 2026-12-30 09:29:21.493.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'LearnedWordReviewTests' passed at 2026-12-30 09:29:22.494.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 1.000 (1.001) seconds
+Test Suite 'LearnedWordsListTests' passed at 2026-12-30 09:29:22.501.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'LifetimeFounderWindowTests' passed at 2026-12-30 09:29:22.502.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LigatureTests' passed at 2026-12-30 09:29:22.525.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.022 (0.023) seconds
+Test Suite 'LiveActivityInterruptionPolicyTests' passed at 2026-12-30 09:29:22.527.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LiveActivityLivenessTests' passed at 2026-12-30 09:29:22.528.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LiveActivityReadyEndingTests' passed at 2026-12-30 09:29:22.529.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LiveActivityStateMachineTests' passed at 2026-12-30 09:29:22.533.
+	 Executed 37 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Case '-[DictusCoreTests.LlamaLanguageModelTests testAContextLongerThanABatchIsCut]' skipped (0.002 seconds).
+Test Case '-[DictusCoreTests.LlamaLanguageModelTests testNextWordsAreWholeWords]' skipped (0.000 seconds).
+Test Case '-[DictusCoreTests.LlamaLanguageModelTests testTheCacheGivesTheSameScoresAsAFreshContext]' skipped (0.000 seconds).
+Test Case '-[DictusCoreTests.LlamaLanguageModelTests testTheLikelyWordWinsAndEveryScoreIsALogProbability]' skipped (0.000 seconds).
+Test Case '-[DictusCoreTests.LlamaLanguageModelTests testTheSentenceDecidesBetweenTwoSpellings]' skipped (0.000 seconds).
+Test Suite 'LlamaLanguageModelTests' passed at 2026-12-30 09:29:22.536.
+	 Executed 5 tests, with 5 tests skipped and 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'LogCoverageTests' passed at 2026-12-30 09:29:22.536.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'LogEventTests' passed at 2026-12-30 09:29:22.546.
+	 Executed 84 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+Test Suite 'LogPrivacyTests' passed at 2026-12-30 09:29:22.547.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'LoggedErrorTests' passed at 2026-12-30 09:29:22.548.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'LoneLetterCorrectionTests' passed at 2026-12-30 09:29:22.556.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'MenuPanelDiscoveryTests' passed at 2026-12-30 09:29:22.557.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MessageGroundingBlindSpotTests' passed at 2026-12-30 09:29:22.567.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+Test Suite 'MessageShortLayoutTests' passed at 2026-12-30 09:29:22.581.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'MicrophoneInUseTests' passed at 2026-12-30 09:29:22.583.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'MicrophonePickTests' passed at 2026-12-30 09:29:22.584.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'MirrorProbeTests' passed at 2026-12-30 09:29:22.586.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'MirrorSurplusUnknowabilityTests' passed at 2026-12-30 09:29:22.586.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'MirrorSyncTests' passed at 2026-12-30 09:29:22.588.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ModelCacheFolderMigrationTests' passed at 2026-12-30 09:29:22.604.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+Test Case '-[DictusCoreTests.ModelCatalogueSizeAuditTests testDeclaredSizesMatchWhatTheRepositoriesServe]' skipped (0.000 seconds).
+Test Suite 'ModelCatalogueSizeAuditTests' passed at 2026-12-30 09:29:22.604.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ModelCleanupPolicyTests' passed at 2026-12-30 09:29:22.605.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ModelDownloadCancellationTests' passed at 2026-12-30 09:29:22.617.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'ModelDownloadManifestTests' passed at 2026-12-30 09:29:22.621.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'ModelDownloadStagingTests' passed at 2026-12-30 09:29:22.633.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'ModelFileIntegrityTests' passed at 2026-12-30 09:29:22.645.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'ModelInfoTests' passed at 2026-12-30 09:29:22.657.
+	 Executed 74 tests, with 0 failures (0 unexpected) in 0.009 (0.012) seconds
+Test Suite 'ModelLanguageSupportTests' passed at 2026-12-30 09:29:22.659.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ModelLoadStateTests' passed at 2026-12-30 09:29:22.664.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'ModelPreparationContextTests' passed at 2026-12-30 09:29:22.665.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ModelPreparationCountdownTests' passed at 2026-12-30 09:29:22.667.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ModelPreparationGateTests' passed at 2026-12-30 09:29:22.668.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ModelPreparationScreenTests' passed at 2026-12-30 09:29:22.671.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ModelPreparationWaitTests' passed at 2026-12-30 09:29:22.672.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ModelRecoveryTests' passed at 2026-12-30 09:29:22.675.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ModelRefusalTests' passed at 2026-12-30 09:29:22.676.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ModelWarmthTests' passed at 2026-12-30 09:29:22.680.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'NemotronColdCacheRoutingTests' passed at 2026-12-30 09:29:22.682.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'NemotronLanguagePolicyTests' passed at 2026-12-30 09:29:22.683.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'NemotronModelRepositoryTests' passed at 2026-12-30 09:29:22.698.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'NonSpeechMarkersTests' passed at 2026-12-30 09:29:22.735.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.037 (0.037) seconds
+Test Suite 'NumberRowPreferenceTests' passed at 2026-12-30 09:29:22.740.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'ObservedVariantTests' passed at 2026-12-30 09:29:22.742.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'OfferCodeSheetOutcomeTests' passed at 2026-12-30 09:29:22.743.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'OnboardingConfirmDownloadTests' passed at 2026-12-30 09:29:22.746.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'OnboardingEngineRouteTests' passed at 2026-12-30 09:29:22.749.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'OnboardingIntroSceneTests' passed at 2026-12-30 09:29:22.753.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'OnboardingStepTests' passed at 2026-12-30 09:29:22.765.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 0.010 (0.012) seconds
+Test Suite 'OverrideLookupTests' passed at 2026-12-30 09:29:22.768.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'PadAccentMenuTests' passed at 2026-12-30 09:29:22.791.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'PadGridHeightTests' passed at 2026-12-30 09:29:22.793.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PadKeyRowsTests' passed at 2026-12-30 09:29:25.801.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 3.006 (3.008) seconds
+Test Suite 'PadKeyboardGeometryTests' passed at 2026-12-30 09:29:25.802.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ParakeetHandoffTests' passed at 2026-12-30 09:29:25.812.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'ParakeetModelRepositoryTests' passed at 2026-12-30 09:29:25.874.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.060 (0.062) seconds
+Test Suite 'PastAudioSegmentsTests' passed at 2026-12-30 09:29:25.875.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PasteOfferMomentTests' passed at 2026-12-30 09:29:25.882.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'PasteTranscriptionTests' passed at 2026-12-30 09:29:25.887.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'PendingDictationTests' passed at 2026-12-30 09:29:25.891.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'PendingKeyTests' passed at 2026-12-30 09:29:25.893.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PendingLogLinesTests' passed at 2026-12-30 09:29:25.896.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'PersistentLogTests' passed at 2026-12-30 09:29:26.523.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.625 (0.626) seconds
+Test Suite 'PolishAutoPromptTests' passed at 2026-12-30 09:29:26.525.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PolishAvailabilityGateTests' passed at 2026-12-30 09:29:26.957.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.431 (0.432) seconds
+Test Suite 'PolishContextBudgetTests' passed at 2026-12-30 09:29:27.751.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.793 (0.794) seconds
+Test Suite 'PolishEventStoreTests' passed at 2026-12-30 09:29:27.857.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.105 (0.106) seconds
+Test Suite 'PolishEventWriterTests' passed at 2026-12-30 09:29:27.857.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishFailureReasonTests' passed at 2026-12-30 09:29:27.860.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'PolishFidelityScorerTests' passed at 2026-12-30 09:29:28.033.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.172 (0.173) seconds
+Test Suite 'PolishGatePolicyTests' passed at 2026-12-30 09:29:28.034.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishGroundingTests' passed at 2026-12-30 09:29:28.058.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.023 (0.024) seconds
+Test Suite 'PolishGuardrailCorpusReplayTests' passed at 2026-12-30 09:29:29.407.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.348 (1.349) seconds
+Test Suite 'PolishGuardrailTests' passed at 2026-12-30 09:29:29.446.
+	 Executed 38 tests, with 0 failures (0 unexpected) in 0.038 (0.040) seconds
+Test Suite 'PolishGuardrailVerbatimSegmentTests' passed at 2026-12-30 09:29:29.466.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'PolishHandoffConclusionTests' passed at 2026-12-30 09:29:29.466.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'PolishIncompletenessTests' passed at 2026-12-30 09:29:29.506.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.039 (0.040) seconds
+Test Suite 'PolishInputLanguageSupportTests' passed at 2026-12-30 09:29:29.619.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.112 (0.113) seconds
+Test Suite 'PolishJobTests' passed at 2026-12-30 09:29:29.620.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishLanguageMixTests' passed at 2026-12-30 09:29:29.647.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.027 (0.028) seconds
+Test Suite 'PolishLanguageResolutionPersistenceTests' passed at 2026-12-30 09:29:29.649.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishLostWordsTests' passed at 2026-12-30 09:29:29.691.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 0.041 (0.042) seconds
+Test Suite 'PolishNaturalPromptFRTests' passed at 2026-12-30 09:29:29.693.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'PolishNearSpellingGroundingTests' passed at 2026-12-30 09:29:29.708.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'PolishPipelineTests' passed at 2026-12-30 09:29:30.467.
+	 Executed 43 tests, with 0 failures (0 unexpected) in 0.756 (0.759) seconds
+Test Suite 'PolishPostpassTests' passed at 2026-12-30 09:29:30.472.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'PolishPrefixAlignmentTests' passed at 2026-12-30 09:29:30.491.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+Test Suite 'PolishPromptInventoryTests' passed at 2026-12-30 09:29:30.496.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'PolishPromptParityTests' passed at 2026-12-30 09:29:30.504.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'PolishScandinavianLanguageTests' passed at 2026-12-30 09:29:30.512.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'PolishSegmentationTests' passed at 2026-12-30 09:29:30.513.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishShortLineReadingTests' passed at 2026-12-30 09:29:30.518.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'PolishSummaryShapeTests' passed at 2026-12-30 09:29:30.531.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'PolishTaskTests' passed at 2026-12-30 09:29:30.533.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PolishTimeBudgetTests' passed at 2026-12-30 09:29:30.534.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PolishToggleOffJournalTests' passed at 2026-12-30 09:29:30.543.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'PolishTrailingFenceTests' passed at 2026-12-30 09:29:30.548.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'PolishedTextChannelTests' passed at 2026-12-30 09:29:30.551.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'PreA14ParakeetRuleTests' passed at 2026-12-30 09:29:30.553.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'PremiumFlagsDebugOverrideTests' passed at 2026-12-30 09:29:30.557.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'PrimaryMicAnchorTests' passed at 2026-12-30 09:29:30.558.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ProFeatureSwitchesTests' passed at 2026-12-30 09:29:30.566.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'ProGatingTests' passed at 2026-12-30 09:29:30.577.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Suite 'ProHomeCardTests' passed at 2026-12-30 09:29:30.577.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ProHubTests' passed at 2026-12-30 09:29:30.579.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ProLifetimeUpgradeTests' passed at 2026-12-30 09:29:30.580.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ProOwnershipRecheckTests' passed at 2026-12-30 09:29:30.580.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ProPaywallPlansTests' passed at 2026-12-30 09:29:30.581.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ProPlanPeriodTests' passed at 2026-12-30 09:29:30.582.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ProProductCatalogTests' passed at 2026-12-30 09:29:30.583.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ProRefundTests' passed at 2026-12-30 09:29:30.585.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ProScanGenerationTests' passed at 2026-12-30 09:29:30.585.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ProTrialTests' passed at 2026-12-30 09:29:30.643.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 0.056 (0.058) seconds
+Test Suite 'ProcessingWaveformTests' passed at 2026-12-30 09:29:30.646.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'ProperNounGuardTests' passed at 2026-12-30 09:29:30.648.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ProtectedDataLaunchReproTests' passed at 2026-12-30 09:29:30.648.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ProtectedDataLaunchTests' passed at 2026-12-30 09:29:30.653.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'QWERTYLayoutTests' passed at 2026-12-30 09:29:30.654.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'QWERTZLayoutTests' passed at 2026-12-30 09:29:30.655.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RareVerbFormsTests' passed at 2026-12-30 09:29:30.707.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+Test Suite 'RecordTapRoutingTests' passed at 2026-12-30 09:29:30.708.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RecordingOverlayMetricsTests' passed at 2026-12-30 09:29:30.711.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'RecoveredTranscriptionChannelTests' passed at 2026-12-30 09:29:30.714.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ReleaseNotesTests' passed at 2026-12-30 09:29:30.718.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'RetiredKeysTests' passed at 2026-12-30 09:29:30.727.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'RetroactiveCorrectionTests' passed at 2026-12-30 09:29:30.731.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ReturnKeyStyleTests' passed at 2026-12-30 09:29:30.732.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ReviewPromptTests' passed at 2026-12-30 09:29:30.737.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'SettingsFrenchCopyTests' passed at 2026-12-30 09:29:30.744.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'SharedAudioDecodingTests' passed at 2026-12-30 09:29:30.919.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.174 (0.175) seconds
+Test Suite 'SharedKeysExtensionTests' passed at 2026-12-30 09:29:30.920.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ShiftDoubleTapTests' passed at 2026-12-30 09:29:30.920.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'SilentDownloadTaskWatchdogTests' passed at 2026-12-30 09:29:30.921.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SmartModeAccessibilityActionsTests' passed at 2026-12-30 09:29:30.923.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SmartModeArmedSurfaceTests' passed at 2026-12-30 09:29:30.924.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SmartModeAvailabilityDebugOverrideTests' passed at 2026-12-30 09:29:30.925.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SmartModeAvailabilityTests' passed at 2026-12-30 09:29:30.927.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'SmartModeCatalogueTests' passed at 2026-12-30 09:29:30.942.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 0.012 (0.015) seconds
+Test Suite 'SmartModeDiscoveryTests' passed at 2026-12-30 09:29:30.943.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SmartModeFanGestureTests' passed at 2026-12-30 09:29:30.947.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'SmartModeFanLayoutTests' passed at 2026-12-30 09:29:30.951.
+	 Executed 32 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'SmartModeHomePickerTests' passed at 2026-12-30 09:29:30.954.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'SmartModeLanguageCopyTests' passed at 2026-12-30 09:29:30.965.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'SmartModeListCheckTests' passed at 2026-12-30 09:29:31.113.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.147 (0.148) seconds
+Test Suite 'SmartModeLocalizedInstructionsTests' passed at 2026-12-30 09:29:31.123.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+Test Suite 'SmartModeMessageTenseTests' passed at 2026-12-30 09:29:31.126.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'SmartModeOverflowTests' passed at 2026-12-30 09:29:31.131.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'SmartModePickTests' passed at 2026-12-30 09:29:31.137.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'SmartModePillModesTests' passed at 2026-12-30 09:29:31.140.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'SmartModeProCopyTests' passed at 2026-12-30 09:29:31.153.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'SmartModeRingTests' passed at 2026-12-30 09:29:31.180.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.026 (0.027) seconds
+Test Suite 'SmartModeShortInputSkipTests' passed at 2026-12-30 09:29:31.193.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'SmartModeStoreTests' passed at 2026-12-30 09:29:31.200.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'SmartModeStructuredPromptTests' passed at 2026-12-30 09:29:31.441.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.241 (0.241) seconds
+Test Suite 'SmartModeSummaryTests' passed at 2026-12-30 09:29:31.510.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.068 (0.068) seconds
+Test Suite 'SmartModeSurfaceTests' passed at 2026-12-30 09:29:31.511.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SmartModesSceneScriptTests' passed at 2026-12-30 09:29:31.515.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'SpatialDecoderContextTests' passed at 2026-12-30 09:29:31.528.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'SpatialDecoderTests' passed at 2026-12-30 09:29:31.559.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.030 (0.031) seconds
+Test Suite 'SpeechEnergyProfileTests' passed at 2026-12-30 09:29:31.669.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.109 (0.110) seconds
+Test Suite 'SpellingSimilarityTests' passed at 2026-12-30 09:29:31.670.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'SplitPassCorpusTests' passed at 2026-12-30 09:29:31.683.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'SpokenLanguageModelRecommendationTests' passed at 2026-12-30 09:29:31.688.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'SpokenNumbersTests' passed at 2026-12-30 09:29:31.705.
+	 Executed 41 tests, with 0 failures (0 unexpected) in 0.015 (0.016) seconds
+Test Suite 'StageHeartbeatTests' passed at 2026-12-30 09:29:32.889.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.183 (1.184) seconds
+Test Suite 'StageWatchdogPolicyTests' passed at 2026-12-30 09:29:32.891.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'StatusMessageLifetimeTests' passed at 2026-12-30 09:29:32.897.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'StatusMessageLostRecordingVerdictTests' passed at 2026-12-30 09:29:32.897.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'StopPostRollTests' passed at 2026-12-30 09:29:32.899.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StopStandbySceneScriptTests' passed at 2026-12-30 09:29:32.902.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'StopTimingTraceTests' passed at 2026-12-30 09:29:32.917.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+Test Suite 'SuggestionCapsulesSettingTests' passed at 2026-12-30 09:29:32.921.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'SuggestionRowFieldTests' passed at 2026-12-30 09:29:32.922.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SuggestionTapRoutingTests' passed at 2026-12-30 09:29:32.923.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SupplementaryLexiconTests' passed at 2026-12-30 09:29:32.925.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'SupportedLanguageActivationTests' passed at 2026-12-30 09:29:32.931.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'SwipeBrandsTests' passed at 2026-12-30 09:29:33.252.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.320 (0.321) seconds
+Test Suite 'SwipeDecoderTests' passed at 2026-12-30 09:29:35.980.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 2.727 (2.729) seconds
+Test Suite 'SwipeOwnWordsTests' passed at 2026-12-30 09:29:36.594.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.613 (0.614) seconds
+Test Suite 'SwipeTypingTextTests' passed at 2026-12-30 09:29:36.632.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.038 (0.038) seconds
+Test Suite 'SystemKeyboardLanguageTests' passed at 2026-12-30 09:29:36.633.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TextReplacementTests' passed at 2026-12-30 09:29:36.635.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'TimeSavedEstimateTests' passed at 2026-12-30 09:29:36.636.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ToolbarCentreSlotTests' passed at 2026-12-30 09:29:36.639.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'TrackpadCursorTests' passed at 2026-12-30 09:29:36.644.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'TrackpadFingerTests' passed at 2026-12-30 09:29:36.649.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'TrackpadPaceTests' passed at 2026-12-30 09:29:38.071.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 1.421 (1.422) seconds
+Test Suite 'TrackpadSlantSweepTests' passed at 2026-12-30 09:29:40.155.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 2.083 (2.083) seconds
+Test Suite 'TrackpadSlantTests' passed at 2026-12-30 09:29:40.281.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.125 (0.126) seconds
+Test Suite 'TrailingSilenceTests' passed at 2026-12-30 09:29:40.398.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.117 (0.117) seconds
+Test Suite 'TranscribingStageHoldTests' passed at 2026-12-30 09:29:40.400.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'TranscriptionHistoryCrossProcessTests' passed at 2026-12-30 09:29:40.863.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.462 (0.462) seconds
+Test Suite 'TranscriptionHistoryStoreTests' passed at 2026-12-30 09:29:41.190.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.326 (0.327) seconds
+Test Suite 'TranscriptionLanguageModeTests' passed at 2026-12-30 09:29:41.191.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'TranscriptionLanguagePolicyTests' passed at 2026-12-30 09:29:41.196.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'TranscriptionSearchTests' passed at 2026-12-30 09:29:41.198.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'TranslateRoutingPolishEngineTests' passed at 2026-12-30 09:29:43.243.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 2.041 (2.045) seconds
+Test Suite 'TranslationChunkingTests' passed at 2026-12-30 09:29:43.244.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TranslationLanguagePairTests' passed at 2026-12-30 09:29:43.245.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TranslationTargetGuardrailTests' passed at 2026-12-30 09:29:43.323.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.077 (0.078) seconds
+Test Case '-[DictusCoreTests.TranslationTargetLiveAuditTests testEveryNewTargetTranslatesAndPassesTheGuardrail]' skipped (0.000 seconds).
+Test Suite 'TranslationTargetLiveAuditTests' passed at 2026-12-30 09:29:43.323.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'TranslationTargetRoutingTests' passed at 2026-12-30 09:29:46.404.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.080 (3.081) seconds
+Test Suite 'TranslationTargetStoreTests' passed at 2026-12-30 09:29:46.417.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'TranslationTargetTests' passed at 2026-12-30 09:29:46.429.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'TranspositionTests' passed at 2026-12-30 09:29:46.487.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.057 (0.057) seconds
+Test Suite 'TrieFrequencyScaleTests' passed at 2026-12-30 09:29:46.487.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TypingJournalTests' passed at 2026-12-30 09:29:46.497.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'TypingSessionCountersTests' passed at 2026-12-30 09:29:46.499.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'TypingSessionDailyTotalsTests' passed at 2026-12-30 09:29:46.514.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'UserDictionaryConcurrencyTests' passed at 2026-12-30 09:29:46.660.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.146 (0.146) seconds
+Test Suite 'UserDictionaryLoggingTests' passed at 2026-12-30 09:29:46.747.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.086 (0.086) seconds
+Test Suite 'UserDictionaryPruneGateTests' passed at 2026-12-30 09:29:46.748.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'UserDictionaryTests' passed at 2026-12-30 09:29:46.960.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.211 (0.213) seconds
+Test Suite 'UserDictionaryWriteCostTests' passed at 2026-12-30 09:29:49.036.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.075 (2.075) seconds
+Test Suite 'VerbalPunctuationPrepassTests' passed at 2026-12-30 09:29:49.045.
+	 Executed 42 tests, with 0 failures (0 unexpected) in 0.007 (0.009) seconds
+Test Suite 'VocabularyCorpusReplayTests' passed at 2026-12-30 09:29:49.049.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'VocabularyEntryTests' passed at 2026-12-30 09:29:49.051.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'VocabularyExportFidelityTests' passed at 2026-12-30 09:29:49.052.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'VocabularyLoggingTests' passed at 2026-12-30 09:29:49.053.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'VocabularyPairGeneratorTests' passed at 2026-12-30 09:29:49.075.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds
+Test Suite 'VocabularyPairSuggestionsTests' passed at 2026-12-30 09:29:49.122.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.046 (0.047) seconds
+Test Suite 'VocabularyReplacerTests' passed at 2026-12-30 09:29:49.131.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'VocabularyStoreTests' passed at 2026-12-30 09:29:49.310.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.178 (0.179) seconds
+Test Suite 'VocabularySuggestionMinerTests' passed at 2026-12-30 09:29:49.322.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'VocabularySuggestionPairingTests' passed at 2026-12-30 09:29:49.334.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'VoiceNoteAssumedLanguageTests' passed at 2026-12-30 09:29:49.336.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'VoiceNoteBackgroundExpiryTests' passed at 2026-12-30 09:29:49.336.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'VoiceNoteEngineRuleTests' passed at 2026-12-30 09:29:49.337.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Case '-[DictusCoreTests.VoiceNoteFormatAuditTests testARealRadarSampleWhenProvided]' skipped (0.000 seconds).
+Test Suite 'VoiceNoteFormatAuditTests' passed at 2026-12-30 09:29:49.484.
+	 Executed 6 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.147 (0.147) seconds
+Test Suite 'VoiceNoteIslandTests' passed at 2026-12-30 09:29:49.486.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'VoiceNoteKeyboardDeliveryTests' passed at 2026-12-30 09:29:49.577.
+	 Executed 38 tests, with 0 failures (0 unexpected) in 0.089 (0.091) seconds
+Test Suite 'VoiceNoteKeyboardEvictionTests' passed at 2026-12-30 09:29:49.893.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.316 (0.316) seconds
+Test Suite 'VoiceNoteKeyboardReceiptsTests' passed at 2026-12-30 09:29:49.913.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+Test Suite 'VoiceNoteLedgerTests' passed at 2026-12-30 09:29:51.154.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 1.239 (1.241) seconds
+Test Suite 'VoiceNoteQueueTests' passed at 2026-12-30 09:29:51.176.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds
+Test Case '-[DictusCoreTests.VoiceNoteReworkTests testARealSignalSampleWhenProvided]' skipped (0.000 seconds).
+Test Suite 'VoiceNoteReworkTests' passed at 2026-12-30 09:29:51.194.
+	 Executed 12 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.018 (0.019) seconds
+Test Suite 'VoiceNoteRulesTests' passed at 2026-12-30 09:29:52.514.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 1.319 (1.320) seconds
+Test Suite 'VoiceNoteSmartModeAttemptTests' passed at 2026-12-30 09:29:52.521.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'VoiceNoteStackPresentationPolicyTests' passed at 2026-12-30 09:29:52.522.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'VoiceNoteStackSessionTests' passed at 2026-12-30 09:29:52.528.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'WarmEngineTimeoutTests' passed at 2026-12-30 09:29:52.536.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'WarmInferenceAudioTests' passed at 2026-12-30 09:29:52.538.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'WarmInferenceLedgerTests' passed at 2026-12-30 09:29:52.539.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'WarmUpPermissionGateTests' passed at 2026-12-30 09:29:52.544.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'WhatsNewTests' passed at 2026-12-30 09:29:52.546.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'WhisperKitLoadStageTests' passed at 2026-12-30 09:29:52.547.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'WhisperModelRepositoryTests' passed at 2026-12-30 09:29:52.604.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.056 (0.058) seconds
+Test Suite 'WinnerOverrideTests' passed at 2026-12-30 09:29:52.641.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.036 (0.037) seconds
+Test Suite 'WordBoundaryDeleteTests' passed at 2026-12-30 09:29:52.643.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'WordLanguageVoteTests' passed at 2026-12-30 09:29:52.644.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-30 09:29:52.644.
+	 Executed 5618 tests, with 9 tests skipped and 0 failures (0 unexpected) in 54.413 (54.670) seconds
+Test Suite 'All tests' passed at 2026-12-30 09:29:52.645.
+	 Executed 5618 tests, with 9 tests skipped and 0 failures (0 unexpected) in 54.413 (54.671) seconds

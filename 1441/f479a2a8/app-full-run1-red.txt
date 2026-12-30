@@ -1,0 +1,77 @@
+Test Suite 'AccentFollowsProTests' passed at 2026-12-30 09:37:49.132.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.398 (1.400) seconds
+Test Suite 'AudioInputPortNameTests' passed at 2026-12-30 09:37:50.248.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 1.108 (1.116) seconds
+Test Suite 'ClearedDictationHandoffTests' passed at 2026-12-30 09:37:58.577.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 8.308 (8.329) seconds
+Test Suite 'DictationFailureLogTests' passed at 2026-12-30 09:37:59.363.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.729 (0.782) seconds
+Test Suite 'ExpiredMicRequestTests' passed at 2026-12-30 09:38:28.481.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 29.103 (29.118) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.233 seconds).
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 09:40:50.380.
+	 Executed 54 tests, with 1 test skipped and 0 failures (0 unexpected) in 141.872 (141.898) seconds
+Test Suite 'FailedWarmInferenceTests' passed at 2026-12-30 09:40:53.348.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 2.947 (2.951) seconds
+Test Suite 'GlassCloseLabelTests' passed at 2026-12-30 09:40:54.047.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.698 (0.699) seconds
+Test Suite 'HandoffIslandHoldLiveActivityTests' passed at 2026-12-30 09:44:34.515.
+	 Executed 45 tests, with 0 failures (0 unexpected) in 220.421 (220.469) seconds
+Test Suite 'HistoryColumnDetailTests' passed at 2026-12-30 09:44:41.755.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 7.201 (7.232) seconds
+Test Suite 'HomeCompactLayoutTests' passed at 2026-12-30 09:44:41.933.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.176 (0.177) seconds
+Test Suite 'IPadCommandsTests' passed at 2026-12-30 09:44:41.944.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.089 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.024 seconds).
+Test Suite 'KeyGridWidthTests' passed at 2026-12-30 09:45:16.315.
+	 Executed 53 tests, with 2 tests skipped and 0 failures (0 unexpected) in 34.305 (34.371) seconds
+Test Suite 'KeyboardPreparationLoadTests' passed at 2026-12-30 09:45:57.083.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 40.622 (40.755) seconds
+Test Suite 'LateKeyboardCancelTests' passed at 2026-12-30 09:46:11.465.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 14.353 (14.365) seconds
+Test Suite 'MediaServicesResetEndingTests' passed at 2026-12-30 09:46:12.222.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.665 (0.757) seconds
+Test Suite 'MicTapDuringReleaseTests' passed at 2026-12-30 09:46:14.261.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 2.034 (2.038) seconds
+Test Suite 'ModelComparisonPresentationTests' passed at 2026-12-30 09:46:14.264.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'ModelGridLayoutTests' passed at 2026-12-30 09:46:14.830.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.565 (0.566) seconds
+Test Suite 'OnboardingLayoutTests' passed at 2026-12-30 09:46:14.842.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.009 (0.012) seconds
+Test Suite 'ParkedStartAfterIdleReleaseTests' passed at 2026-12-30 09:46:16.677.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.832 (1.835) seconds
+Test Suite 'PaywallPlanRowTests' passed at 2026-12-30 09:46:17.025.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.346 (0.348) seconds
+Test Suite 'PolishHandoffDisplayConcludedTests' passed at 2026-12-30 09:46:17.261.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.231 (0.236) seconds
+Test Suite 'RefusedInsertionLiveActivityTests' passed at 2026-12-30 09:46:17.300.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.035 (0.039) seconds
+Test Suite 'ScreenWaitTests' passed at 2026-12-30 09:46:19.659.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.358 (2.359) seconds
+Test Suite 'SmartModeFailureCleanupTests' passed at 2026-12-30 09:46:19.775.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.115 (0.116) seconds
+Test Suite 'StuckStageEndingTests' passed at 2026-12-30 09:46:19.821.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.046 (0.046) seconds
+Test Suite 'SubscriptionForegroundRefreshTests' passed at 2026-12-30 09:46:22.498.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.676 (2.676) seconds
+DictusAppTests/SubscriptionRefundRevocationTests.swift:221: error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates] : failed - timed out after 50 s: the listener receives the purchase of solutions.pivi.dictus.pro.lifetime2. 
+DictusAppTests/SubscriptionRefundRevocationTests.swift:222: error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates] : failed: caught error: "TimedOut()"
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' failed (53.475 seconds).
+Test Suite 'SubscriptionRefundRevocationTests' failed at 2026-12-30 09:47:16.624.
+	 Executed 2 tests, with 2 failures (1 unexpected) in 54.121 (54.126) seconds
+Test Suite 'UnitTestHostGuardTests' passed at 2026-12-30 09:47:16.637.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+Test Suite 'VoiceNoteLinkBehindOverlayTests' passed at 2026-12-30 09:47:31.625.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 14.976 (14.987) seconds
+Test Suite 'WhatsNewViewTests' passed at 2026-12-30 09:47:31.902.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.235 (0.238) seconds
+Test Suite 'WordBoundaryStaleSuggestionsTests' passed at 2026-12-30 09:47:33.818.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.913 (1.916) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-30 09:47:33.820.
+	 Executed 345 tests, with 3 tests skipped and 2 failures (1 unexpected) in 585.411 (586.088) seconds
+Test Suite 'All tests' failed at 2026-12-30 09:47:33.823.
+	 Executed 345 tests, with 3 tests skipped and 2 failures (1 unexpected) in 585.411 (586.091) seconds
+** TEST EXECUTE FAILED **

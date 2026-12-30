@@ -1,0 +1,7 @@
+Test Suite 'SubscriptionRefundRevocationTests' passed at 2026-12-30 10:37:52.584.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.003 (1.005) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-30 10:37:52.586.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.003 (1.007) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 10:37:52.587.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.003 (1.008) seconds
+** TEST EXECUTE SUCCEEDED **

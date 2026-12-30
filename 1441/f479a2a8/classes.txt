@@ -1,0 +1,12 @@
+Test Suite 'ClearedDictationHandoffTests' passed at 2026-12-30 09:34:30.100.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 7.916 (7.922) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.196 seconds).
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 09:36:47.553.
+	 Executed 54 tests, with 1 test skipped and 0 failures (0 unexpected) in 137.420 (137.453) seconds
+Test Suite 'LateKeyboardCancelTests' passed at 2026-12-30 09:37:15.290.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 27.731 (27.734) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-30 09:37:15.291.
+	 Executed 73 tests, with 1 test skipped and 0 failures (0 unexpected) in 173.068 (173.113) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 09:37:15.291.
+	 Executed 73 tests, with 1 test skipped and 0 failures (0 unexpected) in 173.068 (173.113) seconds
+** TEST EXECUTE SUCCEEDED **

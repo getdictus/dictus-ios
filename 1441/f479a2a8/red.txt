@@ -1,0 +1,26 @@
+# The rule the stage timer had on 080d129e, in the new function: always type
+DictusCoreTests/ClearedDictationTests.swift:154: error: -[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear] : XCTAssertEqual failed: ("held") is not equal to ("gone") - swept by DictusApp
+DictusCoreTests/ClearedDictationTests.swift:154: error: -[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear] : XCTAssertEqual failed: ("held") is not equal to ("overAfterAClear") - over, not swept yet
+DictusCoreTests/ClearedDictationTests.swift:154: error: -[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear] : XCTAssertEqual failed: ("held") is not equal to ("gone") - replaced by a newer dictation
+DictusCoreTests/ClearedDictationTests.swift:155: error: -[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(DictusCore.PendingDictation(raw: "acheter du pain", engineRaw: nil, policy: DictusCore.TranscriptionLanguagePolicy(mode: DictusCore.TranscriptionLanguageMode.followKeyboard, keyboardLanguage: DictusCore.SupportedLanguage.french, engine: DictusCore.SpeechEngine.parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"), smartMode: nil, skippedSmartMode: nil, recordingDuration: 3.0, documentIdentifier: Optional("field"), claimedAt: 1798619440.260428, claimedUptime: Optional(159527.964783375), clearNumber: Optional(1)))") - replaced by a newer dictation
+DictusCoreTests/ClearedDictationTests.swift:154: error: -[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear] : XCTAssertEqual failed: ("held") is not equal to ("gone") - no clear, withdrawn by DictusApp
+Test Case '-[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear]' failed (0.062 seconds).
+DictusCoreTests/ClearedDictationTests.swift:167: error: -[DictusCoreTests.ClearedDictationTests testAWithdrawnDictationIsOfferedOnlyWithoutAClear] : XCTAssertEqual failed: ("held") is not equal to ("gone")
+DictusCoreTests/ClearedDictationTests.swift:167: error: -[DictusCoreTests.ClearedDictationTests testAWithdrawnDictationIsOfferedOnlyWithoutAClear] : XCTAssertEqual failed: ("held") is not equal to ("gone")
+Test Case '-[DictusCoreTests.ClearedDictationTests testAWithdrawnDictationIsOfferedOnlyWithoutAClear]' failed (0.002 seconds).
+Test Suite 'ClearedDictationTests' failed at 2026-12-30 09:30:00.375.
+	 Executed 17 tests, with 7 failures (0 unexpected) in 0.112 (0.113) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-30 09:30:00.375.
+	 Executed 17 tests, with 7 failures (0 unexpected) in 0.112 (0.113) seconds
+Test Suite 'Selected tests' failed at 2026-12-30 09:30:00.375.
+	 Executed 17 tests, with 7 failures (0 unexpected) in 0.112 (0.114) seconds
+
+# The rule the normal ending had on 080d129e: type if the record is there
+DictusCoreTests/ClearedDictationTests.swift:154: error: -[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear] : XCTAssertEqual failed: ("held") is not equal to ("overAfterAClear") - over, not swept yet
+Test Case '-[DictusCoreTests.ClearedDictationTests testAKeyboardThatComesBackLateTypesNothingFromBeforeTheClear]' failed (0.047 seconds).
+Test Suite 'ClearedDictationTests' failed at 2026-12-30 09:30:06.068.
+	 Executed 17 tests, with 1 failure (0 unexpected) in 0.102 (0.103) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-30 09:30:06.068.
+	 Executed 17 tests, with 1 failure (0 unexpected) in 0.102 (0.103) seconds
+Test Suite 'Selected tests' failed at 2026-12-30 09:30:06.068.
+	 Executed 17 tests, with 1 failure (0 unexpected) in 0.102 (0.104) seconds

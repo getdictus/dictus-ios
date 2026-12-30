@@ -1,0 +1,74 @@
+Test Suite 'AccentFollowsProTests' passed at 2026-12-30 10:57:43.922.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.390 (1.392) seconds
+Test Suite 'AudioInputPortNameTests' passed at 2026-12-30 10:57:45.023.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 1.093 (1.100) seconds
+Test Suite 'ClearedDictationHandoffTests' passed at 2026-12-30 10:57:52.032.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 7.005 (7.010) seconds
+Test Suite 'DictationFailureLogTests' passed at 2026-12-30 10:57:52.152.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.118 (0.120) seconds
+Test Suite 'ExpiredMicRequestTests' passed at 2026-12-30 10:58:20.676.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 28.512 (28.524) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.158 seconds).
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 11:00:42.071.
+	 Executed 54 tests, with 1 test skipped and 0 failures (0 unexpected) in 141.374 (141.394) seconds
+Test Suite 'FailedWarmInferenceTests' passed at 2026-12-30 11:00:43.364.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.291 (1.293) seconds
+Test Suite 'GlassCloseLabelTests' passed at 2026-12-30 11:00:43.412.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.046 (0.047) seconds
+Test Suite 'HandoffIslandHoldLiveActivityTests' passed at 2026-12-30 11:04:21.210.
+	 Executed 45 tests, with 0 failures (0 unexpected) in 217.780 (217.798) seconds
+Test Suite 'HistoryColumnDetailTests' passed at 2026-12-30 11:04:25.055.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 3.842 (3.845) seconds
+Test Suite 'HomeCompactLayoutTests' passed at 2026-12-30 11:04:25.126.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.069 (0.071) seconds
+Test Suite 'IPadCommandsTests' passed at 2026-12-30 11:04:25.131.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.006) seconds
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.031 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+Test Suite 'KeyGridWidthTests' passed at 2026-12-30 11:04:53.189.
+	 Executed 53 tests, with 2 tests skipped and 0 failures (0 unexpected) in 28.039 (28.057) seconds
+Test Suite 'KeyboardPreparationLoadTests' passed at 2026-12-30 11:05:15.793.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 22.590 (22.605) seconds
+Test Suite 'LateKeyboardCancelTests' passed at 2026-12-30 11:05:24.863.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 9.066 (9.070) seconds
+Test Suite 'MediaServicesResetEndingTests' passed at 2026-12-30 11:05:25.142.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.278 (0.279) seconds
+Test Suite 'MicTapDuringReleaseTests' passed at 2026-12-30 11:05:26.877.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.732 (1.734) seconds
+Test Suite 'ModelComparisonPresentationTests' passed at 2026-12-30 11:05:26.879.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ModelGridLayoutTests' passed at 2026-12-30 11:05:26.910.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.030 (0.031) seconds
+Test Suite 'OnboardingLayoutTests' passed at 2026-12-30 11:05:26.917.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'ParkedStartAfterIdleReleaseTests' passed at 2026-12-30 11:05:28.200.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.281 (1.283) seconds
+Test Suite 'PaywallPlanRowTests' passed at 2026-12-30 11:05:28.225.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.024 (0.025) seconds
+Test Suite 'PolishHandoffDisplayConcludedTests' passed at 2026-12-30 11:05:28.292.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.063 (0.067) seconds
+Test Suite 'RefusedInsertionLiveActivityTests' passed at 2026-12-30 11:05:28.298.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'ScreenWaitTests' passed at 2026-12-30 11:05:30.541.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.241 (2.243) seconds
+Test Suite 'SmartModeFailureCleanupTests' passed at 2026-12-30 11:05:30.578.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.036 (0.037) seconds
+Test Suite 'StuckStageEndingTests' passed at 2026-12-30 11:05:30.599.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.020 (0.020) seconds
+Test Suite 'SubscriptionForegroundRefreshTests' passed at 2026-12-30 11:05:30.752.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.153 (0.153) seconds
+Test Suite 'SubscriptionRefundRevocationTests' passed at 2026-12-30 11:05:31.266.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.513 (0.514) seconds
+Test Suite 'UnitTestHostGuardTests' passed at 2026-12-30 11:05:31.269.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'VoiceNoteLinkBehindOverlayTests' passed at 2026-12-30 11:05:42.114.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 10.842 (10.844) seconds
+Test Suite 'WhatsNewViewTests' passed at 2026-12-30 11:05:42.132.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+Test Suite 'WordBoundaryStaleSuggestionsTests' passed at 2026-12-30 11:05:42.286.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.152 (0.154) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-30 11:05:42.286.
+	 Executed 345 tests, with 3 tests skipped and 0 failures (0 unexpected) in 479.609 (479.756) seconds
+Test Suite 'All tests' passed at 2026-12-30 11:05:42.286.
+	 Executed 345 tests, with 3 tests skipped and 0 failures (0 unexpected) in 479.609 (479.757) seconds
+** TEST EXECUTE SUCCEEDED **

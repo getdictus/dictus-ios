@@ -2,7 +2,26 @@
 
 "Clear history" deletes the dictated text shared with the keyboard.
 
-## Pushed head `080d129e` (contains `develop` at `130ba1ad4`)
+## Pushed head `f479a2a8` (contains `develop` at `130ba1ad4`)
+
+Everything ran on this head.
+
+| Run | Result |
+|---|---|
+| [ClearedDictationHandoffTests, FailedRecordingRetryTests, LateKeyboardCancelTests](f479a2a8/classes.txt) | 73 tests: 72 passed, 0 failed, 1 skipped |
+| Full app suite, 1st time | [345 tests: 341 passed, **1 failed**, 3 skipped](f479a2a8/app-full-run1-red.txt) |
+| `testRefundedLifetimeEndsProThroughTransactionUpdates` alone, once | [1 passed](f479a2a8/refund-alone.txt) |
+| Full app suite, 2nd time | [no test ran: "The test runner hung before establishing connection."](f479a2a8/app-full-run2-no-test-run.txt) |
+| Full app suite, 3rd time | [345 tests: 342 passed, 0 failed, 3 skipped](f479a2a8/app-full.txt) |
+| [DictusCore](f479a2a8/core.txt) | 5618 tests: 5609 passed, 0 failed, 9 skipped |
+| [Release build](f479a2a8/release.txt), iOS Simulator, keyboard included | succeeded |
+| [SwiftLint strict](f479a2a8/swiftlint.txt) | 0 violations |
+
+App tests: iPhone 17 simulator, iOS 27.2. In each full suite that ran, 2 of the passed tests hold an expected failure. The failure was in `SubscriptionRefundRevocationTests`: "timed out after 50 s: the listener receives the purchase of solutions.pivi.dictus.pro.lifetime2". The cause of that failure, and of the lost connection, is not established. `git diff 080d129e..f479a2a8` touches no purchase code. All these runs used the same build and the same simulator, which was restarted, not erased, between them.
+
+**A keyboard that comes back late** (DictusCore, `ClearedDictationTests`): [red](f479a2a8/red.txt) with the rules of `080d129e` put in the new function, 7 failures for the timer's rule and 1 for the normal ending's; [green](f479a2a8/green.txt) with the fix, 17 tests. The calls in the keyboard were read, not tested. No new video.
+
+## Earlier head `080d129e` (contains `develop` at `130ba1ad4`)
 
 The app tests ran on `382ae16b`. The pushed head differs from it by `PRIVACY.md` only (2 lines), which no target and no test reads. DictusCore, Release and SwiftLint ran on the pushed head.
 
