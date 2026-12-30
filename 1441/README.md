@@ -17,7 +17,7 @@ Everything ran on this head.
 | [Release build](f479a2a8/release.txt), iOS Simulator, keyboard included | succeeded |
 | [SwiftLint strict](f479a2a8/swiftlint.txt) | 0 violations |
 
-App tests: iPhone 17 simulator, iOS 27.2. In each full suite that ran, 2 of the passed tests hold an expected failure. The failure was in `SubscriptionRefundRevocationTests`: "timed out after 50 s: the listener receives the purchase of solutions.pivi.dictus.pro.lifetime2". The cause of that failure, and of the lost connection, is not established. `git diff 080d129e..f479a2a8` touches no purchase code. All these runs used the same build and the same simulator, which was restarted, not erased, between them.
+App tests: iPhone 17 simulator, iOS 27.2. In each full suite that ran, 2 of the passed tests hold an expected failure. The failure was in `SubscriptionRefundRevocationTests`: "timed out after 50 s: the listener receives the purchase of solutions.pivi.dictus.pro.lifetime2". The cause of that failure, and of the lost connection, is not established. `git diff 080d129e..f479a2a8` touches no purchase code. All these runs used the same build and the same simulator, never erased. It was restarted before the test alone and before the 3rd suite, not before the 2nd.
 
 **A keyboard that comes back late** (DictusCore, `ClearedDictationTests`): [red](f479a2a8/red.txt) with the rules of `080d129e` put in the new function, 7 failures for the timer's rule and 1 for the normal ending's; [green](f479a2a8/green.txt) with the fix, 17 tests. The calls in the keyboard were read, not tested. No new video.
 
