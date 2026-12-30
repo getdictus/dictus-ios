@@ -3,51 +3,59 @@
 // dictated text DictusApp and the keyboard share (#1441).
 import Foundation
 
-/// The two stores on the device that hold what the user dictated, and the one call
-/// that empties both.
+/// Everything on the device that holds what the user dictated or shared, and the one call that
+/// empties it.
 ///
-/// WHY both: the confirmation promises that every transcription saved on this
-/// device will be deleted. The history is one such store. The polish journal
-/// (`PolishEventStore`) is the other: since #747 it keeps the raw, vocabulary-
-/// corrected and polished text of every dictation for seven days, Pro or not.
-/// Emptying only the history left that sentence false.
+/// WHY more than the history: the confirmation promises that every transcription saved on this
+/// device will be deleted. The history is one place. The polish journal (`PolishEventStore`) is
+/// another: since #747 it keeps the raw, vocabulary-corrected and polished text of every
+/// dictation for seven days, Pro or not. The voice notes are the third (#1448): text and audio,
+/// most of them never in the history.
 @MainActor
 public enum ClearHistory {
 
-    /// Whether the row has anything to delete. It stays available while either
-    /// store holds something, so a user with no history but a journal (anyone
-    /// without Dictus Pro who dictated this week) still has a visible way to clear it.
-    public static func hasSomethingToDelete(history: TranscriptionHistoryStore,
-                                            journalURL: URL? = PolishEventStore.fileURL) -> Bool {
-        guard history.isEmpty else { return true }
+    /// Where a clear can leave something. The names go to the log.
+    public enum Place: String, Sendable {
+        case audio, inbox, keyboard, history, journal
+    }
+
+    /// Whether the row has anything to delete. It stays available while any place holds
+    /// something, so a user with no history but a journal (anyone without Dictus Pro who
+    /// dictated this week) still has a visible way to clear it.
+    public static func hasSomethingToDelete(ledger: VoiceNoteLedger,
+                                            journalURL: URL? = PolishEventStore.fileURL,
+                                            now: Date = Date()) -> Bool {
+        guard !ledger.history.hasSomethingToClear, !ledger.hasVoiceNoteToClear(now: now) else { return true }
         guard let journalURL else { return false }
         return PolishEventStore.hasEntries(at: journalURL)
     }
 
-    /// What a clear that emptied the history did.
+    /// What a clear did.
     public struct Outcome {
         /// The voice notes taken out of the keyboard, for the log.
         public let withdrawnFromKeyboard: [UUID]
-        /// False when the polish journal could not be emptied: the history is gone, the
-        /// last seven days of dictated text are not, and the row stays to ask again.
-        public let journalCleared: Bool
+        /// What could not be deleted, or not be looked into. The rest is gone, and the row
+        /// stays to ask again.
+        public let left: [Place]
     }
 
-    /// Empty the history, the voice notes it came from (#1278), the dictated text shared with
-    /// the keyboard (#1441) and the polish journal.
+    /// Empty the history, the voice notes (#1278, #1448), the dictated text shared with the
+    /// keyboard (#1441) and the polish journal.
     ///
-    /// When the history cannot be cleared it throws and the journal stays too, so asking
+    /// When the voice note queue cannot be written it throws and nothing is deleted, so asking
     /// again does all of it.
     @discardableResult
     public static func run(ledger: VoiceNoteLedger,
                            journalURL: URL? = PolishEventStore.fileURL,
-                           defaults: UserDefaults = AppGroup.defaults) throws -> Outcome {
-        let withdrawn = try ledger.clearHistory()
+                           defaults: UserDefaults = AppGroup.defaults,
+                           now: Date = Date()) throws -> Outcome {
+        let cleared = try ledger.clearHistory(now: now)
+        var left = cleared.left
         // Before the journal: the keyboard may write a line at this very moment, and only its
         // number tells that it is from before the clear.
         deleteDictatedText(in: defaults)
-        return Outcome(withdrawnFromKeyboard: withdrawn,
-                       journalCleared: journalURL.map(PolishEventStore.clear(at:)) ?? true)
+        if let journalURL, !PolishEventStore.clear(at: journalURL) { left.append(.journal) }
+        return Outcome(withdrawnFromKeyboard: cleared.withdrawn, left: left)
     }
 
     // MARK: - The dictated text shared with the keyboard (#1441)

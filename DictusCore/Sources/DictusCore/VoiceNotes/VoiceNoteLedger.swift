@@ -3,7 +3,7 @@
 import Foundation
 
 /// Why a deletion from History did not happen. Nothing was removed from History, so the
-/// record is still there to try again from.
+/// record is still there to try again from. "Clear history" only throws the first.
 public enum HistoryDeletionError: Error, Equatable {
     /// The voice note queue could not be written, so the note could come back.
     case queueNotWritten
@@ -55,8 +55,8 @@ public struct VoiceNoteLedger {
     let deliveries: VoiceNoteKeyboardDeliveryStore?
 
     /// Called inside `complete`, between the membership check and the save, and inside
-    /// `clearHistory`, between reading the records and removing them: the points where the
-    /// tests try to make the other side run.
+    /// `clearHistory`, between emptying the queue and the rest: the points where the tests try
+    /// to make the other side run.
     var midOperation: (() -> Void)?
 
     public init(queue: VoiceNoteQueueStore, history: TranscriptionHistoryStore,
@@ -121,18 +121,31 @@ public struct VoiceNoteLedger {
         return withdrawn
     }
 
-    /// Delete every History record, with the voice notes they came from.
-    /// Returns the notes taken out of the keyboard, for the log.
+    /// Delete every History record and every voice note, whatever its state (#1448).
+    /// Returns the notes taken out of the keyboard, for the log, and what is left.
     ///
-    /// The records are read here and not taken from the caller: a screen's copy can miss a
-    /// note saved since it was drawn, and that one would come back.
+    /// It empties each place and follows no list of notes: a failed one, a waiting one or one
+    /// still in the inbox is in no History, and none is when History is off.
+    ///
+    /// The queue goes first: while a note is in it, the note can be transcribed again. When it
+    /// cannot be written this throws, and nothing was deleted. After that every place is
+    /// tried, whatever became of the others, and clearing again finishes the work.
     @discardableResult
-    public func clearHistory() throws -> [UUID] {
-        let ids = history.currentIDs()
+    public func clearHistory(now: Date = Date()) throws -> (withdrawn: [UUID], left: [ClearHistory.Place]) {
+        guard queue.forgetAll() else { throw HistoryDeletionError.queueNotWritten }
         midOperation?()
-        let withdrawn = try removeEverywhereButHistory(ids)
-        guard history.clear() else { throw HistoryDeletionError.historyNotWritten }
-        return withdrawn
+        var left = queue.clearFiles(now: now)
+        let offered = deliveries?.allDeliveries().map(\.id) ?? []
+        if let deliveries, !deliveries.clear() { left.append(.keyboard) }
+        let stillOffered = Set(deliveries?.allDeliveries().map(\.id) ?? [])
+        if !history.clear() { left.append(.history) }
+        return (offered.filter { !stillOffered.contains($0) }, left)
+    }
+
+    /// Whether a voice note, or its text, is left anywhere but in History. A place that cannot
+    /// be looked into counts: nobody can say it is empty.
+    func hasVoiceNoteToClear(now: Date) -> Bool {
+        queue.hasSomethingToClear(now: now) || deliveries?.hasSomethingToClear() == true
     }
 
     /// The part of a deletion that comes before History, whose record is what a retry

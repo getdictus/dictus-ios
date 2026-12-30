@@ -250,11 +250,11 @@ final class ClearedDictationTests: XCTestCase {
             XCTAssertEqual(defaults.integer(forKey: SharedKeys.clearNumber), 0)
             XCTAssertTrue(ClearHistory.hasDictatedText(in: defaults), "the button must be available")
 
-            XCTAssertTrue(try ClearHistory.run(ledger: ledger, journalURL: journal, defaults: defaults).journalCleared)
+            XCTAssertEqual(try ClearHistory.run(ledger: ledger, journalURL: journal, defaults: defaults).left, [])
 
             XCTAssertEqual(holdingTheText(), [])
             XCTAssertFalse(ClearHistory.hasDictatedText(in: defaults))
-            XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journal))
+            XCTAssertFalse(ClearHistory.hasSomethingToDelete(ledger: ledger, journalURL: journal))
         }
     }
 
@@ -374,6 +374,26 @@ final class ClearedDictationTests: XCTestCase {
         XCTAssertEqual(PolishEventStore.readAll(applyingRetention: true, from: journal).last?.raw, "acheter du pain")
     }
 
+    /// The clear comes between the keyboard's check and its write, which waits its turn on the
+    /// file: the text must not land in the journal just emptied (#1448).
+    func testAClearBetweenTheCheckAndTheWriteLeavesNoLine() async throws {
+        let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: journal) }
+        try Data().write(to: journal)
+        let sink = AppendOnlyPolishEventSink(url: journal, defaults: defaults)
+        let line = event(dictated)
+        var writing: Task<Void, Never>?
+        NSFileCoordinator().coordinate(writingItemAt: journal, options: .forMerging, error: nil) { _ in
+            writing = Task.detached {
+                await AppendOnlyPolishEventSink.$clearNumber.withValue(0) { await sink.record(line) }
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+            ClearHistory.deleteDictatedText(in: defaults)
+        }
+        await writing?.value
+        XCTAssertEqual(try String(contentsOf: journal, encoding: .utf8), "")
+    }
+
     /// Written as the clear ran: the check came before it, the line after.
     func testAJournalLineWrittenDuringTheClearGoesAtTheNextPrune() async {
         let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
@@ -386,5 +406,33 @@ final class ClearedDictationTests: XCTestCase {
         PolishEventStore.pruneOldEntries(at: journal, defaults: defaults)
 
         XCTAssertTrue(PolishEventStore.readAll(applyingRetention: false, from: journal).isEmpty)
+    }
+
+    /// The keyboard still reads the old number after the clear: the App Group's settings reach it
+    /// late. Its line lands in the journal just emptied, DictusApp never shows it, and the next
+    /// prune takes it off the disk (#1448).
+    func testAKeyboardThatReadsTheNumberLateWritesALineThatIsNeverShownAndGoesAtTheNextPrune() async throws {
+        let suiteOfTheKeyboard = "\(suite).keyboard"
+        let late = try XCTUnwrap(UserDefaults(suiteName: suiteOfTheKeyboard))
+        defer { late.removePersistentDomain(forName: suiteOfTheKeyboard) }
+        for old in [nil, 4] as [Int?] {
+            let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+            defer { try? FileManager.default.removeItem(at: journal) }
+            for settings in [defaults, late] { settings?.set(old, forKey: SharedKeys.clearNumber) }
+
+            ClearHistory.deleteDictatedText(in: defaults)
+            XCTAssertTrue(PolishEventStore.clear(at: journal))
+            let sink = AppendOnlyPolishEventSink(url: journal, defaults: late)
+            await AppendOnlyPolishEventSink.$clearNumber.withValue(old) { await sink.record(event(dictated)) }
+
+            XCTAssertTrue(try String(contentsOf: journal, encoding: .utf8).contains(dictated), "old=\(String(describing: old))")
+            for applyingRetention in [true, false] {
+                XCTAssertTrue(PolishEventStore.readAll(applyingRetention: applyingRetention, from: journal, defaults: defaults)
+                    .isEmpty, "old=\(String(describing: old))")
+            }
+
+            PolishEventStore.pruneOldEntries(at: journal, defaults: defaults)
+            XCTAssertEqual(try String(contentsOf: journal, encoding: .utf8), "", "old=\(String(describing: old))")
+        }
     }
 }

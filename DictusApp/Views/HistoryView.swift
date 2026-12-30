@@ -525,11 +525,9 @@ struct HistoryCard: View {
 enum HistoryDeletionFailure {
     /// A file could not be written: every record is still there.
     case nothingDeleted
-    /// "Clear history" emptied the history, not the polish journal.
-    case journalLeft
-    /// "Clear history" emptied the history, not the recordings of failed dictations or the
-    /// texts recovered from them (#933).
-    case recordingsLeft
+    /// "Clear history" deleted what it could, and something is left: a voice note, the polish
+    /// journal, a recording of a failed dictation (#1448). The log says which.
+    case someLeft
 
     /// Delete one record from a History screen: the list's swipe and context menu, and the
     /// toolbar of the iPad's column (#1347). A shared voice note deleted here leaves its
@@ -546,7 +544,7 @@ enum HistoryDeletionFailure {
     var title: LocalizedStringKey {
         switch self {
         case .nothingDeleted: return "Could not delete"
-        case .journalLeft, .recordingsLeft: return "Not everything was deleted"
+        case .someLeft: return "Not everything was deleted"
         }
     }
 
@@ -554,10 +552,8 @@ enum HistoryDeletionFailure {
         switch self {
         case .nothingDeleted:
             return "Nothing was deleted. Your device may be out of storage: free up some space, then try again."
-        case .journalLeft:
-            return "Your history is empty, but a copy of your dictations from the last 7 days is still on this device. Free up some space, then clear the history again."
-        case .recordingsLeft:
-            return "Your history is empty, but some recordings of failed dictations, or texts recovered from them, could not be deleted. Clear the history again."
+        case .someLeft:
+            return "Some of your dictations or voice notes are still on this device. Clear the history again. If this message comes back, free up some space, then try once more."
         }
     }
 }

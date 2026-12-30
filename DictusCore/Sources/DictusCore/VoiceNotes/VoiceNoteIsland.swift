@@ -75,6 +75,13 @@ public struct VoiceNoteIsland: Equatable, Sendable {
         entries.removeAll { $0.id == id && $0.segment != .pending }
     }
 
+    /// Every note was deleted, except the one still being transcribed (#1448). The batch has
+    /// nothing left to announce.
+    public mutating func removeAll(keeping running: UUID?) {
+        entries.removeAll { $0.id != running }
+        batchSucceeded = false
+    }
+
     /// The ready state timed out: finished notes leave, pending ones stay.
     public mutating func expireFinished() {
         entries.removeAll { $0.segment != .pending }

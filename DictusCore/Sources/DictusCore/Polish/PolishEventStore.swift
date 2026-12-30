@@ -122,12 +122,16 @@ public enum PolishEventStore {
 
     /// Append one event. Never reads the file, never prunes it, never allocates
     /// more than the one encoded line — the contract the keyboard depends on.
+    ///
+    /// Nothing is written for a dictation from before the last "Clear history". The number is
+    /// read once the file is ours: a clear moves it before it empties the file, so the line is
+    /// either refused here or emptied with the rest (#1448).
     public static func append(_ entry: PolishDebugEntry) {
         guard let url = fileURL else { return }
         append(entry, to: url)
     }
 
-    static func append(_ entry: PolishDebugEntry, to url: URL) {
+    static func append(_ entry: PolishDebugEntry, to url: URL, defaults: UserDefaults = AppGroup.defaults) {
         guard let data = try? encoder.encode(entry),
               let json = String(data: data, encoding: .utf8),
               let payload = (json + "\n").data(using: .utf8) else { return }
@@ -135,6 +139,7 @@ public enum PolishEventStore {
         let coordinator = NSFileCoordinator()
         var error: NSError?
         coordinator.coordinate(writingItemAt: url, options: .forMerging, error: &error) { coordURL in
+            guard !ClearHistory.isFromBeforeAClear(entry.clearNumber, in: defaults) else { return }
             if !FileManager.default.fileExists(atPath: coordURL.path) {
                 FileManager.default.createFile(atPath: coordURL.path, contents: nil)
             }
@@ -306,6 +311,6 @@ public struct AppendOnlyPolishEventSink: PolishEventSink {
     public func record(_ entry: PolishDebugEntry) async {
         let number = Self.clearNumber
         guard let url, !ClearHistory.isFromBeforeAClear(number, in: defaults) else { return }
-        PolishEventStore.append(entry.numbered(number), to: url)
+        PolishEventStore.append(entry.numbered(number), to: url, defaults: defaults)
     }
 }

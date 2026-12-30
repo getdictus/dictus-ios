@@ -234,6 +234,24 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
         return withdrawn
     }
 
+    /// Whether the keyboard's folder holds, or may hold, something a clear deletes (#1448).
+    func hasSomethingToClear() -> Bool {
+        directories.contains { FileManager.default.itemsChecked(in: $0)?.isEmpty != true }
+    }
+
+    /// Take every note out of the keyboard, with everything it wrote beside them (#1448).
+    /// Returns false when something is left, or may be. As in `withdraw`, a transcript that
+    /// cannot go keeps the rest, whose markers may hide it.
+    func clear() -> Bool {
+        let manager = FileManager.default
+        guard manager.emptyChecked(deliveriesDirectory) else { return false }
+        return !directories.map(manager.emptyChecked).contains(false)
+    }
+
+    private var directories: [URL] {
+        [deliveriesDirectory, acknowledgementsDirectory, presentedDirectory, usesDirectory, deletedDirectory]
+    }
+
     /// Drop a receipt the app has turned into "read". The delivery stays: reading a
     /// note does not take it out of the keyboard (#639).
     public func clearAcknowledgement(_ id: UUID) {
@@ -313,9 +331,11 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
     /// Record a use of a note — shown in the reader, inserted, quoted — and so restart
     /// its 15 minutes (#639). Atomic, and overwrites the previous use: only the last
     /// one counts, and the keyboard is this file's only writer. A use never moves the
-    /// clock back. Returns whether the file is on disk.
+    /// clock back. Nothing is written for a note DictusApp took out while the reader was
+    /// open (#1448). Returns whether the file is on disk.
     @discardableResult
     public func noteUsed(_ id: UUID, at date: Date = Date()) -> Bool {
+        guard FileManager.default.fileExists(atPath: deliveryFile(id).path) else { return false }
         if let previous = lastUsedDates()[id], previous >= date { return true }
         do {
             try FileManager.default.createDirectory(at: usesDirectory, withIntermediateDirectories: true)
@@ -354,6 +374,20 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
         }
     }
 
+    /// The reader put this note on screen: a use, which restarts its 15 minutes, and a read,
+    /// which DictusApp learns from the receipt (#639). One does not wait for the other: a note
+    /// whose copy has expired, or whose use cannot be written, was read all the same.
+    ///
+    /// Nothing is written once the user has cleared the history since the reader opened: there
+    /// is no note left to mark read (#1448).
+    ///
+    /// - Parameter clearNumber: the one the reader was opened under.
+    public func pageShown(_ id: UUID, openedUnder clearNumber: Int?,
+                          in defaults: UserDefaults = AppGroup.defaults) -> (used: Bool, receipt: Bool) {
+        guard !ClearHistory.isFromBeforeAClear(clearNumber, in: defaults) else { return (false, false) }
+        return (noteUsed(id), acknowledge(id, action: .shown))
+    }
+
     /// Record that the reader has shown these notes, so it never opens on its own
     /// for them again (#637 decision 2). Not what the ☰ halo reads: that one shows for
     /// every offered note, shown or not (#639, 2026-10-04). Empty marker
@@ -389,6 +423,40 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
 
     private func files(in directory: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+    }
+}
+
+/// The reader's contents while it is open.
+///
+/// A snapshot taken when it opens rather than a live view of what waits, newest
+/// first, opening on page 1. A note that lands while it is open is appended as a
+/// last page instead of reshuffling the pages under the user's eyes — the one
+/// exception to newest-first, and only until the next opening. Empty when the tap on ☰ found nothing to
+/// show: the reader then draws its empty state, the one place the keyboard
+/// explains the feature (#639).
+public struct VoiceNoteKeyboardReader: Equatable, Sendable {
+    public private(set) var pages: [VoiceNoteKeyboardDelivery]
+    /// The clear number when it opened. Read before the pages: a clear in between makes the
+    /// reader too old, never the other way round.
+    public let clearNumber: Int?
+
+    public init(pages: [VoiceNoteKeyboardDelivery], clearNumber: Int?) {
+        self.pages = pages
+        self.clearNumber = clearNumber
+    }
+
+    public mutating func remove(_ id: UUID) {
+        pages.removeAll { $0.id == id }
+    }
+
+    /// The reader once DictusApp signalled, with the notes that just arrived as last pages. Nil
+    /// when the user has cleared the history since it opened: it closes, and shows neither the
+    /// deleted text nor a new note beside it (#1448).
+    public func signalled(fresh: [VoiceNoteKeyboardDelivery],
+                          in defaults: UserDefaults = AppGroup.defaults) -> VoiceNoteKeyboardReader? {
+        guard !ClearHistory.isFromBeforeAClear(clearNumber, in: defaults) else { return nil }
+        let shown = Set(pages.map(\.id))
+        return VoiceNoteKeyboardReader(pages: pages + fresh.filter { !shown.contains($0.id) }, clearNumber: clearNumber)
     }
 }
 

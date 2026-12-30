@@ -106,37 +106,37 @@ final class ClearHistoryTests: XCTestCase {
         appendJournal("un")
         try setWritable(false)
 
-        XCTAssertFalse(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).journalCleared)
+        XCTAssertEqual(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).left, [.journal])
         XCTAssertTrue(history.isEmpty)
-        XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
+        XCTAssertTrue(ClearHistory.hasSomethingToDelete(ledger: ledger(history), journalURL: journalURL))
 
         try setWritable(true)
-        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).journalCleared)
+        XCTAssertEqual(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).left, [])
         XCTAssertEqual(journalBytes(), 0)
 
         // Nothing there to delete, and nowhere to write: that is not a failure.
         try FileManager.default.removeItem(at: journalURL)
         try setWritable(false)
-        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).journalCleared)
+        XCTAssertEqual(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).left, [])
     }
 
     // MARK: - Whether the row has anything to delete
 
     func testNothingToDeleteWithoutHistoryOrJournal() {
-        XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: makeHistory(), journalURL: journalURL))
-        XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: makeHistory(), journalURL: nil))
+        XCTAssertFalse(ClearHistory.hasSomethingToDelete(ledger: ledger(makeHistory()), journalURL: journalURL))
+        XCTAssertFalse(ClearHistory.hasSomethingToDelete(ledger: ledger(makeHistory()), journalURL: nil))
     }
 
     func testAJournalAloneIsSomethingToDelete() {
         appendJournal("un")
-        XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: makeHistory(), journalURL: journalURL),
+        XCTAssertTrue(ClearHistory.hasSomethingToDelete(ledger: ledger(makeHistory()), journalURL: journalURL),
                       "a user without Dictus Pro still has dictated text to delete")
     }
 
     func testAHistoryAloneIsSomethingToDelete() {
         let history = makeHistory()
         history.append(record("un"))
-        XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
+        XCTAssertTrue(ClearHistory.hasSomethingToDelete(ledger: ledger(history), journalURL: journalURL))
     }
 
     func testNothingLeftAfterClearing() throws {
@@ -146,6 +146,6 @@ final class ClearHistoryTests: XCTestCase {
 
         try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults)
 
-        XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
+        XCTAssertFalse(ClearHistory.hasSomethingToDelete(ledger: ledger(history), journalURL: journalURL))
     }
 }

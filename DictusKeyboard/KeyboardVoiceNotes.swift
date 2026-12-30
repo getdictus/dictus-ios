@@ -42,18 +42,6 @@ final class KeyboardVoiceNoteState: ObservableObject {
 
     static let shared = KeyboardVoiceNoteState()
 
-    /// The reader's contents while it is open.
-    ///
-    /// A snapshot taken when it opens rather than a live view of `waiting`, newest
-    /// first, opening on page 1. A note that lands while it is open is appended as a
-    /// last page instead of reshuffling the pages under the user's eyes — the one
-    /// exception to newest-first, and only until the next opening. Empty when the tap on ☰ found nothing to
-    /// show: the reader then draws its empty state, the one place the keyboard
-    /// explains the feature (#639).
-    struct Reader: Equatable {
-        var pages: [VoiceNoteKeyboardDelivery]
-    }
-
     /// Transcripts the keyboard may offer, newest share first: the reader's page order.
     @Published private(set) var waiting: [VoiceNoteKeyboardDelivery] = []
 
@@ -69,7 +57,7 @@ final class KeyboardVoiceNoteState: ObservableObject {
     @Published private(set) var menuLongPressUsed = MenuPanelDiscovery.hasUsedLongPress
 
     /// The reader, or nil when it is closed.
-    @Published private(set) var reader: Reader?
+    @Published private(set) var reader: VoiceNoteKeyboardReader?
 
     /// The keyboard offers at least one note: the ☰ wears the mic's halo (#639). Shown
     /// or not — see `VoiceNoteKeyboardPresentation.showsMenuHalo`. No count; the
@@ -188,10 +176,11 @@ final class KeyboardVoiceNoteState: ObservableObject {
     @discardableResult
     func open(source: String) -> Bool {
         guard reader == nil else { return KeyboardState.shared.areaMode == .voiceNoteResult }
+        let clearNumber = ClearHistory.currentNumber()
         reload(reason: "open")
         insertedThisOpening = []
         // Before the mode, so the first body evaluated in `.voiceNoteResult` has pages.
-        reader = Reader(pages: waiting)
+        reader = VoiceNoteKeyboardReader(pages: waiting, clearNumber: clearNumber)
         KeyboardState.shared.presentAreaMode(.voiceNoteResult)
         guard KeyboardState.shared.areaMode == .voiceNoteResult else {
             // Refused: a dictation owns the area. Nothing was shown.
@@ -225,10 +214,11 @@ final class KeyboardVoiceNoteState: ObservableObject {
     /// receipt makes DictusApp mark the note read and drop its island segment, the
     /// same as an insertion would. Only the page actually on screen — a note the user
     /// never swiped to stays unread in the app.
+    ///
+    /// Nothing for a reader from before a "Clear history" (`VoiceNoteKeyboardDeliveryStore.pageShown`).
     func pageShown(_ id: UUID) {
-        guard reader?.pages.contains(where: { $0.id == id }) == true else { return }
-        let used = store?.noteUsed(id) ?? false
-        let receipt = store?.acknowledge(id, action: .shown) ?? false
+        guard let reader, reader.pages.contains(where: { $0.id == id }) else { return }
+        let (used, receipt) = store?.pageShown(id, openedUnder: reader.clearNumber) ?? (false, false)
         if receipt { signalReceipt() }
         log("pageShown", "id=\(id.uuidString.prefix(8)) used=\(used) receipt=\(receipt)")
     }
@@ -305,7 +295,7 @@ final class KeyboardVoiceNoteState: ObservableObject {
         }
         let marked = store?.deleteFromKeyboard(id) ?? false
         HapticFeedback.keyTapped()
-        reader.pages.removeAll { $0.id == id }
+        reader.remove(id)
         self.reader = reader
         reload(reason: "deleted")
         // The page that takes its place is recorded as a use by the view, when it
@@ -361,21 +351,24 @@ final class KeyboardVoiceNoteState: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + max(0, next.timeIntervalSinceNow) + 1, execute: item)
     }
 
-    /// DictusApp wrote a delivery. A keyboard on screen rings the ☰ — never takes the
-    /// surface over (decision 1) — and says so once with one light haptic.
+    /// DictusApp wrote a delivery, or cleared the history. For a new note, a keyboard on screen
+    /// rings the ☰ — never takes the surface over (decision 1) — and says so once with one light
+    /// haptic.
+    ///
+    /// A reader opened before the clear closes first (#1448). Rare: opening Dictus normally
+    /// takes the keyboard off the screen, which closes the reader already.
     ///
     /// An open reader takes the new note as a last page rather than leaving it behind
     /// the halo: appended, so the page under the user's eyes does not move. An empty
     /// reader shows it in place of the empty state.
     private func resultReadySignalled() {
         reload(reason: "signal")
+        if let reader, reader.signalled(fresh: []) == nil { close(reason: "historyCleared") }
         let fresh = waiting.filter { !announced.contains($0.id) }
         announced.formUnion(fresh.map(\.id))
         guard !fresh.isEmpty else { return }
-        if var reader {
-            let wasEmpty = reader.pages.isEmpty
-            let shown = Set(reader.pages.map(\.id))
-            reader.pages.append(contentsOf: fresh.filter { !shown.contains($0.id) })
+        if let opened = reader, let reader = opened.signalled(fresh: fresh) {
+            let wasEmpty = opened.pages.isEmpty
             self.reader = reader
             markPresented(fresh.map(\.id))
             // It replaced the empty state, so it is the page on screen: a use.

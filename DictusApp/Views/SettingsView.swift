@@ -132,6 +132,9 @@ struct SettingsView: View {
     /// page then selects it instead of pushing it (`SettingsColumnsView`).
     var isInColumns = false
 
+    /// How often the "Clear history" row is looked at again while the page is up (#1448).
+    var clearCheckInterval: Duration = .seconds(VoiceNoteInbox.sharingTime + 1)
+
     /// The feedback sheet (#565). Its content lives in `FeedbackComposer` so a
     /// closed sheet keeps what the user typed.
     @State private var showFeedback = false
@@ -534,6 +537,19 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .onAppear(perform: refreshHasSomethingToClear)
         .onChange(of: history.count) { _, _ in refreshHasSomethingToClear() }
+        // A voice note can arrive, fail or finish while the page is up (#1448). On the next
+        // turn of the main queue: the publisher fires before the change is made.
+        .onReceive(VoiceNoteQueueStore.shared.$queue.receive(on: DispatchQueue.main)) { _ in
+            refreshHasSomethingToClear()
+        }
+        // An audio that looked like a share in progress is not one a minute later, and nothing
+        // says so (#1448). Only while the page is on screen and Dictus in front: SwiftUI cancels
+        // the task when either ends.
+        .task(id: scenePhase) {
+            while scenePhase == .active, (try? await Task.sleep(for: clearCheckInterval)) != nil {
+                refreshHasSomethingToClear()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshHasSomethingToClear() }
         }
@@ -571,12 +587,12 @@ struct SettingsView: View {
     }
 
     private func refreshHasSomethingToClear() {
-        hasSomethingToClear = ClearHistory.hasSomethingToDelete(history: history)
+        hasSomethingToClear = ClearHistory.hasSomethingToDelete(ledger: .shared)
             || !FailedRecordingStore.shared.isEmpty || ClearHistory.hasDictatedText()
     }
 
-    /// Empties the transcription history (#70, brief decision 3) and the polish
-    /// journal (#906), the two places that keep what the user dictated.
+    /// Empties the transcription history (#70, brief decision 3), the polish journal
+    /// (#906) and the voice notes, transcribed or not (#1448).
     ///
     /// WHY this row exists at all: the history is a local plaintext record of
     /// everything the user has ever dictated. A store like that needs a visible
@@ -617,7 +633,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone.")
+            Text("Every transcription, voice note and recording of a failed dictation saved on this device will be deleted. This cannot be undone.")
         }
         .historyDeletionAlert($clearHistoryFailure)
     }

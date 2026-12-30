@@ -1615,7 +1615,7 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .none)
     }
 
-    /// The history is empty by then: the alert must name what is left, and the button must
+    /// The history is empty by then: the alert must say something is left, and the button must
     /// still work for the user to try again.
     func testClearHistorySaysTheRecordingsAreLeftAndCanBeTriedAgain() throws {
         let recording = try XCTUnwrap(store.keep(speech))
@@ -1631,7 +1631,7 @@ final class FailedRecordingRetryTests: XCTestCase {
 
             let failure = VoiceNoteProcessor.shared.clearHistory()
 
-            XCTAssertEqual(failure, .recordingsLeft, name)
+            XCTAssertEqual(failure, .someLeft, name)
             XCTAssertFalse(store.isEmpty, "something is left to clear: \(name)")
             try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path)
             XCTAssertNil(VoiceNoteProcessor.shared.clearHistory(), name)

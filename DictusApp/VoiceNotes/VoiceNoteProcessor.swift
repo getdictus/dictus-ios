@@ -355,6 +355,8 @@ final class VoiceNoteProcessor: ObservableObject {
         guard !transcript.isEmpty else { return fail(note, .noSpeech, detail: "empty transcript") }
         let record = TranscriptionRecord(id: note.id, text: transcript, policy: policy, duration: duration,
                                          createdAt: note.receivedAt, source: .sharedFile)
+        // Before the text is stored, where a clear can delete it (#1448).
+        let clearNumber = ClearHistory.currentNumber() ?? 0
         guard let completion = VoiceNoteLedger.shared.complete(record) else { return dropDeleted(note) }
         // Measured like a dictation's (#728), though the stats leave voice notes out:
         // every record the app writes carries the measure, so none is measured twice.
@@ -379,7 +381,7 @@ final class VoiceNoteProcessor: ObservableObject {
         // ready; a card opened meanwhile attaches to this run rather than starting one.
         await runSmartModeInBackground(noteID: note.id, source: SmartModeSource(
             transcript: kept.text, language: kept.language,
-            engine: policy.engine, durationSeconds: Int(duration.rounded())
+            engine: policy.engine, durationSeconds: Int(duration.rounded()), clearNumber: clearNumber
         ))
     }
 
@@ -392,6 +394,11 @@ final class VoiceNoteProcessor: ObservableObject {
         let language: String
         let engine: SpeechEngine?
         let durationSeconds: Int?
+        /// The clear number the transcript was read under, 0 before the first clear. A run
+        /// that ends after "Clear history" leaves no line in the diagnostic journal, which
+        /// would hold the transcript for seven more days (#1448). No default: whoever read the
+        /// transcript says under which number.
+        let clearNumber: Int
     }
 
     /// Run the note's Smart Mode right after its transcription, when the card would.
@@ -428,15 +435,18 @@ final class VoiceNoteProcessor: ObservableObject {
         // Keyed by note: a caller arriving while this note's mode is still running (the
         // card opened mid-run, the stack dismissed and the note reopened from History)
         // attaches to that run instead of starting a second one that would supersede it.
-        let run = await PolishCoordinator.shared.polishVoiceNote(
-            PolishCoordinator.VoiceNoteModeRequest(
-                noteID: noteID, raw: source.transcript, languagePolicy: policy, smartMode: mode,
-                recordingDuration: TimeInterval(source.durationSeconds ?? 0)
-            ),
-            trigger: trigger
-        )
-        // A degraded outcome hands back the transcript itself: never stored as a result.
-        if run.attempt.action == .success,
+        let run = await AppendOnlyPolishEventSink.$clearNumber.withValue(source.clearNumber) {
+            await PolishCoordinator.shared.polishVoiceNote(
+                PolishCoordinator.VoiceNoteModeRequest(
+                    noteID: noteID, raw: source.transcript, languagePolicy: policy, smartMode: mode,
+                    recordingDuration: TimeInterval(source.durationSeconds ?? 0)
+                ),
+                trigger: trigger
+            )
+        }
+        // A degraded outcome hands back the transcript itself: never stored as a result. Nor is
+        // one from before a clear, when that clear could not delete the note (#1448).
+        if run.attempt.action == .success, !ClearHistory.isFromBeforeAClear(source.clearNumber),
            let summary = run.outcome.text?.trimmingCharacters(in: .whitespacesAndNewlines), !summary.isEmpty {
             storeSummary(summary, modeIdentifier: mode.id, for: noteID)
         }
@@ -473,30 +483,36 @@ final class VoiceNoteProcessor: ObservableObject {
         deleting(reason: "deletedInHistory") { try VoiceNoteLedger.shared.deleteFromHistory(id) } ? nil : .nothingDeleted
     }
 
-    /// Settings' "Clear history": the same, for every record, the polish journal, the
-    /// recordings of failed dictations with the texts recovered from them (#933), and the
-    /// dictated text shared with the keyboard (#1441). A dictation on its way to the keyboard
-    /// is typed, then deleted. A retry under way ends: its text is that of a deleted recording.
+    /// Settings' "Clear history": every record and every voice note wherever it is (#1448),
+    /// the polish journal, the recordings of failed dictations with the texts recovered from
+    /// them (#933), and the dictated text shared with the keyboard (#1441). A dictation on its
+    /// way to the keyboard is typed, then deleted. A retry under way ends: its text is that of a
+    /// deleted recording.
     func clearHistory() -> HistoryDeletionFailure? {
         // Before the number moves: closed after it, the retry would count as a new dictation.
         if DictationCoordinator.shared.isRetryUnderWay { DictationCoordinator.shared.cancelDictation() }
-        var journalCleared = true
-        let cleared = deleting(reason: "historyCleared") {
-            let outcome = try ClearHistory.run(ledger: .shared)
-            journalCleared = outcome.journalCleared
-            return outcome.withdrawnFromKeyboard
+        let running = store.queue.inProgress?.id
+        let outcome: ClearHistory.Outcome
+        do {
+            outcome = try ClearHistory.run(ledger: .shared)
+        } catch {
+            log("deleteFailed", "reason=historyCleared error=\(error)")
+            return .nothingDeleted
         }
-        guard cleared else { return .nothingDeleted }
+        logWithdrawn(outcome.withdrawnFromKeyboard, reason: "historyCleared")
+        // The keyboard rereads its folder on this signal, so the ☰ loses its halo and an open
+        // reader closes. Always: a reader can still show a note whose copy had already expired.
+        // The clear number has moved by now, and that is what the reader compares.
+        DarwinNotificationCenter.post(DarwinNotificationName.voiceNoteResultReady)
+        // The one being transcribed leaves when its run ends (`dropDeleted`).
+        VoiceNoteIslandDriver.shared.cleared(keeping: running)
         DictationCoordinator.shared.sweepTextFromBeforeAClear()
         DictationCoordinator.shared.forgetLastResult()
-        let recordingsCleared = FailedRecordingStore.shared.deleteAll()
-        guard journalCleared else {
-            log("deleteFailed", "reason=historyCleared error=journalNotCleared")
-            return .journalLeft
-        }
-        guard recordingsCleared else {
-            log("deleteFailed", "reason=historyCleared error=recordingsNotCleared")
-            return .recordingsLeft
+        var left = outcome.left.map(\.rawValue)
+        if !FailedRecordingStore.shared.deleteAll() { left.append("recordings") }
+        guard left.isEmpty else {
+            log("deleteFailed", "reason=historyCleared left=\(left.joined(separator: ","))")
+            return .someLeft
         }
         return nil
     }

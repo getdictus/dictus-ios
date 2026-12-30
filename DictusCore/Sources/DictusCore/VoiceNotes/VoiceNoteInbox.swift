@@ -124,15 +124,82 @@ public enum VoiceNoteInbox {
         }
     }
 
+    // MARK: - "Clear history" (#1448)
+
+    /// How long an audio without its sidecar passes for a share in progress. The extension
+    /// writes the sidecar right after the copy.
+    public static let sharingTime: TimeInterval = 60
+
+    /// Whether the inbox holds, or may hold, something a clear deletes: everything but an
+    /// audio being shared right now.
+    static func hasSomethingToClear(storage: VoiceNoteStorage, now: Date) -> Bool {
+        guard let entries = FileManager.default.itemsChecked(in: storage.inboxDirectory) else { return true }
+        return !clearable(entries, now: now).isEmpty
+    }
+
+    /// Delete every note of the inbox. Returns false when something is left, or may be.
+    ///
+    /// Every sidecar first becomes `<id>.cleared`, which `ingest` does not take: whatever cannot
+    /// go now, the note is not transcribed. That mark stays with an audio that could not go, so
+    /// the next clear deletes it without a delay, and goes with it an hour later otherwise.
+    ///
+    /// An audio alone is a share in progress for `sharingTime`: that note arrives after the
+    /// clear, so it is a new one.
+    static func clear(storage: VoiceNoteStorage, now: Date) -> Bool {
+        guard let entries = FileManager.default.itemsChecked(in: storage.inboxDirectory) else { return false }
+        let (sidecars, others) = split(clearable(entries, now: now))
+        let marks = sidecars.map(markCleared)
+        let left = Set(others.filter { FileManager.default.removeChecked($0) == .failed }.map(noteName))
+        let marksLeft = marks.filter {
+            left.contains(noteName($0)) || FileManager.default.removeChecked($0) == .failed
+        }
+        return left.isEmpty && marksLeft.isEmpty
+    }
+
+    private static let clearedExtension = "cleared"
+
+    /// Returns where the sidecar is now: unchanged when it was a mark already, or could not move.
+    private static func markCleared(_ sidecar: URL) -> URL {
+        let mark = sidecar.deletingPathExtension().appendingPathExtension(clearedExtension)
+        return (try? FileManager.default.moveItem(at: sidecar, to: mark)) == nil ? sidecar : mark
+    }
+
+    private static func clearable(_ entries: [URL], now: Date) -> [URL] {
+        let committed = Set(split(entries).sidecars.map(noteName))
+        return entries.filter { entry in
+            // A date ahead of the clock is no share in progress either.
+            committed.contains(noteName(entry))
+                || copyDate(of: entry).map { abs(now.timeIntervalSince($0)) > sharingTime } ?? true
+        }
+    }
+
+    private static func split(_ entries: [URL]) -> (sidecars: [URL], others: [URL]) {
+        let extensions = ["json", clearedExtension]
+        return (entries.filter { extensions.contains($0.pathExtension) },
+                entries.filter { !extensions.contains($0.pathExtension) })
+    }
+
+    /// `<id>`, which a note's audio and its sidecar share.
+    private static func noteName(_ file: URL) -> String {
+        file.deletingPathExtension().lastPathComponent
+    }
+
+    // MARK: - DictusApp
+
     /// Move every committed drop into `Audio/` and hand back the notes to queue. Their
     /// sidecars stay until `acknowledge`.
     /// Called by DictusApp. Audio left without a sidecar for more than an hour is a
-    /// copy the extension never finished, and is deleted.
+    /// copy the extension never finished, or one a clear could not delete, and goes with the
+    /// mark of that clear.
+    ///
+    /// The hour runs from the copy, not from the recording: a copied file keeps the
+    /// modification date of its original, so yesterday's voice note would be deleted in the
+    /// middle of being shared (#1448).
     public static func ingest(storage: VoiceNoteStorage, now: Date = Date()) -> [VoiceNote] {
         try? storage.ensureDirectories()
         let fileManager = FileManager.default
         guard let entries = try? fileManager.contentsOfDirectory(
-            at: storage.inboxDirectory, includingPropertiesForKeys: [.contentModificationDateKey]
+            at: storage.inboxDirectory, includingPropertiesForKeys: [.attributeModificationDateKey]
         ) else { return [] }
 
         var notes: [VoiceNote] = []
@@ -170,12 +237,17 @@ public enum VoiceNoteInbox {
         }
 
         for audio in entries where audio.pathExtension != "json" && !claimedAudio.contains(audio.lastPathComponent) {
-            let modified = (try? audio.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-            if let modified, now.timeIntervalSince(modified) > 3600 {
+            if let copied = copyDate(of: audio), now.timeIntervalSince(copied) > 3600 {
                 try? fileManager.removeItem(at: audio)
             }
         }
         return notes
+    }
+
+    /// When the extension wrote this file: the system sets this date itself, whatever dates
+    /// the original had.
+    private static func copyDate(of file: URL) -> Date? {
+        (try? file.resourceValues(forKeys: [.attributeModificationDateKey]))?.attributeModificationDate
     }
 }
 

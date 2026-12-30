@@ -41,6 +41,9 @@ struct VoiceNoteCardView: View {
     /// size and reading width, copy and share in that column's toolbar instead of each block.
     var isInColumn = false
 
+    /// Whether Apple Intelligence can run here. The tests answer for it (#1448).
+    var engineState: () -> PolishAvailabilityState = { PolishAvailability.state }
+
     @EnvironmentObject private var history: TranscriptionHistoryStore
     @ObservedObject private var queueStore = VoiceNoteQueueStore.shared
     @ObservedObject private var processor = VoiceNoteProcessor.shared
@@ -76,9 +79,12 @@ struct VoiceNoteCardView: View {
         let engine: SpeechEngine?
         /// `TranscriptionRecord.languageWasAssumed` (#1084).
         let languageWasAssumed: Bool
+        /// The clear number the transcript was read under, 0 before the first clear. It goes
+        /// with the transcript everywhere: a task can start after "Clear history" (#1448).
+        let clearNumber: Int
     }
 
-    private enum Resolution {
+    enum Resolution {
         case result(Content)
         case pending(VoiceNote)
         case failed(VoiceNote, VoiceNoteFailure)
@@ -86,14 +92,21 @@ struct VoiceNoteCardView: View {
     }
 
     private var resolution: Resolution {
+        Self.resolution(of: noteID, history: history, queue: queueStore.queue)
+    }
+
+    static func resolution(of noteID: UUID, history: TranscriptionHistoryStore, queue: VoiceNoteQueue) -> Resolution {
+        // Before the text: a clear in between then leaves a number too old, never too new.
+        let clearNumber = ClearHistory.currentNumber() ?? 0
         if let record = history.record(id: noteID) {
             return .result(Content(transcript: record.text, summary: record.summary,
                                    summaryModeIdentifier: record.summaryModeIdentifier,
                                    language: record.language, durationLabel: record.durationLabel,
                                    durationSeconds: record.durationSeconds, date: record.createdAt,
-                                   engine: record.engine, languageWasAssumed: record.languageWasAssumed))
+                                   engine: record.engine, languageWasAssumed: record.languageWasAssumed,
+                                   clearNumber: clearNumber))
         }
-        guard let note = queueStore.queue.note(id: noteID) else { return .missing }
+        guard let note = queue.note(id: noteID) else { return .missing }
         switch note.state {
         case .done:
             guard let transcript = note.transcript else { return .missing }
@@ -102,7 +115,8 @@ struct VoiceNoteCardView: View {
                                    language: note.language ?? TranscriptionRecord.autoDetectedCode,
                                    durationLabel: note.durationLabel, durationSeconds: note.durationSeconds,
                                    date: note.receivedAt, engine: nil,
-                                   languageWasAssumed: note.languageWasAssumed == true))
+                                   languageWasAssumed: note.languageWasAssumed == true,
+                                   clearNumber: clearNumber))
         case .failed(let failure):
             return .failed(note, failure)
         case .waiting, .transcribing:
@@ -276,9 +290,7 @@ struct VoiceNoteCardView: View {
                     Text(message)
                         .font(.dictusCaption)
                         .foregroundColor(.secondary)
-                    Button("Try again") {
-                        Task { await summarise(content) }
-                    }
+                    Button("Try again") { tryAgain(content) }
                     .font(.dictusCaption.weight(.semibold))
                 }
             case .declined:
@@ -425,10 +437,10 @@ struct VoiceNoteCardView: View {
     // MARK: - Summary
 
     private var summaryUnavailableReason: SmartModeUnavailableReason? {
-        VoiceNoteAvailability.summaryUnavailableReason(engineState: PolishAvailability.state)
+        VoiceNoteAvailability.summaryUnavailableReason(engineState: engineState())
     }
 
-    private func summariseIfNeeded(_ content: Content) async {
+    func summariseIfNeeded(_ content: Content) async {
         guard content.summary == nil, summaryState == .idle,
               let mode = VoiceNoteSettings.load().mode.smartMode,
               summaryUnavailableReason == nil,
@@ -441,16 +453,28 @@ struct VoiceNoteCardView: View {
         // short note that skipped its mode from one that never tried.
         guard mode.runs(onInputOfLength: content.transcript.count) else {
             summaryState = .declined
-            await PolishCoordinator.shared.recordSkippedForLength(mode, raw: content.transcript)
+            await PolishCoordinator.shared.recordSkippedForLength(
+                mode, raw: content.transcript, clearNumber: content.clearNumber)
             return
         }
         await summarise(content)
     }
 
+    /// What "Try again" does. The history can be cleared before the task has its turn, so what
+    /// it runs on is what the card had drawn, the clear number included (#1448).
+    @discardableResult
+    func tryAgain(_ content: Content) -> Task<Void, Never> {
+        Task { await summarise(content) }
+    }
+
     private func summarise(_ content: Content) async {
         summaryState = .running
+        let source = VoiceNoteProcessor.SmartModeSource(
+            transcript: content.transcript, language: content.language,
+            engine: content.engine, durationSeconds: content.durationSeconds, clearNumber: content.clearNumber
+        )
         // Nil only when no mode is chosen, and `summarySection` then draws no card.
-        guard var run = await runMode(content) else {
+        guard var run = await processor.runSmartMode(noteID: noteID, source: source, trigger: .open) else {
             summaryState = .idle
             return
         }
@@ -458,7 +482,7 @@ struct VoiceNoteCardView: View {
         // background task cut short (#627): that is the fallback's case, not a failure
         // to show. The app is in front now, so run it again here, once.
         if run.attempt.trigger == .background, run.attempt.defersToOpen {
-            guard let rerun = await runMode(content) else {
+            guard let rerun = await processor.runSmartMode(noteID: noteID, source: source, trigger: .open) else {
                 summaryState = .idle
                 return
             }
@@ -475,23 +499,12 @@ struct VoiceNoteCardView: View {
             summaryState = run.attempt.action == .declined ? .declined : .failed(VoiceNoteCopy.summaryFailed(failure))
             return
         }
-        guard run.attempt.action == .success else {
+        // A result from before a clear was not stored: without this the card would wait for it.
+        guard run.attempt.action == .success, !ClearHistory.isFromBeforeAClear(content.clearNumber) else {
             summaryState = .failed(String(localized: "The summary could not be produced."))
             return
         }
         // Stored by `runSmartMode`; the card redraws from the store.
         summaryState = .idle
-    }
-
-    /// One run of the note's mode on open, stored by the processor on success.
-    private func runMode(_ content: Content) async -> PolishCoordinator.VoiceNoteModeRun? {
-        await processor.runSmartMode(
-            noteID: noteID,
-            source: VoiceNoteProcessor.SmartModeSource(
-                transcript: content.transcript, language: content.language,
-                engine: content.engine, durationSeconds: content.durationSeconds
-            ),
-            trigger: .open
-        )
     }
 }
