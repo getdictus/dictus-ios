@@ -132,6 +132,9 @@ struct SettingsView: View {
     /// page then selects it instead of pushing it (`SettingsColumnsView`).
     var isInColumns = false
 
+    /// How often the "Clear history" row is looked at again while the page is up (#1448).
+    var clearCheckInterval: Duration = .seconds(VoiceNoteInbox.sharingTime + 1)
+
     /// The feedback sheet (#565). Its content lives in `FeedbackComposer` so a
     /// closed sheet keeps what the user typed.
     @State private var showFeedback = false
@@ -539,10 +542,13 @@ struct SettingsView: View {
         .onReceive(VoiceNoteQueueStore.shared.$queue.receive(on: DispatchQueue.main)) { _ in
             refreshHasSomethingToClear()
         }
-        // An audio that looked like a share in progress is not one a minute later (#1448).
-        .task(id: hasSomethingToClear) {
-            try? await Task.sleep(for: .seconds(VoiceNoteInbox.sharingTime + 1))
-            if !Task.isCancelled { refreshHasSomethingToClear() }
+        // An audio that looked like a share in progress is not one a minute later, and nothing
+        // says so (#1448). Only while the page is on screen and Dictus in front: SwiftUI cancels
+        // the task when either ends.
+        .task(id: scenePhase) {
+            while scenePhase == .active, (try? await Task.sleep(for: clearCheckInterval)) != nil {
+                refreshHasSomethingToClear()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshHasSomethingToClear() }
