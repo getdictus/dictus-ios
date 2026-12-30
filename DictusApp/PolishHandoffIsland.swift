@@ -39,5 +39,7 @@ extension LiveActivityManager {
     /// its context, so a test can hold one there. Nil, so without effect, unless a test sets
     /// it. Not in a Release build.
     static var beforeVoiceNoteWriteForTests: ((_ context: String) async -> Void)?
+    /// Same, run when an update joins that queue.
+    static var voiceNoteUpdateQueuedForTests: ((_ context: String) -> Void)?
     #endif
 }
