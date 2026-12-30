@@ -305,9 +305,9 @@ public struct KeyboardFeatureSettings {
     /// The trail. Meaningful only while `isSwipeTypingEffective`.
     public var isSwipeTrailEffective: Bool { swipeTrail }
 
-    /// The paste pill (#881). Read by both processes: the keyboard for the pill and for an
-    /// unclaimed hand-off it finds, DictusApp for the one its watchdog gives up on
-    /// (`UnclaimedHandoff`). Off is the #860 banner, unchanged.
+    /// The paste pill (#881). Read by both processes: the keyboard to draw the pill, or the
+    /// #860 banner when off, and DictusApp to show the waiting text on Home at launch. It
+    /// does not decide whether a text is typed (`UnclaimedHandoff`).
     public var isPasteTranscriptionEffective: Bool { pasteTranscription }
 
     /// Apple's dictionary in English (#1102, `AppleDictionaryWords`). The keyboard reads it

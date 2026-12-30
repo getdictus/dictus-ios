@@ -175,7 +175,7 @@ extension KeyboardState {
     /// Group before the claim, exactly as the Darwin path does, and both run on the
     /// main queue in this one process.
     ///
-    /// The age rule of the paste pill (#881) applies here through `takeTranscription`.
+    /// The five-second rule (#881) applies here through `takeTranscription`.
     @MainActor
     func claimUnclaimedHandoff() {
         let defaults = AppGroup.defaults
@@ -196,11 +196,10 @@ extension KeyboardState {
     /// put app-origin events into the `<KBD>` half of the debug ring, which is the one
     /// thing the writer marker exists to keep clean.
     ///
-    /// **A hand-off raw more than seconds old is never typed, with the paste pill on
-    /// (#881).** Both ways in can deliver one: the appearance claim above, and a
+    /// **A hand-off raw more than seconds old is never typed (#881).** Both ways in can deliver one: the appearance claim above, and a
     /// `transcriptionReady` a suspended keyboard receives late. No field is recorded for
     /// it yet, so this keyboard may be in another app by now. `UnclaimedHandoff` decides;
-    /// an old raw goes to the pill instead.
+    /// an old raw goes to the pill, or to the banner with the pill off.
     @MainActor
     func takeTranscription(_ transcription: String) {
         guard handoffIsOutstanding else {
@@ -210,11 +209,7 @@ extension KeyboardState {
             insertDictation(transcription)
             return
         }
-        let disposition = UnclaimedHandoff.disposition(
-            handedOffAt: UnclaimedHandoff.handedOffAt(),
-            pastes: KeyboardFeatureSettings.forKeyboard().isPasteTranscriptionEffective
-        )
-        guard disposition == .type else {
+        guard UnclaimedHandoff.disposition(handedOffAt: UnclaimedHandoff.handedOffAt()) == .type else {
             logProbe("staleHandoffOffered", details: "chars=\(transcription.count)")
             KeyboardPolishCoordinator.shared.offerUnclaimed(raw: transcription)
             return

@@ -122,7 +122,7 @@ final class KeyboardPolishCoordinator {
     ///
     /// The hand-off is taken off the App Group the way `handle(raw:)` takes it, then
     /// concluded as a refusal: DictusApp learns the dictation is over and keeps the raw on
-    /// its card, and the paste pill offers it.
+    /// its card, and the paste pill or the #860 banner offers it.
     func offerUnclaimed(raw: String) {
         handoffToken = defaults.string(forKey: SharedKeys.handoffToken)
         for key in [

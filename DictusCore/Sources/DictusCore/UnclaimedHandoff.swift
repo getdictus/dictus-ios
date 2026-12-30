@@ -11,10 +11,10 @@ import Foundation
 /// to appear, in any app, used to type it (`claimUnclaimedHandoff`), minutes later and in
 /// a field the user never dictated into. That is #881.
 ///
-/// With the paste pill on (`KeyboardFeatureSettings.isPasteTranscriptionEffective`) such a
-/// raw is typed on its own only while it is seconds old, and offered as the pill
-/// otherwise. Both ends apply it: the keyboard when it finds the raw, DictusApp when its
-/// hand-off watchdog gives up on it first.
+/// Such a raw is typed on its own only while it is seconds old. After that it is offered:
+/// as the paste pill, or as the #860 banner with « Coller la transcription » off. Both ends
+/// apply it: the keyboard when it finds the raw, DictusApp when its hand-off watchdog gives
+/// up on it first.
 public enum UnclaimedHandoff {
 
     /// How old an unclaimed raw may be and still be typed on its own.
@@ -31,16 +31,12 @@ public enum UnclaimedHandoff {
     public enum Disposition: Equatable, Sendable {
         /// Type it, the way an unclaimed raw has always been typed.
         case type
-        /// Never type it: offer it as the paste pill.
+        /// Never type it: offer it, as the paste pill or the #860 banner.
         case offer
     }
 
-    /// - Parameters:
-    ///   - handedOffAt: `SharedKeys.lastTranscriptionTimestamp`, nil when absent.
-    ///   - pastes: `KeyboardFeatureSettings.isPasteTranscriptionEffective`. Off, every
-    ///     unclaimed raw is typed, as before #881.
-    public static func disposition(handedOffAt: Date?, now: Date = Date(), pastes: Bool = false) -> Disposition {
-        guard pastes else { return .type }
+    /// - Parameter handedOffAt: `SharedKeys.lastTranscriptionTimestamp`, nil when absent.
+    public static func disposition(handedOffAt: Date?, now: Date = Date()) -> Disposition {
         guard let handedOffAt else { return .offer }
         let age = now.timeIntervalSince(handedOffAt)
         // A negative age is a clock that moved: the raw's age is unknown, so it is not typed.
@@ -64,7 +60,7 @@ public enum UnclaimedHandoff {
         return raw
     }
 
-    /// Take the waiting raw off the hand-off and leave it for the paste pill.
+    /// Take the waiting raw off the hand-off and leave it for the paste pill or the banner.
     ///
     /// Called by DictusApp's hand-off watchdog when no keyboard claimed the raw: the app
     /// has told the user the dictation is over, so no keyboard may type it later. The

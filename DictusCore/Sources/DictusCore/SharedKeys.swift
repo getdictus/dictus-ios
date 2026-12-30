@@ -83,9 +83,8 @@ public enum SharedKeys {
     public static let keyboardSwipeTyping = "dictus.keyboard.swipeTyping"
     /// Bool, default true: draws the finger's trail while swipe typing.
     public static let keyboardSwipeTrail = "dictus.keyboard.swipeTrail"
-    /// Bool, default false: a dictation the keyboard could not type is offered as a
-    /// "Paste transcription" pill, and a hand-off nobody claimed in time is never typed on
-    /// its own (#881). See `KeyboardFeatureSettings.isPasteTranscriptionEffective`.
+    /// Bool, default true: a dictation the keyboard could not type is offered as a
+    /// "Paste transcription" pill, and not as the banner that opens DictusApp (#881). See `KeyboardFeatureSettings.isPasteTranscriptionEffective`.
     public static let keyboardPasteTranscription = "dictus.keyboard.pasteTranscription"
     /// Bool, default false: in English, a word the keyboard's list lacks is kept when Apple's
     /// dictionary knows it, and takes Apple's capital when it knows it only capitalised,
