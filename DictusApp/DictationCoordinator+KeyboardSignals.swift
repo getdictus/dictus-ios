@@ -68,6 +68,34 @@ extension DictationCoordinator {
     /// `recoveringAudioSession`.
     private static var keyboardRequestOfSession: (session: Int, requestID: String?)?
 
+    /// The keyboard request a start was refused for (#933). In memory: what refuses it, a
+    /// dictation or a retry under way, does not outlive the process either.
+    private static var refusedKeyboardRequestID: String?
+
+    /// Whether the keyboard's latest mic tap may start a dictation. The tap reaches the app twice,
+    /// by its Darwin notification and by its URL, in either order: once one finds another dictation
+    /// or a retry under way, the tap is refused for good, and the other must not open the microphone
+    /// later (#933). The next tap has a new id. The second delivery of the tap the dictation under
+    /// way serves is not refused: its URL still owes the user the return to their app.
+    func acceptsKeyboardRequest() -> Bool {
+        guard KeyboardDictationRequest.mayTakeUp(in: defaults) else { return false }
+        let latest = KeyboardDictationRequest.latestRequestID(in: defaults)
+        if !ColdStartResolutionPolicy.canStartNewDictation(from: status), latest != liveKeyboardRequestID {
+            if isLiveDictationCalledOff { handleKeyboardCancel() }
+            if !ColdStartResolutionPolicy.canStartNewDictation(from: status) { Self.refusedKeyboardRequestID = latest }
+        }
+        return latest != Self.refusedKeyboardRequestID
+    }
+
+    /// Whether the keyboard dictation under way was called off before the latest tap, its cancel
+    /// notification still to come: it must not refuse the tap that replaces it (#899). A raised flag
+    /// alone does not say so. The keyboard raises it with no id when it gives up on a recording, and
+    /// if Dictus was dead by then, it stays raised through the next dictation or retry (#933).
+    private var isLiveDictationCalledOff: Bool {
+        guard defaults.bool(forKey: SharedKeys.cancelRequested), let live = liveKeyboardRequestID else { return false }
+        return KeyboardDictationRequest.cancelledRequestID(in: defaults) == live
+    }
+
     /// Remember the keyboard's latest request id for the session `startDictation` just began.
     /// Read when the session begins, which is after the tap that asked for it wrote the id.
     func recordKeyboardRequest(for origin: DictationOrigin) {
@@ -80,6 +108,9 @@ extension DictationCoordinator {
     /// test drives the same path (#899).
     func handleKeyboardCancel() {
         guard mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
+        // What refused the latest tap is over because the user called it off, not because it ended:
+        // the tap's other delivery may start, as before (#933).
+        Self.refusedKeyboardRequestID = nil
         // One write, so the keyboard never reads an `idle` meant for the earlier request.
         cancelDictation(sharedStatus: sharedStatusAfterKeyboardCancel())
     }
@@ -142,6 +173,24 @@ extension DictationCoordinator {
     /// always active and a start is only parked while it is not.
     static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
 
+    /// What brings the user back to the app they were typing in. A hosted test replaces it: the
+    /// real one would send the test's own app to the background.
+    static var openHostApp: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void = {
+        UIApplication.shared.open($0, options: [:], completionHandler: $1)
+    }
+
+    /// Whether a `dictate` URL starts nothing: it reached DictusApp after its request was over
+    /// (#1393), or while another dictation or a retry runs, which the return to the host app would
+    /// take off screen (#933). Only the keyboard's recording URL has a request: the widget's has no
+    /// intent, and `prepare` records nothing.
+    func refusesDictateURL(intent: KeyboardDictationIntent?) -> Bool {
+        guard intent == .record else { return false }
+        guard !acceptsKeyboardRequest() else { return false }
+        PersistentLog.log(.dictationDeferred(
+            reason: "\(isRetryUnderWay ? "a retry is under way" : "keyboard request is over"), dictate URL refused"))
+        return true
+    }
+
     /// Start the dictation the keyboard asked for over the Darwin notification, unless
     /// onboarding is not done and the app is not in the foreground.
     ///
@@ -156,6 +205,11 @@ extension DictationCoordinator {
             appIsActive: appState == .active
         ) else {
             PersistentLog.log(.dictationDeferred(reason: "keyboard start before onboarding with app not active"))
+            return
+        }
+        // iOS can hold the notification until DictusApp resumes, long after the tap (#1393).
+        guard acceptsKeyboardRequest() else {
+            PersistentLog.log(.dictationDeferred(reason: "keyboard request is over"))
             return
         }
         // This tap's URL can get here before its Darwin notification, which iOS holds while

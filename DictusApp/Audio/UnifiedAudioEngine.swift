@@ -196,7 +196,7 @@ class UnifiedAudioEngine: ObservableObject {
     private var engine = AVAudioEngine()
 
     /// Accumulated audio samples in 16kHz mono Float32 (WhisperKit/Parakeet expected format).
-    private var audioSamples: [Float] = []
+    var audioSamples: [Float] = []
 
     /// When the newest accumulated buffer's audio ends, seconds since 1970, and how many
     /// buffers this recording accumulated. What a stop's post-roll waits on (#1085).

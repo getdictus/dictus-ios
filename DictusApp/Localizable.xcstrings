@@ -344,6 +344,29 @@
         }
       }
     },
+    "%@: not available right now. Your audio is saved in the Dictus app." : {
+      "comment" : "Shown in the app when the user retries a failed dictation made for a Smart Mode that cannot run right now, for example without Dictus Pro (issue #933). The placeholder is the mode's name, e.g. \"→ EN\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: gerade nicht verfügbar. Dein Audio ist in der Dictus-App gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no disponible por ahora. Tu audio está guardado en la app Dictus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : indisponible pour le moment. Votre audio est gardé dans l’app Dictus."
+          }
+        }
+      }
+    },
     "%@: could not be applied. Try again." : {
       "comment" : "Shown when an armed Smart Mode fails and nothing is inserted. The placeholder is the mode's name.",
       "localizations" : {
@@ -1307,10 +1330,22 @@
     "about %lld h %lld min saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, hours then minutes.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %1$lld Std. %2$lld Min. gespart"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %1$lld h %2$lld min saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprox. %1$lld h %2$lld min ahorrados"
           }
         },
         "fr" : {
@@ -1324,16 +1359,52 @@
     "about %lld h saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, whole hours.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %lld Std. gespart"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %lld h saved"
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld h ahorrada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld h ahorradas"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "environ %lld h gagnées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld h gagnée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld h gagnées"
+                }
+              }
+            }
           }
         }
       }
@@ -1341,16 +1412,52 @@
     "about %lld min saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, under an hour.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %lld Min. gespart"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %lld min saved"
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld min ahorrado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aprox. %lld min ahorrados"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "environ %lld min gagnées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld min gagnée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "environ %lld min gagnées"
+                }
+              }
+            }
           }
         }
       }
@@ -1535,6 +1642,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilise toujours le micro intégré, même avec CarPlay."
+          }
+        }
+      }
+    },
+    "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again." : {
+      "comment" : "Shown in the app under \"Try again\" when the user retries a failed dictation while another one has not been typed by the keyboard yet (issue #933).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Diktat ist noch auf dem Weg zur Tastatur. Öffne die Dictus-Tastatur in einem Textfeld und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dictado todavía está en camino al teclado. Abre el teclado de Dictus en un campo de texto y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre dictée est encore en route vers le clavier. Ouvrez le clavier Dictus dans un champ de texte, puis réessayez."
           }
         }
       }
@@ -1846,6 +1976,144 @@
         }
       }
     },
+    "Delete this recording?" : {
+      "comment" : "Confirmation title (#933), before deleting the audio of a dictation that failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aufnahme löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta grabación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cet enregistrement ?"
+          }
+        }
+      }
+    },
+    "Could not delete. Tap the trash to try again." : {
+      "comment" : "Home card (#933), under a recording or a recovered text whose deletion failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen nicht möglich. Tippe auf den Papierkorb, um es erneut zu versuchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar. Toca la papelera para volver a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression impossible. Touchez la corbeille pour réessayer."
+          }
+        }
+      }
+    },
+    "Delete this text?" : {
+      "comment" : "Confirmation before deleting a recovered text from Home (#933).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Text löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este texto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer ce texte ?"
+          }
+        }
+      }
+    },
+    "This text cannot be read right now." : {
+      "comment" : "Home card (#933), in place of a recovered text whose file could not be read this time. Its date and trash stay.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Text kann gerade nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto no se puede leer en este momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce texte ne peut pas être lu pour le moment."
+          }
+        }
+      }
+    },
+    "Recovered dictation" : {
+      "comment" : "Home card title (#933): the text of a dictation that failed and that a second try transcribed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhergestelltes Diktat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictado recuperado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictée récupérée"
+          }
+        }
+      }
+    },
+    "Dictation not transcribed" : {
+      "comment" : "Home card title (#933): recordings of dictations that failed, kept so the user can try again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktat nicht transkribiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictado sin transcribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictée non transcrite"
+          }
+        }
+      }
+    },
     "Dictus blue" : {
       "comment" : "Settings › App icon: the default icon, the brand blue (#1235).",
       "localizations" : {
@@ -1961,6 +2229,52 @@
         }
       }
     },
+    "Kept on this %@ for 7 days, then deleted." : {
+      "comment" : "Home card caption (#933), under the recovered texts. The argument is the device, iPhone or iPad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt 7 Tage auf diesem %@ und wird dann gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en este %@ durante 7 días y luego se elimina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardée sur cet %@ pendant 7 jours, puis supprimée."
+          }
+        }
+      }
+    },
+    "Kept on this %@ for 7 days, then deleted. If it fails again, try another model." : {
+      "comment" : "Home card caption (#933), under the recordings of failed dictations. The argument is the device, iPhone or iPad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt 7 Tage auf diesem %@ und wird dann gelöscht. Wenn es erneut fehlschlägt, probiere ein anderes Modell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en este %@ durante 7 días y luego se elimina. Si vuelve a fallar, prueba otro modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardée sur cet %@ pendant 7 jours, puis supprimée. Si elle échoue encore, essayez un autre modèle."
+          }
+        }
+      }
+    },
     "Lagoon" : {
       "comment" : "A pastel blue-green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
@@ -1998,6 +2312,18 @@
     "Last 7 days" : {
       "comment" : "Dictation stats (#728): the window of the Home figure and of the per-day bars.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 7 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 7 días"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2158,6 +2484,18 @@
     "My week with Dictus" : {
       "comment" : "Dictation stats (#728): the share sheet's title for the image.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Woche mit Dictus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi semana con Dictus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2421,6 +2759,18 @@
     "Share my figure" : {
       "comment" : "Dictation stats (#728): VoiceOver label of the share button.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Zahl teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir mi cifra"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2590,6 +2940,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’app, le clavier, le logo et la Live Activity prennent cette couleur."
+          }
+        }
+      }
+    },
+    "The dictation failed. Your audio is saved in the Dictus app." : {
+      "comment" : "Shown on the keyboard and in the app when a dictation fails and its recording was kept, so the user can try again from Dictus (issue #933). Keep it short: the keyboard has two lines.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Diktat ist fehlgeschlagen. Dein Audio ist in der Dictus-App gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dictado ha fallado. Tu audio está guardado en la app Dictus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dictée a échoué. Votre audio est gardé dans l’app Dictus."
           }
         }
       }
@@ -8605,6 +8978,18 @@
     "Voice dictation that stays on your %@" : {
       "comment" : "Dictation stats share image (#728): the tagline at the bottom. The argument is « iPhone » or « iPad ».",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachdiktat, das auf deinem %@ bleibt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dictado por voz que se queda en tu %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8808,9 +9193,44 @@
         }
       }
     },
+    "word dictated in 7 days" : {
+      "comment" : "Dictation stats share image (#728): under the big number, when it is 1.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wort in 7 Tagen diktiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabra dictada en 7 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mot dicté en 7 jours"
+          }
+        }
+      }
+    },
     "words dictated in 7 days" : {
       "comment" : "Dictation stats share image (#728): under the big number of words.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter in 7 Tagen diktiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabras dictadas en 7 días"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8907,6 +9327,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre historique est vide, mais une copie de vos dictées des 7 derniers jours est encore sur cet appareil. Libérez un peu d’espace, puis effacez à nouveau l’historique."
+          }
+        }
+      }
+    },
+    "Your history is empty, but some recordings of failed dictations, or texts recovered from them, could not be deleted. Clear the history again." : {
+      "comment" : "Message of the 'Not everything was deleted' alert in Settings (#933). What is left is the audio of failed dictations, or the texts their retries gave.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Verlauf ist leer, aber einige Aufnahmen fehlgeschlagener Diktate oder daraus wiederhergestellte Texte konnten nicht gelöscht werden. Lösche den Verlauf noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu historial está vacío, pero no se han podido eliminar algunas grabaciones de dictados fallidos, o textos recuperados de ellas. Vuelve a borrar el historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre historique est vide, mais des enregistrements de dictées échouées, ou des textes retrouvés à partir d’eux, n’ont pas pu être supprimés. Effacez à nouveau l’historique."
           }
         }
       }
@@ -10639,25 +11082,25 @@
         }
       }
     },
-    "Every transcription saved on this device will be deleted. This cannot be undone." : {
+    "Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle auf diesem Gerät gespeicherten Transkriptionen werden gelöscht. Dies kann nicht widerrufen werden."
+            "value" : "Alle auf diesem Gerät gespeicherten Transkriptionen und die Aufnahmen fehlgeschlagener Diktate werden gelöscht. Dies kann nicht widerrufen werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todas las transcripciones guardadas en este dispositivo. Esta acción no se puede deshacer."
+            "value" : "Se eliminarán todas las transcripciones guardadas en este dispositivo y las grabaciones de los dictados fallidos. Esta acción no se puede deshacer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les transcriptions enregistrées sur cet appareil seront supprimées. Cette action est irréversible."
+            "value" : "Toutes les transcriptions enregistrées sur cet appareil et les enregistrements des dictées échouées seront supprimés. Cette action est irréversible."
           }
         }
       }

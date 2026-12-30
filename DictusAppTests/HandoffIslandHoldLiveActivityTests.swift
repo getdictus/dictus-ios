@@ -44,6 +44,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     private var savedLiveActivitySetting: Any?
     /// What the activity showed since `setUp()`, or the last `driveToProcessing()`.
     private var shown: ShownContent?
+    private lazy var wait = ScreenWait()
 
     /// A refusal's dwell, counted from the return of its write.
     private let dwell = LiveActivityReadyEnding.keptInDictus.displayDuration
@@ -1434,16 +1435,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     ///
     /// WHY looks and not a deadline (#1391, #1402): a main thread stalled past a deadline
     /// fails a condition it was never given a turn to reach. On an idle Mac the ceiling
-    /// is the same.
+    /// is the same. All the waits of a test also share `ScreenWait`'s limit in time.
     @discardableResult
     private func waitUntil(_ what: String, timeout: TimeInterval? = nil,
                            _ condition: () -> Bool) async throws -> Date {
-        var looksLeft = Int((timeout ?? slack) / 0.05)
-        while !condition() {
-            guard looksLeft > 0 else { throw WaitTimeout(what: what) }
-            looksLeft -= 1
-            try await Task.sleep(for: .milliseconds(50))
-        }
+        // One look before the first pause, then one after each.
+        try await wait.until(what, looks: Int((timeout ?? slack) / 0.05) + 1, condition)
         return Date()
     }
 
@@ -1460,11 +1457,6 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
             }
             try await Task.sleep(for: .milliseconds(50))
         } while Date() < deadline
-    }
-
-    private struct WaitTimeout: Error, CustomStringConvertible {
-        let what: String
-        var description: String { "timed out waiting: \(what)" }
     }
 }
 

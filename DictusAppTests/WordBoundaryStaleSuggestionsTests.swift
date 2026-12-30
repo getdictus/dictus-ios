@@ -7,8 +7,7 @@ import XCTest
 ///
 /// The keys go through `DictusKeyboardBridge.didTriggerKey`, as a finger's do, with the real
 /// bridge, `SuggestionState` and engine: they belong to the keyboard extension, which a unit
-/// test cannot import, so this target compiles their sources. Only `KeyboardState` is
-/// replaced, by the double at the end of this file.
+/// test cannot import, so this target compiles their sources.
 ///
 /// Nothing here waits for a delay. The bar's results are published on the main queue, which
 /// cannot run while a test does, and its serial queue is read by reflection, so that a test
@@ -188,13 +187,4 @@ private final class FakeDocumentProxy: NSObject, UITextDocumentProxy {
 private final class FakeInputViewController: UIInputViewController {
     let proxy = FakeDocumentProxy()
     override var textDocumentProxy: UITextDocumentProxy { proxy }
-}
-
-/// What `DictusKeyboardBridge` calls of the keyboard's `KeyboardState`: the end of a
-/// dictation's undo offer and of its message. The real one brings the dictation, the panels
-/// and the call observer with it, and none of them takes part here.
-final class KeyboardState {
-    static let shared = KeyboardState()
-    func invalidateDictationUndo(reason: String) {}
-    func clearStatusMessageOnUserAction(reason: String) {}
 }

@@ -85,13 +85,25 @@ extension DictationCoordinator {
         // ends the dictation as a failure, which a dictation that produced text is
         // not. Inventing one belongs with the block that owns this target's UI (#79
         // block C), not with the keyboard block that created the state.
-        guard let text = outcome.text else {
+        //
+        // A retry has that sentence and needs it (#933): its audio goes once it has given a
+        // result, and the text as dictated is not the one it was asked for. Two answers of
+        // a mode are the exception and share one outcome: the dictation is too short for it,
+        // or its list has too few items. Neither is a failure, and a dictation with a single
+        // thing to list would be turned down at every retry.
+        let isRetry = dictationRun?.isRetry == true
+        let declinedByMode = outcome.smartModeFailure?.outcome
+            == PolishMetrics.Outcome.smartModeSkippedShortInput.rawValue
+        let retryLostItsMode = isRetry && outcome.isDegraded && !declinedByMode
+        guard let text = outcome.text, !retryLostItsMode else {
             guard mayReport(session, "smart mode failure") else { return }
             // The same hygiene as the success path below, which this return used to
             // step over (#391): a previous hand-off's mode or policy could still be
             // lying here, and this failure is exactly the case that cleanup exists for.
             // `handleError` synchronizes the defaults.
             clearHandOffKeys()
+            // Nothing was inserted: without its audio, what the user said would be gone (#933).
+            if let run = dictationRun { keepRecording(of: run) }
             let name = outcome.smartModeFailure.map {
                 SmartMode.localizedDisplayName(identifier: $0.modeIdentifier, fallback: $0.modeDisplayName)
             } ?? String(
@@ -168,23 +180,31 @@ extension DictationCoordinator {
         // `append` rather than here — see `TranscriptionHistoryStore`. Without it
         // this call stores nothing and returns nil; there is no path on which a
         // non-subscriber's dictation reaches the file.
-        if let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
-            text: finalText, policy: languagePolicy, duration: audioDuration
-        )) {
+        let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
+            id: historyIDOfRun(), text: finalText, policy: languagePolicy, duration: audioDuration
+        ))
+        if let saved {
             // The language actually spoken, for the stats (#728): measured on the
             // engine's text, before any Smart Mode rewrote or translated it.
             TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: saved.id, rawText: transcript.text)
         }
+        keepTextOfRetry(finalText, savedAs: saved?.id)
         status = .ready
-        defaults.set(finalText, forKey: SharedKeys.lastTranscription)
-        defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
+        // A retry's text stays in the app (#933): a keyboard on screen types whatever it finds
+        // here, and the field open now is not the one these words were said for.
+        if isRetry {
+            defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        } else {
+            defaults.set(finalText, forKey: SharedKeys.lastTranscription)
+            defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
+        }
         defaults.set(DictationStatus.ready.rawValue, forKey: SharedKeys.dictationStatus)
         // Not a hand-off, and the absence of the policy blob is what says so.
         clearHandOffKeys()
         defaults.synchronize()
 
         DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
-        DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
+        if !isRetry { DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady) }
         LiveActivityManager.shared.endWithResult(preview: finalText)
         // An in-app dictation is over once its text is written (#380).
         releaseWarmStateIfImmediate(after: "inAppResult")

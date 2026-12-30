@@ -78,6 +78,27 @@ enum DictationFailureMessage {
                comment: "Shown when a dictation fails for a reason the app cannot name. Deliberately names no cause (issues #313, #320).")
     }
 
+    /// The dictation failed and its audio is on the device to retry (#933). Says where, because
+    /// the keyboard shows it over another app.
+    static var recordingKept: String {
+        String(localized: "The dictation failed. Your audio is saved in the Dictus app.",
+               comment: "Shown on the keyboard and in the app when a dictation fails and its recording was kept, so the user can try again from Dictus (issue #933). Keep it short: the keyboard has two lines.")
+    }
+
+    /// A retry of a dictation made for a Smart Mode that cannot run now (#933). The mode's
+    /// name as a label, because a translation's is "→ EN".
+    static func smartModeUnavailable(_ name: String) -> String {
+        String(localized: "\(name): not available right now. Your audio is saved in the Dictus app.",
+               comment: "Shown in the app when the user retries a failed dictation made for a Smart Mode that cannot run right now, for example without Dictus Pro (issue #933). The placeholder is the mode's name, e.g. \"→ EN\".")
+    }
+
+    /// "Try again" tapped while another dictation has not ended in the keyboard (#933). True
+    /// whether a keyboard has taken it or not: opening one is what ends both.
+    static var retryBlockedByKeyboard: String {
+        String(localized: "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again.",
+               comment: "Shown in the app under \"Try again\" when the user retries a failed dictation while another one has not been typed by the keyboard yet (issue #933).")
+    }
+
     // MARK: - Resolution
 
     /// The sentence shown on whichever surface the user is on.
