@@ -1,0 +1,45 @@
+diff --git a/DictusApp/Audio/UnifiedAudioEngine.swift b/DictusApp/Audio/UnifiedAudioEngine.swift
+index 524c5a9f8..acb057ddc 100644
+--- a/DictusApp/Audio/UnifiedAudioEngine.swift
++++ b/DictusApp/Audio/UnifiedAudioEngine.swift
+@@ -166,7 +166,8 @@ class UnifiedAudioEngine: ObservableObject {
+ 
+     /// Whether the underlying AVAudioEngine is currently running.
+     /// COMPUTED from engine.isRunning — always accurate, fixes #38.
+-    var isEngineRunning: Bool { engine.isRunning }
++    var isEngineRunning: Bool { Self.isRunningForTest ?? engine.isRunning }
++    nonisolated(unsafe) static var isRunningForTest: Bool? // THROWAWAY
+ 
+     /// Whether the engine is in a healthy state for warm-start recording.
+     ///
+diff --git a/DictusAppTests/LateKeyboardCancelTests.swift b/DictusAppTests/LateKeyboardCancelTests.swift
+index 786d9b9b1..009d44f7f 100644
+--- a/DictusAppTests/LateKeyboardCancelTests.swift
++++ b/DictusAppTests/LateKeyboardCancelTests.swift
+@@ -270,4 +270,26 @@ final class LateKeyboardCancelTests: XCTestCase {
+         XCTAssertEqual(coordinator.status, .recording)
+         XCTAssertEqual(coordinator.liveKeyboardRequestID, newTap)
+     }
++
++    // THROWAWAY
++    func testMatrix() {
++        let coordinator = DictationCoordinator.shared
++        for isWarm in [false, true] {
++            for status in [DictationStatus.recording, .transcribing] {
++                for order in orders {
++                    let tap = callOffA1ThenTapA2(in: status, requestKnown: false)
++                    UnifiedAudioEngine.isRunningForTest = isWarm
++                    order.forEach(deliver)
++                    let isLive = coordinator.liveKeyboardRequestID == tap
++                    let stored = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
++                    let isPreparing = coordinator.preparingMicrophoneFor == coordinator.dictationGeneration
++                    var starts = 0
++                    if !isWarm { coordinator.runParkedStartOnActivation(release: {}, start: { starts += 1 }) }
++                    print("MATRIX engine=\(isWarm ? "on" : "off") A1=\(status.rawValue) \(order.map(\.rawValue)) A2live=\(isLive) preparing=\(isPreparing) app=\(coordinator.status.rawValue) stored=\(stored) parkedStarts=\(starts)")
++                    coordinator.cancelDictation()
++                    UnifiedAudioEngine.isRunningForTest = nil
++                }
++            }
++        }
++    }
+ }

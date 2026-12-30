@@ -1,0 +1,15 @@
+2026-12-30 01:59:30.028517+0100 DictusApp[69217:3738667] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOffFirstURL]' passed (20.188 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOffFirstURLNotes]' passed (19.554 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOffNextURL]' passed (19.495 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOffNextURLNotes]' passed (19.416 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOnFirstURL]' passed (19.533 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOnFirstURLNotes]' passed (19.610 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenEngineOnNextURL]' passed (19.559 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenURLFirstEngineOff]' passed (19.580 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenURLFirstEngineOffNotes]' passed (19.570 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testReproScreenURLFirstEngineOnFirstURL]' passed (19.513 seconds).
+Test Suite 'FailedRecordingRetryTests' passed at 2026-12-30 02:02:47.588.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 196.019 (196.025) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 196.019 (196.025) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 196.019 (196.026) seconds
