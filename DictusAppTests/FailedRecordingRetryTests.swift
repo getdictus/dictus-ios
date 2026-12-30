@@ -1416,6 +1416,137 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(coordinator.retryableRecording, "\"Try again\" is still offered")
     }
 
+    private func journalled() -> [String] {
+        PolishEventStore.readAll(applyingRetention: true).map(\.raw)
+    }
+
+    /// Unsigned builds have no App Group container on some simulators, so no journal to read.
+    private func journalFile() throws -> URL {
+        guard let url = PolishEventStore.fileURL else { throw XCTSkip("no App Group container") }
+        return url
+    }
+
+    /// `prepareForPolish`, with History on and the real journal, both empty.
+    private func prepareForAClear() async throws {
+        _ = try await prepareForPolish()
+        ProFeatureSwitches.shared.set(.history, isOn: true)
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        addTeardownBlock { @MainActor in _ = VoiceNoteProcessor.shared.clearHistory() }
+    }
+
+    private func waitingPolishWithJournal() -> WaitingPolishEngine {
+        let engine = WaitingPolishEngine()
+        PolishCoordinator.shared.service = PolishService(sink: PolishMetricsRing(), engine: engine, now: Date.init)
+        return engine
+    }
+
+    /// PR #1449. Its polish goes on once the user has closed the retry: the text must not come back
+    /// after "Clear history", in the journal or anywhere else. Closed or not when the clear comes.
+    func testClearHistoryMakesTheRetryUnderWayLapse() async throws {
+        try await prepareForAClear()
+        for isClosedFirst in [true, false] {
+            let context = isClosedFirst ? "closed" : "under way"
+            var polish = waitingPolishWithJournal()
+            XCTAssertTrue(coordinator.retryFailedRecording(try failDictation(armed: nil)))
+            try await wait("the polish runs, \(context)") { polish.isAsked && coordinator.status == .processing }
+            if isClosedFirst { coordinator.resetStatus() }
+
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+            polish.mayAnswer = true
+            try await Task.sleep(for: .seconds(1))
+
+            XCTAssertEqual(coordinator.status, .idle, context)
+            XCTAssertNil(coordinator.lastResult, context)
+            XCTAssertTrue(TranscriptionHistoryStore.shared.records.isEmpty, context)
+            XCTAssertTrue(store.isEmpty, context)
+            XCTAssertTrue(store.texts.isEmpty, context)
+            XCTAssertEqual(journalled(), [], context)
+            if let journal = PolishEventStore.fileURL {
+                XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nothing in the file, \(context)")
+            }
+
+            // The next retry and the next dictation are new ones.
+            for isRetry in [true, false] {
+                polish = waitingPolishWithJournal()
+                polish.mayAnswer = true
+                if isRetry {
+                    await retry(try failDictation(armed: nil))
+                } else {
+                    try await dictateInApp(armed: nil)
+                }
+                try await wait("it ends, \(context)") { coordinator.status == .ready }
+                XCTAssertEqual(clean(coordinator.lastResult), Self.polished, context)
+                XCTAssertEqual(TranscriptionHistoryStore.shared.records.count, isRetry ? 1 : 2, context)
+                if PolishEventStore.fileURL != nil { XCTAssertEqual(journalled().count, isRetry ? 1 : 2, context) }
+                coordinator.resetStatus()
+            }
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        }
+    }
+
+    /// The same for a dictation made in the app: closed before the clear, it writes nothing after
+    /// it. Without a clear its line is written as before, closed or not.
+    func testADictationClosedBeforeAClearWritesNothingInTheJournal() async throws {
+        try await prepareForAClear()
+        let journal = try journalFile()
+        for clears in [false, true] {
+            let polish = waitingPolishWithJournal()
+            try await dictateInApp(armed: nil)
+            try await wait("the polish runs") { polish.isAsked && coordinator.status == .processing }
+            coordinator.resetStatus()
+            if clears { XCTAssertNil(VoiceNoteProcessor.shared.clearHistory()) }
+            polish.mayAnswer = true
+            try await Task.sleep(for: .seconds(1))
+
+            XCTAssertEqual(coordinator.status, .idle)
+            XCTAssertNil(coordinator.lastResult)
+            XCTAssertEqual(journalled().count, clears ? 0 : 1, "clears: \(clears)")
+            if clears { XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nothing in the file") }
+        }
+    }
+
+    /// The dictation made after the clear is another one: its line is written, even when the polish
+    /// of the one closed before the clear ends last.
+    func testADictationAfterAClearIsInTheJournalWhenTheClosedOneEndsLast() async throws {
+        try await prepareForAClear()
+        _ = try journalFile()
+        let old = waitingPolishWithJournal()
+        try await dictateInApp(armed: nil)
+        try await wait("the first polish runs") { old.isAsked && coordinator.status == .processing }
+        coordinator.resetStatus()
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+
+        // A service of its own: on the same one, the new polish would cancel the old.
+        let new = waitingPolishWithJournal()
+        new.mayAnswer = true
+        try await dictateInApp(armed: nil)
+        try await wait("the new one ends") { coordinator.status == .ready }
+        let line = PolishEventStore.readAll(applyingRetention: true).map(\.id)
+        XCTAssertEqual(line.count, 1)
+        old.mayAnswer = true
+        try await Task.sleep(for: .seconds(1))
+
+        XCTAssertEqual(PolishEventStore.readAll(applyingRetention: true).map(\.id), line)
+        XCTAssertEqual(clean(coordinator.lastResult), Self.polished)
+    }
+
+    /// A dictation still running at a clear counts as a new one: it is kept (#1441).
+    func testClearHistoryLeavesTheDictationUnderWayInTheApp() async throws {
+        try await prepareForAClear()
+        let polish = waitingPolishWithJournal()
+        try await dictateInApp(armed: nil)
+        try await wait("the polish runs") { polish.isAsked && coordinator.status == .processing }
+
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertEqual(coordinator.status, .processing)
+        polish.mayAnswer = true
+        try await wait("it ends") { coordinator.status == .ready }
+
+        XCTAssertEqual(clean(coordinator.lastResult), Self.polished)
+        XCTAssertEqual(TranscriptionHistoryStore.shared.records.count, 1)
+        if PolishEventStore.fileURL != nil { XCTAssertEqual(journalled().count, 1) }
+    }
+
     /// Handed to a keyboard that has not taken it yet, or taken by one that is polishing it: it
     /// may still be typed. Home no longer shows it (#1441).
     func testClearHistoryLeavesADictationOnItsWayToTheKeyboard() {

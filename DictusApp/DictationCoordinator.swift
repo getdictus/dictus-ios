@@ -1155,13 +1155,15 @@ class DictationCoordinator: ObservableObject {
                     // `finishInApp` already documents against a Smart Mode refusal.
                     // Showing it in the keyboard, which runs the overwhelming
                     // majority of dictations, is #423's scope.
-                    await finishInApp(
-                        transcript: transcript,
-                        languagePolicy: languagePolicy,
-                        smartMode: smartMode.mode,
-                        audioDuration: audioDuration,
-                        session: session
-                    )
+                    await PolishMetricsRing.$clearNumberWhenClosed.withValue({ run.clearNumberWhenClosed }, operation: {
+                        await finishInApp(
+                            transcript: transcript,
+                            languagePolicy: languagePolicy,
+                            smartMode: smartMode.mode,
+                            audioDuration: audioDuration,
+                            session: session
+                        )
+                    })
                 case .keyboard:
                     // The gate that matters most. Everything below is irreversible
                     // from the user's point of view: it writes the transcription to
