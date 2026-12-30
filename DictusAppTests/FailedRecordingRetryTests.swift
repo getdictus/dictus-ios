@@ -1231,6 +1231,26 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(coordinator.lastResult, "Home no longer shows it")
     }
 
+    /// The audio a failed Smart Mode leaves goes with the history (#1441): neither the failure on
+    /// screen nor Home, which lists the store, offers "Try again" for it.
+    func testClearHistoryDeletesTheAudioOfASmartModeThatFailed() async throws {
+        let polish = try await prepareForPolish()
+        polish.error = NSError(domain: "test", code: 1)
+        try await dictateInApp(armed: SmartModeCatalogue.translate(to: .english))
+        try await wait("it fails") { coordinator.status == .failed }
+        let recording = try XCTUnwrap(store.recordings.first)
+        let file = folder.appendingPathComponent(recording.id).path
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file))
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+
+        XCTAssertTrue(store.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file), "its audio is still on disk")
+        XCTAssertEqual(coordinator.status, .failed, "the failure is still on screen")
+        XCTAssertNil(coordinator.retryableRecording, "\"Try again\" is still offered")
+    }
+
     /// Handed to a keyboard that has not taken it yet, or taken by one that is polishing it: it
     /// may still be typed. Home no longer shows it (#1441).
     func testClearHistoryLeavesADictationOnItsWayToTheKeyboard() {
