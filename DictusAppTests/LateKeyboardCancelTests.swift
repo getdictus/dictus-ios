@@ -13,8 +13,14 @@ import DictusCore
 final class LateKeyboardCancelTests: XCTestCase {
 
     private var published: [DictationStatus] = []
+    private var savedDefaults: [String: Any] = [:]
+    private static let touchedKeys = [
+        SharedKeys.modelReady, SharedKeys.hasCompletedOnboarding, SharedKeys.dictationStatus,
+        SharedKeys.keyboardRequestedAt, SharedKeys.modelLoadState
+    ]
 
     override func setUp() async throws {
+        for key in Self.touchedKeys { savedDefaults[key] = AppGroup.defaults.object(forKey: key) }
         DictationCoordinator.sharedStatusPublished = { [weak self] status in
             MainActor.assumeIsolated { self?.published.append(status) }
         }
@@ -22,7 +28,11 @@ final class LateKeyboardCancelTests: XCTestCase {
 
     override func tearDown() async throws {
         DictationCoordinator.sharedStatusPublished = nil
+        DictationCoordinator.applicationState = { UIApplication.shared.applicationState }
+        DictationCoordinator.shared.pendingColdStartDictation = nil
+        DictationCoordinator.shared.endMicrophonePreparation()
         DictationCoordinator.shared.resetStatus()
+        for key in Self.touchedKeys { AppGroup.defaults.set(savedDefaults[key], forKey: key) }
         for key in [SharedKeys.keyboardRequestID, SharedKeys.cancelledRequestID] {
             AppGroup.defaults.removeObject(forKey: key)
         }
@@ -69,5 +79,87 @@ final class LateKeyboardCancelTests: XCTestCase {
         XCTAssertEqual(coordinator.status, .idle)
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
         XCTAssertEqual(published, [.idle])
+    }
+
+    // MARK: - A new tap behind a cancelled dictation, whatever comes first (#933)
+
+    private enum Delivery: String { case start, cancel, url }
+
+    /// What the app does with each of the three things the keyboard sent.
+    private func deliver(_ delivery: Delivery) {
+        let coordinator = DictationCoordinator.shared
+        switch delivery {
+        case .start: coordinator.startKeyboardDictationUnlessBeforeOnboarding(appState: .inactive)
+        case .cancel: coordinator.handleKeyboardCancel()
+        case .url:
+            // `DictusApp.handleIncomingURL`
+            guard !coordinator.refusesDictateURL(intent: .record) else { return }
+            coordinator.startDictation(fromURL: true, origin: .keyboard)
+        }
+    }
+
+    /// Dictation A1 under way in `status`, called off by the keyboard, then a mic tap A2. ✕ names
+    /// A1; the keyboard giving up on a recording it believes dead names none.
+    /// Returns the id of A2, a new one each time as in the keyboard: a refusal is remembered by id.
+    private func callOffA1ThenTapA2(in status: DictationStatus, requestKnown: Bool) -> String {
+        let coordinator = DictationCoordinator.shared
+        let defaults = AppGroup.defaults
+        defaults.set(true, forKey: SharedKeys.modelReady)
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        defaults.removeObject(forKey: SharedKeys.modelLoadState)
+        DictationCoordinator.applicationState = { .inactive }
+        coordinator.pendingColdStartDictation = nil
+        coordinator.endMicrophonePreparation()
+        coordinator.resetStatus()
+        coordinator.releaseWarmEngine(reason: "idleTimeout")
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: UUID().uuidString)
+        coordinator.recordKeyboardRequest(for: .keyboard)
+        if status == .recording { coordinator.updateStatus(.recording) } else { coordinator.enterTranscription(audioSeconds: 5) }
+        KeyboardDictationRequest.markCancelled(in: defaults, requestKnown: requestKnown)
+        let newTap = UUID().uuidString
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: newTap)
+        return newTap
+    }
+
+    func testTheNewTapStartsInEveryOrder() {
+        let coordinator = DictationCoordinator.shared
+        let orders: [[Delivery]] = [
+            [.cancel, .start, .url], [.start, .cancel, .url], [.start, .url, .cancel],
+            [.cancel, .url, .start], [.url, .cancel, .start], [.url, .start, .cancel]
+        ]
+        for status in [DictationStatus.recording, .transcribing] {
+            for requestKnown in [true, false] {
+                for order in orders {
+                    let context = "A1 \(status.rawValue), \(requestKnown ? "✕" : "given up"), \(order.map(\.rawValue))"
+                    let newTap = callOffA1ThenTapA2(in: status, requestKnown: requestKnown)
+
+                    order.forEach(deliver)
+
+                    XCTAssertEqual(coordinator.liveKeyboardRequestID, newTap, context)
+                    XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration, context)
+                    XCTAssertEqual(AppGroup.defaults.string(forKey: SharedKeys.dictationStatus),
+                                   DictationStatus.requested.rawValue, "the keyboard still waits for A2, \(context)")
+                    var starts = 0
+                    coordinator.runParkedStartOnActivation(release: {}, start: { starts += 1 })
+                    XCTAssertEqual(starts, 1, "A2 records, \(context)")
+                }
+            }
+        }
+    }
+
+    /// The cancel of A1 comes when A2 already records.
+    func testTheCancelOfA1DoesNotEndA2() {
+        let coordinator = DictationCoordinator.shared
+        for requestKnown in [true, false] {
+            let newTap = callOffA1ThenTapA2(in: .recording, requestKnown: requestKnown)
+            deliver(.start)
+            deliver(.url)
+            coordinator.updateStatus(.recording)
+
+            deliver(.cancel)
+
+            XCTAssertEqual(coordinator.status, .recording, requestKnown ? "✕" : "given up")
+            XCTAssertEqual(coordinator.liveKeyboardRequestID, newTap, requestKnown ? "✕" : "given up")
+        }
     }
 }

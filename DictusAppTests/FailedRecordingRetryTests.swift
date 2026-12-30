@@ -896,10 +896,16 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertTrue(isTrue(), context)
     }
 
-    private func notifyStart() async throws {
-        KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
+    private func notifyStart(newRequest: Bool = true) async throws {
+        if newRequest { KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString) }
         DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
         try await Task.sleep(for: .milliseconds(700))
+    }
+
+    private func openURL(in host: String? = nil) async throws {
+        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record, hostId: host)))
+        XCTAssertTrue(opened)
+        try await Task.sleep(for: .seconds(1))
     }
 
     private func clean(_ text: String?) -> String? {
@@ -1007,6 +1013,165 @@ final class FailedRecordingRetryTests: XCTestCase {
             XCTAssertEqual(coordinator.retryableRecording != nil, kept == 1)
             XCTAssertTrue(DictationErrorChannel.current?.contains(PolishLanguageName.display(for: "ar")) == true)
         }
+    }
+
+    // MARK: - A tap refused once is refused for good
+
+    /// iOS delivers a tap's notification and its URL in either order, and the retry can end between
+    /// the two. The one that comes second must not open the microphone on the retry's result.
+    func testATapRefusedDuringARetryStartsNothingOnceItIsOver() async throws {
+        _ = try await prepareForKeyboardTaps()
+        for isURLFirst in [true, false] {
+            let context = isURLFirst ? "URL first" : "notification first"
+            try await retryAFailedDictation {
+                KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
+                if isURLFirst { try await openURL() } else { try await notifyStart(newRequest: false) }
+            }
+            XCTAssertTrue(KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults), "the tap is recent, \(context)")
+            let session = coordinator.dictationGeneration
+
+            if isURLFirst { try await notifyStart(newRequest: false) } else { try await openURL() }
+
+            XCTAssertEqual(coordinator.dictationGeneration, session, "nothing starts, \(context)")
+            XCTAssertNil(coordinator.pendingColdStartDictation, context)
+            XCTAssertEqual(coordinator.status, .ready, context)
+            XCTAssertEqual(clean(coordinator.lastResult), "Bonjour à tous.", context)
+            XCTAssertTrue(Self.hostShowsItsTabs, context)
+
+            try await assertAMicTapStartsADictation("the next tap, \(context)")
+            try await Self.endTheStart(in: coordinator)
+            store.deleteAll()
+        }
+    }
+
+    /// The notification finds Dictus in the background with its engine off, or a model loading: it
+    /// waits for the tap's URL, which must still start the dictation (#1342).
+    func testATapThatIsOnlyDeferredStartsWithItsURL() async throws {
+        _ = try await prepareForKeyboardTaps()
+        let defaults = AppGroup.defaults
+        let loadState = defaults.object(forKey: SharedKeys.modelLoadState)
+        for isLoading in [false, true] {
+            let context = isLoading ? "model loading" : "engine off"
+            if isLoading {
+                DictationCoordinator.applicationState = { .active }
+                defaults.set(ModelLoadState.loading.rawValue, forKey: SharedKeys.modelLoadState)
+            }
+            try await notifyStart()
+            XCTAssertNil(coordinator.pendingColdStartDictation, "deferred, \(context)")
+
+            DictationCoordinator.applicationState = { .inactive }
+            try await openURL()
+            XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration, context)
+            XCTAssertNotNil(coordinator.pendingColdStartDictation, context)
+
+            // The start now waits for Dictus to become active: a late copy of its notification
+            // is neither a new start nor a refusal.
+            let session = coordinator.dictationGeneration
+            coordinator.startKeyboardDictationUnlessBeforeOnboarding(appState: .inactive)
+            XCTAssertEqual(coordinator.dictationGeneration, session, context)
+            var starts = 0
+            coordinator.runParkedStartOnActivation(release: { XCTFail("dropped, \(context)") }, start: { starts += 1 })
+            XCTAssertEqual(starts, 1, context)
+            defaults.set(loadState, forKey: SharedKeys.modelLoadState)
+            try await Self.endTheStart(in: coordinator)
+        }
+    }
+
+    /// The second delivery of the tap that started the dictation under way.
+    func testTheSecondDeliveryOfAServedTapIsIgnoredAndNotRefused() async throws {
+        _ = try await prepareForKeyboardTaps()
+        try await tapTheKeyboardsMic()
+        coordinator.pendingColdStartDictation = nil
+        startTranscribing(speech)
+        let session = coordinator.dictationGeneration
+
+        try await notifyStart(newRequest: false)
+        try await openURL()
+
+        XCTAssertEqual(coordinator.dictationGeneration, session)
+        XCTAssertEqual(coordinator.status, .transcribing)
+        XCTAssertFalse(coordinator.refusesDictateURL(intent: .record), "it may still send the user back to their app")
+
+        try await notifyStart()
+        XCTAssertTrue(coordinator.refusesDictateURL(intent: .record), "another tap is refused")
+        XCTAssertEqual(coordinator.dictationGeneration, session)
+    }
+
+    /// The announcements the keyboard gets. `removeObserver` does not remove an observer registered
+    /// with nil, so one post counts once per observer the process ever had for that name, the
+    /// `KeyboardState` of `ExpiredMicRequestTests` included: compare with what one post counts.
+    private static var textsAnnounced = 0
+    private static let countsAnnouncements: Void = DarwinNotificationCenter.addObserver(
+        for: DarwinNotificationName.transcriptionReady) { MainActor.assumeIsolated { textsAnnounced += 1 } }
+
+    /// A mic tap during an ordinary keyboard dictation, engine off, its notification and its URL in
+    /// either order. « Dictée en cours » used to come up and outlive the dictation, and the user was
+    /// sent to Notes for no dictation.
+    func testAMicTapDuringAKeyboardDictationDoesNotRaiseTheRecordingScreen() async throws {
+        let engine = try await prepareForKeyboardTaps()
+        SmartModeStore.disarm()
+        let defaults = AppGroup.defaults
+        addTeardownBlock { @MainActor [coordinator] in
+            coordinator.endPolishHandoff(abandonedAs: nil)
+            coordinator.clearHandOffKeys()
+            defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        }
+        _ = Self.countsAnnouncements
+        Self.textsAnnounced = 0
+        DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
+        try await Task.sleep(for: .milliseconds(500))
+        let onePost = Self.textsAnnounced
+        XCTAssertGreaterThan(onePost, 0, "the announcements are not counted")
+        for (isURLBeforeNotification, isFirstURL) in [(false, false), (false, true), (true, false), (true, true)] {
+            let context = "\(isFirstURL ? "first" : "next") URL, \(isURLBeforeNotification ? "before" : "after") its notification"
+            // The tap that starts the dictation, up to its Stop.
+            try await tapTheKeyboardsMic()
+            coordinator.pendingColdStartDictation = nil
+            coordinator.endMicrophonePreparation()
+            coordinator.endColdStartDisplay()
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertTrue(Self.hostShowsItsTabs, context)
+            defaults.set(false, forKey: SharedKeys.coldStartActive)
+            defaults.removeObject(forKey: SharedKeys.lastTranscription)
+            (hostsOpened, Self.textsAnnounced) = ([], 0)
+            let transcriptions = engine.transcriptions
+            await EngineAccessGate.shared.acquire(.voiceNote)
+            coordinator.audioEngine.audioSamples = speech
+            coordinator.audioEngine.isRecording = true
+            coordinator.updateStatus(.recording)
+            coordinator.stopDictation(playsStopSound: false)
+            MainTabView.hasHandledURL = !isFirstURL
+            let dictation = coordinator.dictationGeneration
+
+            do {
+                if isURLBeforeNotification {
+                    KeyboardDictationRequest.markRequested(in: defaults, requestID: UUID().uuidString)
+                    try await openURL(in: notes)
+                    try await notifyStart(newRequest: false)
+                } else {
+                    try await tapTheKeyboardsMic(in: notes)
+                }
+            } catch {
+                EngineAccessGate.shared.release()
+                throw error
+            }
+
+            XCTAssertEqual(coordinator.status, .transcribing, context)
+            XCTAssertEqual(coordinator.dictationGeneration, dictation, context)
+            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is up for a refused start, \(context)")
+            XCTAssertFalse(defaults.bool(forKey: SharedKeys.coldStartActive), context)
+            XCTAssertEqual(hostsOpened, [], context)
+            EngineAccessGate.shared.release()
+            try await wait("it ends, \(context)") { coordinator.status == .ready }
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is still up, \(context)")
+            XCTAssertEqual(clean(defaults.string(forKey: SharedKeys.lastTranscription)), "Bonjour à tous.", context)
+            XCTAssertEqual(engine.transcriptions, transcriptions + 1, context)
+            XCTAssertEqual(Self.textsAnnounced, onePost, "one announcement, \(context)")
+            coordinator.endPolishHandoff(abandonedAs: nil)
+            coordinator.clearHandOffKeys()
+        }
+        try await assertAMicTapStartsADictation("after a keyboard dictation")
     }
 
     // MARK: - A retry while a dictation is on its way to the keyboard

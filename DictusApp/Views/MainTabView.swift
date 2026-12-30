@@ -594,9 +594,10 @@ struct MainTabView: View {
             }
 
             // The same request as in init (#1393). `DictusApp` refuses it too, and takes down an
-            // overlay already up unless it belongs to a dictation under way. Nor does a retry let
-            // a dictation start: the overlay would outlive it, with nothing behind it (#933).
-            guard KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults), !coordinator.isRetryUnderWay else {
+            // overlay already up unless it belongs to a dictation under way. Nor does a retry or
+            // another dictation let this one start: the overlay would outlive it, with nothing
+            // behind it (#933).
+            guard coordinator.acceptsKeyboardRequest() else {
                 Self.hasHandledURL = true
                 return
             }
