@@ -102,6 +102,8 @@ extension DictationCoordinator {
             // lying here, and this failure is exactly the case that cleanup exists for.
             // `handleError` synchronizes the defaults.
             clearHandOffKeys()
+            // Nothing was inserted: without its audio, what the user said would be gone (#933).
+            if let run = dictationRun { keepRecording(of: run) }
             let name = outcome.smartModeFailure.map {
                 SmartMode.localizedDisplayName(identifier: $0.modeIdentifier, fallback: $0.modeDisplayName)
             } ?? String(

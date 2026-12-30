@@ -777,7 +777,7 @@ struct DictusApp: App {
                 hostId: hostId,
                 outcome: "opening via=\(trigger) recState=\(coordinator.status.rawValue) waitedMs=\(waitedMs)"
             ))
-            UIApplication.shared.open(target, options: [:]) { opened in
+            DictationCoordinator.openHostApp(target) { opened in
                 PersistentLog.log(.hostReturn(hostId: hostId, outcome: opened ? "returned" : "open-failed"))
             }
         }
@@ -901,6 +901,14 @@ struct DictusApp: App {
                 return
             case .dictate:
                 break
+            }
+
+            // iOS can deliver the URL long after the tap, or after its ✕ (#1393), or while a retry
+            // runs (#933). Dictus is in front by now and stays there, but nothing starts.
+            if coordinator.refusesDictateURL(intent: keyboardIntent) {
+                coordinator.endColdStartDisplay()
+                Self.hasBeenActive = true
+                return
             }
 
             // Did this dictation take the foreground away from the app the user was
@@ -1038,6 +1046,9 @@ extension Notification.Name {
     static let dictusKeyboardPreparationRequested = Notification.Name(
         "DictusKeyboardPreparationRequested"
     )
+
+    /// Posted when the dictation « Dictée en cours » was shown for will not start (#1393).
+    static let dictusColdStartRefused = Notification.Name("DictusColdStartRefused")
 
     /// Posted by a `ModelManager` whenever a model's preparation state or download
     /// progress changes, so the other instance in this process draws the same thing

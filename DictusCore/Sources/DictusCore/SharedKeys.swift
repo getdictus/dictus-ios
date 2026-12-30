@@ -144,6 +144,9 @@ public enum SharedKeys {
     /// String: the id of the keyboard's latest dictation request, written at the mic tap (#899).
     /// Read and written only through `KeyboardDictationRequest`.
     public static let keyboardRequestID = "dictus.keyboardRequestID"
+    /// Double: when that request was made, in seconds since 1970 (#1393).
+    /// Read and written only through `KeyboardDictationRequest`.
+    public static let keyboardRequestedAt = "dictus.keyboardRequestedAt"
     /// String: the request id the keyboard's last cancel was tapped on (#899). Absent when
     /// unknown. Read and written only through `KeyboardDictationRequest`.
     public static let cancelledRequestID = "dictus.cancelledRequestID"

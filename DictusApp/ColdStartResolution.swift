@@ -29,9 +29,13 @@ extension DictationCoordinator {
         guard preparingMicrophoneFor == parked else { return .none }
         preparingMicrophoneFor = nil
         isRecoveringAudioSession = false
+        // A request that is over is dropped like one the keyboard gave up on (#1393). The
+        // widget's start has no request: the one stored is an older keyboard tap.
+        let isWanted = parked == dictationGeneration
+            && (dictationOrigin != .keyboard || KeyboardDictationRequest.mayTakeUp(in: defaults))
         let resolution = ColdStartResolutionPolicy.resolution(
             isPending: true,
-            storedStatus: parked == dictationGeneration ? storedStatus : nil,
+            storedStatus: isWanted ? storedStatus : nil,
             coordinatorStatus: status)
         if resolution != .retry {
             if let release { release() } else { releaseWarmEngine(reason: "parkedStartDropped") }
@@ -49,9 +53,21 @@ extension DictationCoordinator {
     func runParkedStartOnActivation(release: (() -> Void)? = nil, start: (() -> Void)? = nil) {
         let keyboardStatus = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
         PersistentLog.log(.coldStartRetry(keyboardStatus: keyboardStatus))
-        guard takeParkedStart(
-            storedStatus: DictationStatus(rawValue: keyboardStatus), release: release) == .retry else { return }
-        if let start { start() } else { startDictation(fromURL: true, origin: .keyboard) }
+        let resolution = takeParkedStart(
+            storedStatus: DictationStatus(rawValue: keyboardStatus), release: release)
+        if resolution == .dropped { endColdStartDisplay() }
+        guard resolution == .retry else { return }
+        if let start { start() } else { startDictation(fromURL: true, origin: dictationOrigin) }
+    }
+
+    /// The dictation « Dictée en cours » was shown for will not start (#1393): take the screen
+    /// and its flag down, unless they now belong to a dictation that is under way.
+    func endColdStartDisplay() {
+        guard !DictationSessionLivenessPolicy.isActive(status),
+              preparingMicrophoneFor != dictationGeneration else { return }
+        defaults.set(false, forKey: SharedKeys.coldStartActive)
+        defaults.synchronize()
+        NotificationCenter.default.post(name: .dictusColdStartRefused, object: nil)
     }
 
     /// Give a parked cold start its last chance, at the moment the app leaves the
@@ -140,7 +156,7 @@ extension DictationCoordinator {
             // and that task releases it: `engine-started` once the engine is capturing
             // and `UIBackgroundModes: audio` takes over, or `failure-reported` once the
             // keyboard has been told. Its `defer` catches every other exit.
-            startDictation(fromURL: true, allowInactiveStart: true, origin: .keyboard)
+            startDictation(fromURL: true, allowInactiveStart: true, origin: dictationOrigin)
 
             // Except when there is no task at all. `startDictation` can also fail
             // synchronously and return before creating one -- "no model downloaded" is

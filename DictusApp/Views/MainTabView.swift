@@ -47,7 +47,9 @@ struct MainTabView: View {
     /// Resets naturally when iOS terminates the process (true cold start).
     /// WHY static on MainTabView (not DictusApp): onOpenURL fires inner-to-outer in SwiftUI,
     /// so MainTabView's handler fires BEFORE DictusApp's. We need the detection here.
-    private static var hasHandledURL = false
+    /// Not private: a hosted test sets it, since the first URL and the next ones raise the
+    /// overlay by two different conditions.
+    static var hasHandledURL = false
 
     /// Tracks whether the app was opened from the keyboard for cold start dictation.
     @State private var isColdStartMode: Bool
@@ -136,7 +138,10 @@ struct MainTabView: View {
         // #827: a launch from the keyboard before onboarding is done raises neither
         // screen; onboarding is what the user must see.
         let onboarded = KeyboardOnboardingGate.isOnboardingCompleted()
-        _isColdStartMode = State(initialValue: onboarded && launchIntent == .record)
+        // Nor does a launch whose mic request is over (#1393): `DictusApp` refuses that URL, and
+        // « Dictée en cours » would be said of a dictation that never starts.
+        let startsDictation = launchIntent == .record && KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults)
+        _isColdStartMode = State(initialValue: onboarded && startsDictation)
         _preparation = State(
             initialValue: onboarded && launchIntent == .prepare
                 ? PreparationPresentation(
@@ -588,6 +593,14 @@ struct MainTabView: View {
                 return
             }
 
+            // The same request as in init (#1393). `DictusApp` refuses it too, and takes down an
+            // overlay already up unless it belongs to a dictation under way. Nor does a retry let
+            // a dictation start: the overlay would outlive it, with nothing behind it (#933).
+            guard KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults), !coordinator.isRetryUnderWay else {
+                Self.hasHandledURL = true
+                return
+            }
+
             if !Self.hasHandledURL {
                 // True cold start: process was just launched by keyboard URL.
                 isColdStartMode = true
@@ -608,6 +621,9 @@ struct MainTabView: View {
                 return
             }
             presentPreparation(context: .keyboardColdStart)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dictusColdStartRefused)) { _ in
+            isColdStartMode = false
         }
         .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
             recordPreparationOutcome(note)
