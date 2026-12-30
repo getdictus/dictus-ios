@@ -308,6 +308,8 @@
 		TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */; };
 		TF9000001409 /* KeyboardPreparationLoadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001409 /* KeyboardPreparationLoadTests.swift */; };
 		TF9000001421 /* FailedWarmInferenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001421 /* FailedWarmInferenceTests.swift */; };
+		TF9000001403 /* ScreenWaitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001403 /* ScreenWaitTests.swift */; };
+		TF9000001402 /* ScreenWait.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001402 /* ScreenWait.swift */; };
 		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000009331 /* FailedRecordingRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100009331 /* FailedRecordingRetryTests.swift */; };
@@ -758,6 +760,8 @@
 		TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteLinkBehindOverlayTests.swift; sourceTree = "<group>"; };
 		TF9100001409 /* KeyboardPreparationLoadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreparationLoadTests.swift; sourceTree = "<group>"; };
 		TF9100001421 /* FailedWarmInferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailedWarmInferenceTests.swift; sourceTree = "<group>"; };
+		TF9100001403 /* ScreenWaitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenWaitTests.swift; sourceTree = "<group>"; };
+		TF9100001402 /* ScreenWait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenWait.swift; sourceTree = "<group>"; };
 		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100009331 /* FailedRecordingRetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailedRecordingRetryTests.swift; sourceTree = "<group>"; };
@@ -1408,6 +1412,8 @@
 				TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */,
 				TF9100001409 /* KeyboardPreparationLoadTests.swift */,
 				TF9100001421 /* FailedWarmInferenceTests.swift */,
+				TF9100001403 /* ScreenWaitTests.swift */,
+				TF9100001402 /* ScreenWait.swift */,
 				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100009331 /* FailedRecordingRetryTests.swift */,
@@ -2096,6 +2102,8 @@
 				TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */,
 				TF9000001409 /* KeyboardPreparationLoadTests.swift in Sources */,
 				TF9000001421 /* FailedWarmInferenceTests.swift in Sources */,
+				TF9000001403 /* ScreenWaitTests.swift in Sources */,
+				TF9000001402 /* ScreenWait.swift in Sources */,
 				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000009331 /* FailedRecordingRetryTests.swift in Sources */,

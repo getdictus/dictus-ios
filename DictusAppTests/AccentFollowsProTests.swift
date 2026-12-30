@@ -24,6 +24,7 @@ final class AccentFollowsProTests: XCTestCase {
     ]
     private var stored: [String: Any] = [:]
     private var window: UIWindow?
+    private lazy var wait = ScreenWait()
 
     override func setUp() async throws {
         let defaults = AppGroup.defaults
@@ -37,6 +38,8 @@ final class AccentFollowsProTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        // A red test must not leave the host app behind the preparation screen either.
+        endPreparation()
         window?.isHidden = true
         window = nil
         for key in Self.keys { AppGroup.defaults.set(stored[key], forKey: key) }
@@ -58,23 +61,23 @@ final class AccentFollowsProTests: XCTestCase {
         let proStatus = ProStatusManager()
         XCTAssertEqual(proStatus.isProActive, before)
         let root = try showMainTabView(proStatus: proStatus)
-        try await waitUntil("the tabs are on screen") { Self.showsTabs(root) }
+        try await wait.until("the tabs are on screen") { Self.showsTabs(root) }
 
         // What the keyboard's `intent=prepare` URL posts.
         NotificationCenter.default.post(name: .dictusKeyboardPreparationRequested, object: nil)
-        try await waitUntil("the preparation screen replaces the tabs") { !Self.showsTabs(root) }
+        try await wait.until("the preparation screen replaces the tabs") { !Self.showsTabs(root) }
 
         // What the entitlement scan calls when it ends.
         proStatus.setProActive(after)
 
         let expected = after ? Self.proColour : AccentChoice.shippedBlue
-        try await waitUntil("the accent follows Pro \(before) -> \(after) behind the preparation screen") {
+        try await wait.until("the accent follows Pro \(before) -> \(after) behind the preparation screen") {
             AccentTheme.shared.choice == expected
         }
         XCTAssertFalse(Self.showsTabs(root), "the preparation screen must still be up")
 
         endPreparation()
-        try await waitUntil("the tabs come back") { Self.showsTabs(root) }
+        try await wait.until("the tabs come back") { Self.showsTabs(root) }
         XCTAssertEqual(AccentTheme.shared.choice, expected)
     }
 
@@ -109,25 +112,4 @@ final class AccentFollowsProTests: XCTestCase {
     private static func showsTabs(_ controller: UIViewController) -> Bool {
         controller is UITabBarController || controller.children.contains(where: showsTabs)
     }
-
-    /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks.
-    ///
-    /// WHY looks and not a deadline (#1402): on a loaded host the main thread can stall for
-    /// seconds in one block, and a deadline then ends the wait before SwiftUI had a turn to
-    /// put the tabs back. On an idle Mac the ceiling is the same 10 s.
-    private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-        var looksLeft = 200
-        while !condition() {
-            guard looksLeft > 0 else {
-                XCTFail("timed out: \(what)")
-                // A red test must not leave the host app behind the screen either.
-                endPreparation()
-                throw TimedOut()
-            }
-            looksLeft -= 1
-            try await Task.sleep(for: .milliseconds(50))
-        }
-    }
-
-    private struct TimedOut: Error {}
 }
