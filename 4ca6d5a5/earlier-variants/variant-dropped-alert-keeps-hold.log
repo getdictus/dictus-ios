@@ -1,5 +1,0 @@
-DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:1425: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedAlertLeavesNoWindowOpen] : failed: caught error: "timed out waiting: the new batch's ring is sent"
-DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:1425: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertDoesNotLeaveItsLayoutOnTheReplacement] : failed: caught error: "timed out waiting: the earlier writes are sent"
-	 Executed 2 tests, with 2 failures (2 unexpected) in 38.461 (38.463) seconds
-	 Executed 2 tests, with 2 failures (2 unexpected) in 38.461 (38.464) seconds
-** TEST EXECUTE FAILED **

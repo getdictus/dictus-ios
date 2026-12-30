@@ -1,0 +1,5 @@
+# -            guard hold == self.voiceNoteAlertHoldGeneration else { return }
+# +            _ = hold
+HandoffIslandHoldLiveActivityTests.swift:516: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAReplacedAlertLeavesTheWindowToTheNewerOne] : XCTAssertGreaterThanOrEqual failed: ("-0.0003629922866821289") is less than ("3.75") - the update went out right behind the second alert
+HandoffIslandHoldLiveActivityTests.swift:519: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAReplacedAlertLeavesTheWindowToTheNewerOne] : XCTAssertEqual failed: ("["content", "alert", "alert", "content", "held"]") is not equal to ("["content", "alert", "alert", "held", "content"]") - a window stayed open
+	 Executed 1 test, with 2 failures (0 unexpected) in 8.790 (8.793) seconds

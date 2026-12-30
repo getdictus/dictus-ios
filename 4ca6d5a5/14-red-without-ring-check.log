@@ -1,0 +1,7 @@
+# -                  !isVoiceNoteAlert || (batch == self.voiceNoteBatchGeneration && !self.handoffHold.defersVoiceNoteAlerts
+# -                                        && (self.voiceNoteContent?.readyCount ?? 0) > 0) else {
+# +                  !isVoiceNoteAlert || (batch == self.voiceNoteBatchGeneration && !self.handoffHold.defersVoiceNoteAlerts) else {
+HandoffIslandHoldLiveActivityTests.swift:580: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedAlertDoesNotBringBackARingThatRanOut] : XCTAssertFalse failed - the alert brought back the ring that ran out
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.330 (4.332) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.330 (4.333) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.330 (4.334) seconds

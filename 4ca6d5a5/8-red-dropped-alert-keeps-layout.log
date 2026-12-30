@@ -1,0 +1,6 @@
+# -            guard hold == self.voiceNoteAlertHoldGeneration else { return }
+# +            guard sent, hold == self.voiceNoteAlertHoldGeneration else { return }
+HandoffIslandHoldLiveActivityTests.swift:1443: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertDoesNotLeaveItsLayoutOnTheReplacement] : failed - timed out: the alert's layout goes (121 looks in 6,3 s, 6,5 s since the test's first wait)
+ScreenWait.swift:49: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertDoesNotLeaveItsLayoutOnTheReplacement] : failed: caught error: "TimedOut()"
+	 Executed 1 test, with 2 failures (1 unexpected) in 6.561 (6.563) seconds
+	 Executed 1 test, with 2 failures (1 unexpected) in 6.561 (6.564) seconds

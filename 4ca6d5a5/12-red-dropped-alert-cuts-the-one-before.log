@@ -1,0 +1,5 @@
+# -            self.voiceNoteAlertHoldUntil = self.voiceNoteAlertShownUntil
+# +            self.voiceNoteAlertHoldUntil = sent ? self.voiceNoteAlertShownUntil : nil
+HandoffIslandHoldLiveActivityTests.swift:539: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedAlertDoesNotCutTheOneBeforeItShort] : XCTAssertGreaterThanOrEqual failed: ("0.007299900054931641") is less than ("3.75") - the first alert was cut short
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.235) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.236) seconds

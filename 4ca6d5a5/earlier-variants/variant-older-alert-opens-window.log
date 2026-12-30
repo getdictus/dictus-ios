@@ -1,3 +1,0 @@
-DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:515: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAReplacedAlertLeavesTheWindowToTheNewerOne] : XCTAssertGreaterThanOrEqual failed: ("-0.00044095516204833984") is less than ("3.75") - the update went out right behind the second alert
-DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:518: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAReplacedAlertLeavesTheWindowToTheNewerOne] : XCTAssertEqual failed: ("["content", "alert", "alert", "content", "held"]") is not equal to ("["content", "alert", "alert", "held", "content"]") - a window stayed open
-** TEST EXECUTE FAILED **
