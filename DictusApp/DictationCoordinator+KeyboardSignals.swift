@@ -93,8 +93,7 @@ extension DictationCoordinator {
     /// if Dictus was dead by then, it stays raised through the next dictation or retry (#933).
     private var isLiveDictationCalledOff: Bool {
         guard defaults.bool(forKey: SharedKeys.cancelRequested), let live = liveKeyboardRequestID else { return false }
-        guard let cancelled = KeyboardDictationRequest.cancelledRequestID(in: defaults) else { return status == .recording }
-        return cancelled == live
+        return KeyboardDictationRequest.cancelledRequestID(in: defaults) == live
     }
 
     /// Remember the keyboard's latest request id for the session `startDictation` just began.
@@ -108,13 +107,7 @@ extension DictationCoordinator {
     /// The keyboard's cancel notification, as the Darwin observer runs it. Internal so a hosted
     /// test drives the same path (#899).
     func handleKeyboardCancel() {
-        let live = liveKeyboardRequestID
         guard mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
-        // The keyboard giving up on a recording names no request: it is the live one. Named, it can
-        // end neither the wait nor the dictation of a newer tap (#933).
-        if let live, KeyboardDictationRequest.cancelledRequestID(in: defaults) == nil {
-            defaults.set(live, forKey: SharedKeys.cancelledRequestID)
-        }
         // One write, so the keyboard never reads an `idle` meant for the earlier request.
         cancelDictation(sharedStatus: sharedStatusAfterKeyboardCancel())
     }
