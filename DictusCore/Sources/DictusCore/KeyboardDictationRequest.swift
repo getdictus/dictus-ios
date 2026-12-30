@@ -52,12 +52,11 @@ public enum KeyboardDictationRequest {
     }
 
     /// Raise the cancel flag when the keyboard gives up on a recording it believes dead
-    /// (`KeyboardState.reconcileAbandonedDictation`). Aimed at whatever the app still records, so
-    /// it names no request, and the app honours it exactly as before #899.
+    /// (`KeyboardState.reconcileAbandonedDictation`). It names the current request, as ✕ does:
+    /// without a name, it ended the tap made after it too (#1457). When the recording was started
+    /// in DictusApp, that request is an older one: see `KeyboardSignalPolicy.decide`.
     public static func markGivenUp(in defaults: UserDefaults) {
-        defaults.removeObject(forKey: SharedKeys.cancelledRequestID)
-        defaults.set(true, forKey: SharedKeys.cancelRequested)
-        defaults.synchronize()
+        markCancelled(in: defaults)
     }
 
     /// Whether the latest request may still start a dictation (#1393): not the one ✕ was tapped
