@@ -67,15 +67,17 @@ public struct DictationTranscript: Equatable, Sendable {
                                    vocabularyRanges: converted.protected)
     }
 
-    /// The same dictation without its hesitation sounds (`HesitationSounds`, #1376), run after
-    /// `withSpokenNumbers`. `engineRaw` stays what the engine returned, and a word the
+    /// The same dictation without its hesitations: the sounds (`HesitationSounds`, #1376), then
+    /// the repeats (`HesitationRepeats`, #1378), so « un petit euh un petit » is a repeat too.
+    /// Run after `withSpokenNumbers`. `engineRaw` stays what the engine returned, and a word the
     /// vocabulary wrote stays too. `text` is empty when nothing but sounds was dictated.
     /// Called last: the result no longer says where the vocabulary's words are.
     ///
     /// - Parameter languageCode: the dictation's language; any language other than French
     ///   or English leaves the transcript as it is.
     public func withoutHesitations(languageCode: String?) -> DictationTranscript {
-        let cleaned = HesitationSounds.removed(from: text, languageCode: languageCode, protecting: vocabularyRanges)
+        let sounds = HesitationSounds.outcome(text, languageCode: languageCode, protecting: vocabularyRanges)
+        let cleaned = HesitationRepeats.collapsed(sounds.text, languageCode: languageCode, protecting: sounds.protected)
         guard cleaned != text else { return self }
         return DictationTranscript(engine: engineRaw ?? text, corrected: cleaned)
     }

@@ -39,7 +39,13 @@ public enum HesitationSounds {
     /// - Parameter protecting: UTF-8 ranges of `text` to leave as written, in ascending order:
     ///   what the custom vocabulary wrote.
     public static func removed(from text: String, languageCode: String?, protecting: [Range<Int>] = []) -> String {
-        guard let language = SpokenNumbers.Language(code: languageCode) else { return text }
+        outcome(text, languageCode: languageCode, protecting: protecting).text
+    }
+
+    /// The cleaned text, and where the ranges of `protecting` are in it, for `HesitationRepeats`.
+    static func outcome(_ text: String, languageCode: String?,
+                        protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
+        guard let language = SpokenNumbers.Language(code: languageCode) else { return (text, protecting) }
         let pattern = "^(?:" + (language == .french ? frenchSounds : englishSounds).joined(separator: "|") + ")$"
         let sentence = SpokenNumberSentence(text, protecting: protecting, keepsSpansWhole: true)
         let words = sentence.words
@@ -54,9 +60,10 @@ public enum HesitationSounds {
                 && !isQuoted(before: gaps[index], after: gaps[index + 1])
                 && (!shortForms.contains(word.lowercased()) || isPause(at: index, words: words, gaps: gaps))
         }
-        guard isSound.contains(true) else { return text }
+        guard isSound.contains(true) else { return (text, protecting) }
 
         var output = ""
+        var protected: [Range<Int>] = []
         var gap = gaps[0]
         var capitalizesNext = false
         for index in words.indices {
@@ -74,15 +81,20 @@ public enum HesitationSounds {
                 let takesCapital = capitalizesNext && word == word.lowercased() && !words[index].isProtected
                     && isPlainWord(word, before: gap, after: after, isLast: index == words.count - 1)
                 output += gap + (takesCapital ? word.prefix(1).uppercased() + word.dropFirst() : word)
+                if words[index].isProtected {
+                    protected.append(output.utf8.count - word.utf8.count..<output.utf8.count)
+                }
                 capitalizesNext = false
                 gap = after
             }
         }
         // Nothing but sounds and punctuation is silence; an emoji beside them is not.
-        if output.isEmpty, !gap.contains(where: { !isSeparator($0) && !quotes.contains($0) }) { return "" }
-        guard isSound.last == true else { return output + gap }
+        if output.isEmpty, !gap.contains(where: { !isSeparator($0) && !quotes.contains($0) }) { return ("", []) }
+        guard isSound.last == true else { return (output + gap, protected) }
         // A sound that ended the text leaves its full stop or its quote, never a comma or a space.
-        return (output + gap).replacingOccurrences(of: #"[ \t\u00A0\u202F,\-‐‑–—]+$"#, with: "", options: .regularExpression)
+        let ended = (output + gap)
+            .replacingOccurrences(of: #"[ \t\u00A0\u202F,\-‐‑–—]+$"#, with: "", options: .regularExpression)
+        return (ended, protected)
     }
 
     // MARK: - Is it a sound?
