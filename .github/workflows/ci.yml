@@ -516,3 +516,20 @@ jobs:
           path: ${{ runner.temp }}/app-tests.log
           retention-days: 7
           if-no-files-found: ignore
+
+      # The result bundle names each test, its failure messages and its activities, which
+      # the filtered log does not (#1402). Only when the test step itself failed: a passing,
+      # skipped (REUSED, or an earlier App Tests step failed) or cancelled one uploads
+      # nothing. The job is already red here, and this step cannot turn it green.
+      #
+      # The .xcresult is a folder, and the archive holds what is inside it, not the folder.
+      # The artifact therefore carries the bundle's name; give it back when downloading:
+      #   gh run download RUN_ID -n AppTests.xcresult -D AppTests.xcresult
+      - name: "App Tests: Upload result bundle on failure"
+        if: ${{ !cancelled() && steps.app-test.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppTests.xcresult
+          path: ${{ runner.temp }}/AppTests.xcresult
+          retention-days: 7
+          if-no-files-found: warn
