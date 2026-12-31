@@ -424,6 +424,24 @@
     "%lld days" : {
       "comment" : "Dictation stats screen (#728): a streak length, in days.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -437,6 +455,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
                 }
               }
             }
@@ -542,6 +578,24 @@
     "%lld dictations too short to classify" : {
       "comment" : "Dictation stats screen (#728): dictations left out of the languages because their text is too short or too ambiguous to tell the language.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Diktat zu kurz für eine Zuordnung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Diktate zu kurz für eine Zuordnung"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -555,6 +609,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld dictations too short to classify"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dictado demasiado corto para clasificarlo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dictados demasiado cortos para clasificarlos"
                 }
               }
             }
@@ -967,6 +1039,18 @@
     "%lld words per minute" : {
       "comment" : "Dictation stats screen (#728): the speaking pace value.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Wörter pro Minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld palabras por minuto"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1227,6 +1311,18 @@
     "A day counts when you dictate at least one word. Today does not break your streak until it is over." : {
       "comment" : "Dictation stats screen (#728): the streak rule.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tag zählt, sobald du mindestens ein Wort diktierst. Der heutige Tag unterbricht deine Serie erst, wenn er vorbei ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día cuenta cuando dictas al menos una palabra. El día de hoy no rompe tu racha hasta que termina."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1900,6 +1996,18 @@
     "Computed on this %@ from your dictations. Nothing leaves it." : {
       "comment" : "Dictation stats screen (#728): the privacy line. The argument is « iPhone » or « iPad ».",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem %@ aus deinen Diktaten berechnet. Nichts verlässt das Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado en este %@ a partir de tus dictados. Nada sale de él."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1911,6 +2019,18 @@
     "Current streak" : {
       "comment" : "Dictation stats screen (#728): consecutive days with a dictation, ending today.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Serie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha actual"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1968,6 +2088,18 @@
     "Days with a dictation" : {
       "comment" : "Dictation stats screen (#728): number of days with at least one word.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Diktat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días con dictados"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2301,6 +2433,18 @@
     "Languages" : {
       "comment" : "Dictation stats screen (#728): section header.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idiomas"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2404,6 +2548,18 @@
     "Longest streak" : {
       "comment" : "Dictation stats screen (#728): the longest run of consecutive days with a dictation.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Serie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha más larga"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2782,6 +2938,18 @@
     "Share of the words in your History, by the language detected in the text of each dictation." : {
       "comment" : "Dictation stats screen (#728): where the languages come from. Detected on the device from the text, not taken from the language setting.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteil der Wörter in deinem Verlauf, nach der im Text jedes Diktats erkannten Sprache."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proporción de las palabras de tu historial, según el idioma detectado en el texto de cada dictado."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2793,6 +2961,18 @@
     "Since you started" : {
       "comment" : "Dictation stats screen (#728): totals since the first counted dictation.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit dem Beginn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde el principio"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2833,6 +3013,18 @@
     "Speaking pace" : {
       "comment" : "Dictation stats screen (#728): words per minute of speech.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprechtempo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo al hablar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2867,6 +3059,18 @@
     "Streak" : {
       "comment" : "Dictation stats screen (#728): section header.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7615,6 +7819,18 @@
     "Time saved" : {
       "comment" : "Dictation stats screen (#728): every day added up, an estimate.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesparte Zeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo ahorrado"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7626,6 +7842,18 @@
     "Time saved is an estimate: typing your words at 52 words per minute, the speed measured on an iPhone keyboard (Ruan et al., 2017), minus the time you spent saying them." : {
       "comment" : "Dictation stats screen (#728): how the time saved is computed.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesparte Zeit ist eine Schätzung: die Zeit, um deine Wörter mit 52 Wörtern pro Minute zu tippen, der auf einer iPhone-Tastatur gemessenen Geschwindigkeit (Ruan et al., 2017), abzüglich der Zeit, in der du sie gesprochen hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tiempo ahorrado es una estimación: lo que tardarías en teclear tus palabras a 52 palabras por minuto, la velocidad medida en un teclado de iPhone (Ruan et al., 2017), menos el tiempo que tardaste en decirlas."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9185,6 +9413,18 @@
     "Words dictated divided by the minutes of audio they came from." : {
       "comment" : "Dictation stats screen (#728): how the speaking pace is computed.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktierte Wörter geteilt durch die Minuten der zugehörigen Aufnahmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras dictadas divididas entre los minutos de audio de los que proceden."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10529,6 +10769,18 @@
     "Your stats" : {
       "comment" : "Dictation stats screen (#728): the title.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Statistiken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus estadísticas"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
