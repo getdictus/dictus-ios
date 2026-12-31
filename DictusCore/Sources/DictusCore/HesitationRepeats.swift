@@ -108,11 +108,15 @@ public enum HesitationRepeats {
         let earlier = kept.dropLast(2 * size).suffix(2).map { $0.spoken ?? "" }
         let before = kept.dropLast(2 * size).last
 
-        // A word cut short: « para- para- parachutiste ».
-        if size == 1, words[0].hasSuffix("-") { return true }
+        // The copies before this one were kept: so is this one. « On chante la la la la pour rire ».
+        if (1...size).contains(where: { isCopy(kept.dropLast(), size: $0) }) { return false }
         // Before a mark or the end, nothing was left unfinished: « ta ta ta, pas si vite », "oh my my", « le le » in quotes.
         guard let next = follower(of: words, last: second[size - 1], upcoming: upcoming) else { return false }
-        if isName(first, second, before: before) || hasNumber(words, earlier: earlier, before: before, next: next, language: language) {
+        // A word cut short: « para- para- parachutiste ».
+        if size == 1, words[0].hasSuffix("-") { return true }
+        if isName(first, second, before: before) { return false }
+        // The word right after may be a third copy: « et un et un et un gâteau » counts.
+        if [next, upcoming.first ?? next].contains(where: { hasNumber(words, earlier: earlier, before: before, next: $0, language: language) }) {
             return false
         }
         // "on and on and on", "you and I | you and I know": a chain or a pair, not a restart.
@@ -127,14 +131,14 @@ public enum HesitationRepeats {
         return isUnfinishedFrench(words, before: before, next: next)
     }
 
-    /// The word after the repeat, and after its third and fourth copies: "la la la la". Nil when a
-    /// mark, a line break or the end comes first.
+    /// The word after the repeat, and after its third and fourth copies: "la la la la", "de la de la
+    /// de la". Nil when a mark, a line break or the end comes first.
     private static func follower(of words: [String], last: Piece, upcoming: ArraySlice<Piece>) -> Piece? {
         var last = last
-        for piece in upcoming {
+        for (offset, piece) in upcoming.enumerated() {
             guard last.marks.isEmpty, piece.word.contains(where: { $0.isLetter || $0.isNumber }),
                   !piece.gap.contains(where: \.isNewline) else { return nil }
-            guard words == [piece.spoken] else { return piece }
+            guard words[offset % words.count] == piece.spoken else { return piece }
             last = piece
         }
         return nil

@@ -214,6 +214,53 @@ final class HesitationRepeatsTests: XCTestCase {
         assertStays(["Là où il est il est bien.", "Tout ce que j'ai j'ai dû le payer.", "Tu peux tu peux pas."], "fr")
     }
 
+    // MARK: - Three copies and more
+
+    /// Four or five copies follow the same rule as two: what stays, stays whole.
+    func testALongRunOfOneWord() {
+        for count in 2...5 {
+            func run(_ word: String) -> String { Array(repeating: word, count: count).joined(separator: " ") }
+            assertStays([
+                "On chante \(run("la")) pour rire.", "On chante \(run("la")).", "On chante \(run("la"))", "Oh \(run("la")) quelle chaleur.",
+                "Ce gâteau est \(run("très")) sucré.", "Il est tard, \(run("très")).", "Il cherche \(run("le"))."
+            ], "fr")
+            assertStays([
+                "\(run("My")).", "Oh \(run("my")).", "Oh \(run("my")) what a hat.", "My \(run("my")) how tall you are.",
+                "This cake is \(run("very")) sweet.", "He wants \(run("the"))."
+            ], "en")
+            assertFrench("\(run("le")) chat", "le chat")
+            assertFrench("Il ouvre \(run("la")) fenêtre.", "Il ouvre la fenêtre.")
+            assertEnglish("I lost \(run("my")) hat.", "I lost my hat.")
+        }
+    }
+
+    /// Groups said three times or more, before a word and at the end.
+    func testALongRunOfAGroup() {
+        for count in 3...5 {
+            func run(_ group: String) -> String { Array(repeating: group, count: count).joined(separator: " ") }
+            assertStays([
+                "\(run("de la")).", "\(run("de la"))", "Il répète \(run("de la")), puis il part.", "Il répète \(run("de la"))\nPuis il part.",
+                "Il répète \(run("je viens de")).", "Il répète \(run("je viens de"))",
+                "Franchement \(run("tu peux")) pas.", "Là où \(run("il est")) bien.", "Il compte \(run("et un")) gâteau."
+            ], "fr")
+            assertStays([
+                "He repeats \(run("of the")).", "He repeats \(run("of the"))", "He repeats \(run("is in the")).", "He repeats \(run("is in the"))"
+            ], "en")
+            assertFrench("Le toit \(run("de la")) maison.", "Le toit de la maison.")
+            assertFrench("Là \(run("je viens de")) peindre.", "Là je viens de peindre.")
+            assertEnglish("The roof \(run("of the")) barn.", "The roof of the barn.")
+            assertEnglish("The key \(run("is in the")) drawer.", "The key is in the drawer.")
+        }
+    }
+
+    /// A word cut short needs a word after it too.
+    func testAWordCutShortAtTheEndStays() {
+        assertStays(["para- para-", "Une para- para-.", "Une para- para- para-", "Une para- para-, je crois."], "fr")
+        assertStays(["An um- um-"], "en")
+        assertFrench("Une para- para- para- parachutiste.", "Une para- parachutiste.")
+        assertEnglish("An umb- umb- umbrella.", "An umb- umbrella.")
+    }
+
     // MARK: - What it never crosses
 
     func testNoMarkIsCrossed() {
