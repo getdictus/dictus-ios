@@ -1999,7 +1999,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem %@ aus deinen Diktaten berechnet. Nichts verlässt es."
+            "value" : "Auf diesem %@ aus deinen Diktaten berechnet. Nichts verlässt das Gerät."
           }
         },
         "es" : {
@@ -2091,13 +2091,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tage mit einem Diktat"
+            "value" : "Tage mit Diktat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Días con un dictado"
+            "value" : "Días con dictados"
           }
         },
         "fr" : {
