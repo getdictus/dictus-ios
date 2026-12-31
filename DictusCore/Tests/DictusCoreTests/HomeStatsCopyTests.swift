@@ -1,22 +1,26 @@
 // DictusCore/Tests/DictusCoreTests/HomeStatsCopyTests.swift
-// Home's stats card and its share image speak the app's four languages (#1440).
+// Home's stats card, its share image and the detailed stats screen speak the app's four languages
+// (#1440, #1461).
 
 import XCTest
 
 /// The card shipped with English and French only, so a German Home read « Last 7 days ».
-/// The keys are read from the two views, not listed here: a text added to either without
-/// its translations fails too.
+/// The detailed screen had the same gap (#1461). The keys are read from the three views, not
+/// listed here: a text added to one of them without its translations fails too.
 final class HomeStatsCopyTests: XCTestCase {
 
     private static let views = [
-        "DictusApp/Views/HomeStatsCard.swift", "DictusApp/Views/DictationStatsShareImage.swift"
+        "DictusApp/Views/HomeStatsCard.swift", "DictusApp/Views/DictationStatsShareImage.swift",
+        "DictusApp/Views/DictationStatsView.swift"
     ]
     private static let languages = ["fr", "de", "es"]
 
-    func testEveryTextOfTheCardAndItsImageIsTranslated() throws {
+    func testEveryTextOfTheStatsIsTranslated() throws {
         let keys = try localizedKeys()
-        // The reader itself: one plain text, one with a number, one with a String.
-        for known in ["Last 7 days", "about %lld min saved", "%@ words dictated"] {
+        // The reader itself: one plain text, one with a number, one with a String, then the
+        // same three from the detailed screen.
+        for known in ["Last 7 days", "about %lld min saved", "%@ words dictated", "Your stats",
+                      "%lld words per minute", "Computed on this %@ from your dictations. Nothing leaves it."] {
             XCTAssertTrue(keys.contains(known), "no longer read from the source: \(known)")
         }
         let strings = try catalogue()
@@ -39,6 +43,17 @@ final class HomeStatsCopyTests: XCTestCase {
         for key in ["about %lld min saved", "about %lld h saved"] {
             let localizations = try XCTUnwrap(strings[key]?["localizations"] as? [String: Any])
             for language in ["fr", "es"] {
+                XCTAssertEqual(Set(Self.values(localizations[language])).count, 2, "\(language): \(key)")
+            }
+        }
+    }
+
+    /// « 1 Tag », « 1 dictado demasiado corto »: one day and one dictation, on the detailed screen.
+    func testOneDayAndOneDictationAreSingular() throws {
+        let strings = try catalogue()
+        for key in ["%lld days", "%lld dictations too short to classify"] {
+            let localizations = try XCTUnwrap(strings[key]?["localizations"] as? [String: Any])
+            for language in Self.languages {
                 XCTAssertEqual(Set(Self.values(localizations[language])).count, 2, "\(language): \(key)")
             }
         }
