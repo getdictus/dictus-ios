@@ -70,9 +70,48 @@ struct SpokenNumberRules {
         return end
     }
 
+    /// The cardinals of the run starting at `start`, without the one that begins an ordinal.
     private func pieces(from start: Int) -> [SpokenNumberPiece] {
+        let pieces = allPieces(from: start)
+        guard let last = pieces.last, beginsOrdinal(last) else { return pieces }
+        return Array(pieces.dropLast())
+    }
+
+    private func allPieces(from start: Int) -> [SpokenNumberPiece] {
         guard start < words.count, lexicon.isNumberWord(words[start].key) else { return [] }
         return parser.pieces(in: start..<spanEnd(from: start))
+    }
+
+    /// Whether `piece` begins a compound ordinal, which stays in words (#1466): "twenty-first",
+    /// « vingt et unième », « deux cent cinquantième », "one hundred and first". Not « vingt
+    /// premiers », nor "fifteen first prizes", nor "twenty second" with a space, a duration.
+    private func beginsOrdinal(_ piece: SpokenNumberPiece) -> Bool {
+        let end = piece.range.upperBound
+        let last = words[end - 1].key
+        let isTens = lexicon.tens[last] != nil
+        let isRound = lexicon.hundreds.contains(last) || lexicon.scales[last] != nil
+        let hasJoiner = end < words.count && words[end].key == lexicon.joiner && sentence.joinsNumber(end)
+        let index = hasJoiner ? end + 1 : end
+        guard index < words.count, sentence.joinsNumber(index) else { return false }
+        let isHyphenated = words[index].gapBefore == "-"
+        var word = words[index].key
+        // « les vingt-cinquièmes rencontres », but « vingt centièmes » is a fraction.
+        if isFrench, isHyphenated, word.hasSuffix("s") { word.removeLast() }
+        guard let ordinal = lexicon.ordinals[word] else { return false }
+        // "twenty first-class tickets": the ordinal belongs to the word a hyphen ties it to.
+        if !isHyphenated, index + 1 < words.count, words[index + 1].gapBefore == "-" { return false }
+        if hasJoiner {
+            guard isFrench else { return isRound }
+            return (isTens && ordinal == 1) || (last == "soixante" && ordinal == 11)
+        }
+        if word == "second", !isHyphenated { return false }
+        if isRound || ordinal >= 100 { return true }
+        if isTens {
+            // After 60 and 80 French goes on to 19: « soixante-dixième », « quatre-vingt-onzième ».
+            return ordinal <= 9 || (isFrench && [60, 80].contains(piece.value % 100) && ordinal <= 16)
+        }
+        // « soixante-dix-septième ».
+        return isFrench && last == "dix" && (7...9).contains(ordinal)
     }
 
     /// The digit run right before or right after a word, with only spaces, one hyphen or
@@ -106,7 +145,7 @@ struct SpokenNumberRules {
         }
         // "cent vingt" ends in 20, but "quatre-vingt" ends in 80.
         guard let tens = lexicon.tens[words[end - 1].key], last.value % 100 == tens else { return false }
-        return ((20...60).contains(tens) && value == 1) || (tens == 60 && value == 11)
+        return value == 1 || (tens == 60 && value == 11)
     }
 
     /// Where a kept span ends once what belongs to it is taken too: its decimal part
@@ -133,7 +172,13 @@ struct SpokenNumberRules {
             return Rewrite(end: end, text: sentence.original(start..<end))
         }
         let pieces = pieces(from: start)
-        guard let last = pieces.last else { return nil }
+        guard let last = pieces.last else {
+            // The number that begins an ordinal is kept whole: read again from its second word,
+            // « quatre-vingt-dixième » would become « quatre-20-dixième ».
+            return allPieces(from: start).first.map {
+                Rewrite(end: $0.range.upperBound, text: sentence.original($0.range))
+            }
+        }
         // In "5 pour cent", "cent" belongs to the digit's percent phrase. In
         // "5 pour cent vingt", the cardinal extends past that phrase and still means 120.
         if isFrench, digits(at: start - 2, gapBefore: start - 1) != nil,
@@ -358,6 +403,13 @@ struct SpokenNumberRules {
         return String(characters[0..<3]) + " " + String(characters[3..<6]) + " " + String(characters[6...])
     }
 
+    /// Whether a hyphen ties the number that stops at `end` to a word that is not a number: it
+    /// counts that word ("twenty-dollar bills", "thirty-page reports"), so it is neither the end
+    /// of a year nor the minutes of a time (#1465).
+    private func isTiedToNextWord(_ end: Int) -> Bool {
+        end < words.count && words[end].gapBefore == "-" && !lexicon.isNumberWord(words[end].key)
+    }
+
     // MARK: - Dates
 
     /// French "premier" before a month: "le premier décembre" → "le 1er décembre". The only
@@ -381,6 +433,33 @@ struct SpokenNumberRules {
               let day = englishDay(at: index) else {
             return nil
         }
+        let date = withYear(day, at: index)
+        return date.end == day.end && isMayOneQuestion(at: index) ? nil : date
+    }
+
+    /// Whether the "one" at `index`, after "May" and with no year after it, opens a question:
+    /// "May one ask why?" (#1466). Inside a sentence the verb is written "may", so only a "May"
+    /// that starts one can be it, and only with a word right after "one" that no date takes.
+    private func isMayOneQuestion(at index: Int) -> Bool {
+        guard words[index - 1].key == "may", words[index].key == "one", startsSentence(index - 1), index + 1 < words.count else {
+            return false
+        }
+        let next = words[index + 1]
+        return !next.gapBefore.isEmpty && next.gapBefore.allSatisfy { $0 == " " }
+            && !next.text.allSatisfy(\.isNumber) && !lexicon.mayOneDateFollowers.contains(next.key)
+    }
+
+    /// Whether the word at `index` is the first of the text, of a line, or after ". ! ? …",
+    /// quotes and brackets in between aside. Not after a colon or a comma.
+    private func startsSentence(_ index: Int) -> Bool {
+        let gap = words[index].gapBefore
+        if index == 0 || gap.contains(where: \.isNewline) { return true }
+        let mark = gap.last { !$0.isWhitespace && !"\"'“”‘’«»()[]".contains($0) }
+        return mark.map { ".!?…".contains($0) } ?? false
+    }
+
+    /// The `day` that starts at `index`, with the year after it if there is one.
+    private func withYear(_ day: Rewrite, at index: Int) -> Rewrite {
         // Digits after the day are its year ("December seven 2026"), or the rest of the day
         // itself ("December twenty 5", "December twenty first 5"), which stays as written.
         if let after = digits(at: day.end, gapBefore: day.end), after.count != 4 {
@@ -418,7 +497,8 @@ struct SpokenNumberRules {
         guard !isFrench, position + 1 < pieces.count else { return nil }
         let century = pieces[position]
         let rest = pieces[position + 1]
-        guard century.value == 19 || century.value == 20, century.range.count == 1, (10...99).contains(rest.value) else {
+        guard century.value == 19 || century.value == 20, century.range.count == 1, (10...99).contains(rest.value),
+              !isTiedToNextWord(rest.range.upperBound) else {
             return nil
         }
         return Rewrite(end: rest.range.upperBound, text: String(century.value * 100 + rest.value))
@@ -427,12 +507,14 @@ struct SpokenNumberRules {
     // MARK: - English clock times
 
     /// "at two thirty" → "at 2:30", "two thirty PM" → "2:30 PM". Needs the word before
-    /// ("at", "by", "around"…) or "am"/"pm" after: "three thirty-page reports" stays.
+    /// ("at", "by", "around"…) or "am"/"pm" after, and no hyphen after the minutes: "from three
+    /// thirty-page reports" is not a time.
     private func englishTime(_ pieces: [SpokenNumberPiece], at position: Int) -> Rewrite? {
         guard !isFrench, position + 1 < pieces.count else { return nil }
         let hour = pieces[position]
         let minutes = pieces[position + 1]
-        guard (1...12).contains(hour.value), hour.range.count == 1, (10...59).contains(minutes.value) else { return nil }
+        guard (1...12).contains(hour.value), hour.range.count == 1, (10...59).contains(minutes.value),
+              !isTiedToNextWord(minutes.range.upperBound) else { return nil }
         let start = hour.range.lowerBound
         let hasPrefix = position == 0 && start > 0 && lexicon.timePrefixes.contains(words[start - 1].key)
         let hasSuffix = position + 1 == pieces.count - 1 && isMeridiem(at: minutes.range.upperBound)
