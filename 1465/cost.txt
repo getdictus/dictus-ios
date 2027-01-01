@@ -1,0 +1,29 @@
+before (median ms, 1500/3000/6000/12000 words)
+fr prose        2.46    3.27    6.19   12.38
+fr ordinals     3.73    7.69   15.14   29.25
+fr one run      1.01    2.03    4.25    8.57
+fr millions     2.36    4.47    8.84   17.17
+en prose        1.50    3.00    6.19   12.34
+en hyphens      2.08    4.27    8.18   16.38
+after
+fr prose        2.54    3.74    7.25   14.27
+fr ordinals     4.27    8.64   16.49   34.20
+fr one run      1.04    2.09    4.23    8.50
+fr millions     1.69    3.36    6.69   14.05
+en prose        1.66    3.35    7.21   13.76
+en hyphens      2.72    5.47   10.57   21.24
+before (median ms, 1500/3000/6000/12000 words)
+fr prose        1.56    3.25    6.66   12.79
+fr ordinals     3.74    7.37   14.73   30.36
+fr one run      1.03    2.06    4.17    8.45
+fr millions     2.19    4.36    8.69   17.40
+en prose        1.50    3.15    6.34   12.43
+en hyphens      2.07    4.12    7.97   15.93
+after
+fr prose        1.74    3.47    6.97   14.56
+fr ordinals     4.17    8.21   16.24   32.67
+fr one run      1.03    2.18    4.21    8.25
+fr millions     1.79    3.41    6.82   13.65
+en prose        1.64    3.27    6.53   13.72
+en hyphens      2.67    5.33   10.65   20.61
+
