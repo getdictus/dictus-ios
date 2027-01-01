@@ -1,4 +1,4 @@
-swift test, whole DictusCore suite, on 4e839c6d1
-Test Suite 'SpokenNumbersTests' passed at 2027-01-01 10:59:46.946.
-	 Executed 52 tests, with 0 failures (0 unexpected) in 0.551 (0.554) seconds
-	 Executed 5611 tests, with 9 tests skipped and 0 failures (0 unexpected) in 72.736 (73.154) seconds
+swift test, whole DictusCore suite, on 274563200
+Test Suite 'SpokenNumbersTests' passed at 2027-01-01 12:17:00.261.
+	 Executed 55 tests, with 0 failures (0 unexpected) in 0.566 (0.570) seconds
+	 Executed 5614 tests, with 9 tests skipped and 0 failures (0 unexpected) in 73.905 (74.314) seconds

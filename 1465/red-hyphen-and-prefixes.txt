@@ -1,0 +1,9 @@
+tests of d9e71b09a on the rules of 4e839c6d1
+SpokenNumbersTests.swift:668: error: -[DictusCoreTests.SpokenNumbersTests testANumberBeforeAHyphenatedOrdinalStillConverts] : XCTAssertEqual failed: ("We bought twenty first-class tickets.") is not equal to ("We bought 20 first-class tickets.")
+SpokenNumbersTests.swift:669: error: -[DictusCoreTests.SpokenNumbersTests testANumberBeforeAHyphenatedOrdinalStillConverts] : XCTAssertEqual failed: ("twenty third-party apps") is not equal to ("20 third-party apps")
+SpokenNumbersTests.swift:670: error: -[DictusCoreTests.SpokenNumbersTests testANumberBeforeAHyphenatedOrdinalStillConverts] : XCTAssertEqual failed: ("one hundred first-class tickets") is not equal to ("100 first-class tickets")
+SpokenNumbersTests.swift:671: error: -[DictusCoreTests.SpokenNumbersTests testANumberBeforeAHyphenatedOrdinalStillConverts] : XCTAssertEqual failed: ("the first twenty third-graders") is not equal to ("the first 20 third-graders")
+SpokenNumbersTests.swift:696: error: -[DictusCoreTests.SpokenNumbersTests testOneAfterMayIsADayOnlyWithASignOfADate] : XCTAssertEqual failed: ("The meeting is scheduled for May one.") is not equal to ("The meeting is scheduled for May 1.")
+SpokenNumbersTests.swift:697: error: -[DictusCoreTests.SpokenNumbersTests testOneAfterMayIsADayOnlyWithASignOfADate] : XCTAssertEqual failed: ("Through May one") is not equal to ("Through May 1")
+SpokenNumbersTests.swift:698: error: -[DictusCoreTests.SpokenNumbersTests testOneAfterMayIsADayOnlyWithASignOfADate] : XCTAssertEqual failed: ("throughout May one") is not equal to ("throughout May 1")
+	 Executed 54 tests, with 7 failures (0 unexpected) in 1.117 (1.122) seconds
