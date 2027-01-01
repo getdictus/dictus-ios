@@ -194,7 +194,9 @@ struct SpokenNumberLexicon {
         firstOfMonth: nil,
         dayOrdinals: englishDays,
         timePrefixes: ["at", "to", "by", "around", "until", "till", "from", "before", "after", "since"],
-        datePrefixes: ["on", "by", "until", "till", "from", "to", "before", "after", "since", "around"],
+        datePrefixes: [
+            "on", "by", "until", "till", "from", "to", "before", "after", "since", "around", "for", "through", "throughout"
+        ],
         ordinals: englishDays.merging([
             "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90,
             "hundredth": 100, "thousandth": 1_000, "millionth": 1_000_000, "billionth": 1_000_000_000

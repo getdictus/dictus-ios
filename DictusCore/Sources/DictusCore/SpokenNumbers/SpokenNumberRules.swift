@@ -98,6 +98,8 @@ struct SpokenNumberRules {
         // « les vingt-cinquièmes rencontres », but « vingt centièmes » is a fraction.
         if isFrench, isHyphenated, word.hasSuffix("s") { word.removeLast() }
         guard let ordinal = lexicon.ordinals[word] else { return false }
+        // "twenty first-class tickets": the ordinal belongs to the word a hyphen ties it to.
+        if !isHyphenated, index + 1 < words.count, words[index + 1].gapBefore == "-" { return false }
         if hasJoiner {
             guard isFrench else { return isRound }
             return (isTens && ordinal == 1) || (last == "soixante" && ordinal == 11)
