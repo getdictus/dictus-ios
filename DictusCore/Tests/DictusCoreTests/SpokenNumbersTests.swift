@@ -568,4 +568,176 @@ final class SpokenNumbersTests: XCTestCase {
         XCTAssertEqual(transcript.text, "1065")
         XCTAssertEqual(transcript.engineRaw, "mille soixante-cinq")
     }
+
+    // MARK: - #1465: plural scale words, regional tens, hyphens after a number
+
+    func testTheRowsOfIssue1465() {
+        assertFrench("des millions de personnes", "des millions de personnes")
+        assertFrench("des milliards d'euros", "des milliards d'euros")
+        assertFrench("nonante et un euros", "91 euros")
+        assertEnglish("I have twenty twenty-dollar bills.", "I have 20 20-dollar bills.")
+        assertEnglish("Extract data from three thirty-page reports.", "Extract data from three 30-page reports.")
+    }
+
+    func testAPluralScaleWordAloneStaysInWords() {
+        for text in ["il y a des millions d'étoiles", "quelques milliards"] { assertFrench(text, text) }
+    }
+
+    func testTheRegionalTensTakeEtUn() {
+        assertFrench("septante et un euros", "71 euros")
+        assertFrench("huitante et un euros", "81 euros")
+        assertFrench("octante et un euros", "81 euros")
+        assertFrench("nonante et une personnes", "91 personnes")
+        assertFrench("nonante-et-un euros", "91 euros")
+        assertFrench("cent nonante et un euros", "191 euros")
+        // The engine wrote the end in digits: kept as written, as « vingt et 1 ».
+        for tens in ["septante", "huitante", "octante", "nonante"] {
+            assertFrench("\(tens) et 1 euros", "\(tens) et 1 euros")
+        }
+    }
+
+    func testANumberTiedByAHyphenIsNotTheEndOfAYearOrATime() {
+        assertEnglish("nineteen fifteen-minute calls", "19 15-minute calls")
+        assertEnglish("at two fifteen-minute calls", "at two 15-minute calls")
+        // Accepted side effects of the rule, the same on Android.
+        assertEnglish("nineteen eighty-four-style", "19 84-style")
+        assertEnglish("at two thirty-ish", "at two 30-ish")
+    }
+
+    /// What the #1465 rules leave alone.
+    func testScalesYearsTimesAndTensAroundThoseRulesAreAsBefore() {
+        assertFrench("trois millions", "3 millions")
+        assertFrench("trois millions de personnes", "3 millions de personnes")
+        assertFrench("deux milliards d'euros", "2 milliards d'euros")
+        assertFrench("2,5 millions", "2,5 millions")
+        assertFrench("deux virgule cinq millions de personnes", "2,5 millions de personnes")
+        assertFrench("quatre-vingt et un euros", "80 et un euros")
+        assertEnglish("back in nineteen eighty-four", "back in 1984")
+        assertEnglish("in twenty twenty-six, then", "in 2026, then")
+        assertEnglish("from three thirty", "from 3:30")
+        assertEnglish("at two thirty-five", "at 2:35")
+        assertEnglish("Three thirty-page reports", "Three 30-page reports")
+    }
+
+    // MARK: - #1466: compound ordinals, "May one"
+
+    func testTheRowsOfIssue1466() {
+        for text in [
+            "la vingt-deuxième fois", "vingt et unième", "trente-sixième", "cent-cinquantième", "deux cent cinquantième"
+        ] {
+            assertFrench(text, text)
+        }
+        for text in ["She finished twenty-first.", "her twenty-second birthday", "May one ask a question?"] {
+            assertEnglish(text, text)
+        }
+    }
+
+    func testACompoundOrdinalStaysInWords() {
+        for text in [
+            "She finished twenty first.", "the thirty-fifth floor", "the one hundred twenty-first day",
+            "the one hundred and first time", "the two hundred fiftieth", "the fifteen hundredth",
+            "the twenty thousandth visitor", "the twenty-first of May",
+            // Accepted side effect, the same on Android.
+            "the first twenty third graders"
+        ] {
+            assertEnglish(text, text)
+        }
+        for text in [
+            "la vingt deuxième fois", "la vingt-et-unième fois", "la vingt et unième fois", "la soixante et onzième",
+            "la soixante-dix-septième", "la quatre-vingt-dixième", "la cent vingt-cinquième", "la nonante et unième fois",
+            "le deux millième client", "le vingt millième client", "les vingt-cinquièmes rencontres",
+            "la vingt-deuxie\u{300}me fois"
+        ] {
+            assertFrench(text, text)
+        }
+        // The numbers around it convert.
+        assertEnglish("twenty-three people, the twenty-first of fifteen", "23 people, the twenty-first of 15")
+        assertEnglish("twenty twenty-first", "20 twenty-first")
+        assertFrench("vingt-trois euros la vingt-deuxième fois", "23 euros la vingt-deuxième fois")
+    }
+
+    /// Beside a number, these words are not the end of an ordinal.
+    func testANumberBeforeAnotherOrdinalStillConverts() {
+        assertFrench("les vingt premiers clients", "les 20 premiers clients")
+        assertFrench("vingt centièmes de seconde", "20 centièmes de seconde")
+        assertEnglish("twenty seconds", "20 seconds")
+        assertEnglish("a twenty second break", "a 20 second break")
+        assertEnglish("fifteen first prizes", "15 first prizes")
+        assertEnglish("on May twenty-first", "on May 21")
+        assertEnglish("May twenty second", "May 22")
+        assertEnglish("May twenty-first twenty twenty-six", "May 21, 2026")
+    }
+
+    /// "May" opens a question as often as it names the month.
+    func testOneAfterMayIsADayOnlyWithASignOfADate() {
+        for text in ["May one of us leave?", "And May one ask why?", "May one, then, go?"] { assertEnglish(text, text) }
+        assertEnglish("on May one", "on May 1")
+        assertEnglish("It starts on May one at noon.", "It starts on May 1 at noon.")
+        assertEnglish("from April two to May one", "from April 2 to May 1")
+        assertEnglish("May one twenty twenty-six", "May 1, 2026")
+        assertEnglish("May one two thousand twenty-six", "May 1, 2026")
+        assertEnglish("May one 2026", "May 1 2026")
+        // The other days and the other months are as before.
+        assertEnglish("May two", "May 2")
+        assertEnglish("May first", "May 1")
+        assertEnglish("June one", "June 1")
+    }
+
+    // MARK: - Positions around the rules of #1465 and #1466
+
+    private func slice(_ text: String, _ range: Range<Int>?) -> String? {
+        range.map { String(decoding: Array(text.utf8)[$0], as: UTF8.self) }
+    }
+
+    /// A kept ordinal moves nothing; the numbers before it still move what the vocabulary wrote.
+    func testTheVocabularyRangeFollowsTheTextAroundAnOrdinal() {
+        let before = "nonante et un euros, la vingt-deuxième fois, des millions au "
+        let start = before.utf8.count
+        let outcome = SpokenNumbers.outcome(
+            before + "Studio Vingt à quinze euros", languageCode: "fr", protecting: [start..<(start + "Studio Vingt".utf8.count)])
+        XCTAssertEqual(outcome.text, "91 euros, la vingt-deuxième fois, des millions au Studio Vingt à 15 euros")
+        XCTAssertEqual(slice(outcome.text, outcome.protected.first), "Studio Vingt")
+    }
+
+    /// On generated texts, every word that is not part of a number comes back in the same order,
+    /// and the protected word is where the outcome says.
+    func testNothingButNumbersEverChanges() throws {
+        var state: UInt64 = 574
+        func pick(_ choices: [String]) -> String {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return choices[Int((state >> 33) % UInt64(choices.count))]
+        }
+        let gaps = [" ", " ", " ", " ", " ", "-", ", ", ". ", "\n", "", "\u{A0}", " 😀 "]
+        let others = ["Alice", "PR", "décembre", "December", "euros", "Kilos"]
+        let pattern = try NSRegularExpression(pattern: others.joined(separator: "|"))
+        func kept(_ text: String) -> [String] {
+            let string = text as NSString
+            return pattern.matches(in: text, range: NSRange(location: 0, length: string.length))
+                .map { string.substring(with: $0.range) }
+        }
+        let numbers = [
+            "fr": [
+                "zéro", "un", "deux", "quatre", "dix", "onze", "vingt", "soixante", "nonante", "quatre-vingts", "cent",
+                "mille", "million", "milliards", "et", "virgule", "heures", "pour", "5", "2026", "premier", "unième", "deuxième"
+            ],
+            "en": [
+                "zero", "one", "two", "seven", "ten", "nineteen", "twenty", "thirty", "hundred", "thousand", "million",
+                "and", "point", "percent", "first", "second", "fiftieth", "at", "pm", "May", "5", "2026"
+            ]
+        ]
+        var changed = 0
+        for (language, words) in numbers.sorted(by: { $0.key < $1.key }) {
+            let choices = words + words + others
+            for _ in 0..<2_000 {
+                let before = (0..<5).map { _ in pick(choices) + pick(gaps) }.joined()
+                let text = before + "Vingt" + (0..<5).map { _ in pick(gaps) + pick(choices) }.joined()
+                let start = before.utf8.count
+                let outcome = SpokenNumbers.outcome(text, languageCode: language, protecting: [start..<(start + 5)])
+                if outcome.text != text { changed += 1 }
+                XCTAssertEqual(slice(outcome.text, outcome.protected.first), "Vingt", text)
+                XCTAssertEqual(kept(outcome.text), kept(text), text)
+            }
+        }
+        XCTAssertGreaterThan(changed, 1_000)
+    }
 }
