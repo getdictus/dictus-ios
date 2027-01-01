@@ -1,0 +1,4 @@
+# develop 1577e239, standard simulator
+Passed 0,35s SubscriptionForegroundRefreshTests/testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch()
+Passed 0,28s SubscriptionRefundRevocationTests/testRefundedLifetimeEndsProThroughTransactionUpdates()
+Passed 0,29s SubscriptionRefundRevocationTests/testRefundedYearlySubscriptionEndsProThroughTheListeners()

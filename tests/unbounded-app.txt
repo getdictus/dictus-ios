@@ -1,0 +1,51 @@
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testA1EndsOnceWhenItsCancelArrivesAfterwards]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testA1EndsOnceWhenItsCancelArrivesAfterwards]' passed (1.638 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACrossOnTheNewTapStopsIt]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACrossOnTheNewTapStopsIt]' passed (4.129 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testADictationStartedInTheAppEndsWithNoNewTap]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testADictationStartedInTheAppEndsWithNoNewTap]' passed (0.072 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAfterACancelWithNoRequestNothingIsRefusedForGood]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAfterACancelWithNoRequestNothingIsRefusedForGood]' passed (3.682 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAGiveUpDictusWasDeadForEndsNothingLater]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAGiveUpDictusWasDeadForEndsNothingLater]' passed (0.386 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.042 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp]' started.
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("transcribing") - cross, transcribing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("138") is not equal to ("137") - cross, transcribing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("transcribing") - cross, transcribing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("140") is not equal to ("139") - cross, transcribing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("processing") - cross, processing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("142") is not equal to ("141") - cross, processing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("processing") - cross, processing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("144") is not equal to ("143") - cross, processing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("transcribing") - givenUp, transcribing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("146") is not equal to ("145") - givenUp, transcribing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("transcribing") - givenUp, transcribing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("148") is not equal to ("147") - givenUp, transcribing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("processing") - givenUp, processing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("150") is not equal to ("149") - givenUp, processing, retry false
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:265: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("idle") is not equal to ("processing") - givenUp, processing, retry true
+<worktree>/DictusAppTests/LateKeyboardCancelTests.swift:266: error: -[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp] : XCTAssertEqual failed: ("152") is not equal to ("151") - givenUp, processing, retry true
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp]' failed (0.157 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARecordingStartedInTheAppEndsInEveryOrder]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARecordingStartedInTheAppEndsInEveryOrder]' passed (8.080 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARefusedTapCalledOffStartsNothing]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARefusedTapCalledOffStartsNothing]' passed (0.248 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATapHandlesNoCancelThatDoesNotNameTheDictationUnderWay]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATapHandlesNoCancelThatDoesNotNameTheDictationUnderWay]' passed (0.141 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATranscriptionIsKeptWhenTheFlagReadsFalse]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATranscriptionIsKeptWhenTheFlagReadsFalse]' passed (0.092 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testGivingUpOnTheNewDictationEndsIt]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testGivingUpOnTheNewDictationEndsIt]' passed (0.263 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheCancelOfA1DoesNotEndA2]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheCancelOfA1DoesNotEndA2]' passed (0.671 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrder]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrder]' passed (4.177 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrderAfterTheKeyboardGaveUp]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrderAfterTheKeyboardGaveUp]' passed (3.921 seconds).
+	 Executed 16 tests, with 16 failures (0 unexpected) in 27.742 (27.750) seconds
+	 Executed 16 tests, with 16 failures (0 unexpected) in 27.742 (27.750) seconds
+	 Executed 16 tests, with 16 failures (0 unexpected) in 27.742 (27.751) seconds

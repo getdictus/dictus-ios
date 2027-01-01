@@ -1,0 +1,7 @@
+# develop 1577e239, slimmed simulator
+Failed 2min SubscriptionForegroundRefreshTests/testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch()
+Failed 2min SubscriptionRefundRevocationTests/testRefundedLifetimeEndsProThroughTransactionUpdates()
+Failed 3min SubscriptionRefundRevocationTests/testRefundedYearlySubscriptionEndsProThroughTheListeners()
+Test Case '-[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch]' exceeded execution time allowance of 2 minutes
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' exceeded execution time allowance of 2 minutes
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' exceeded execution time allowance of 3 minutes

@@ -1,0 +1,41 @@
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelEndsItsOwnRequestAndNotTheNextOne]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelEndsItsOwnRequestAndNotTheNextOne]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnAStartStillPreparingItsMicrophoneIsHonoured]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnAStartStillPreparingItsMicrophoneIsHonoured]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestIsHonoured]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestIsHonoured]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestStillLeavesIdle]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestStillLeavesIdle]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelWithNoKnownRequestKeepsTheOldRule]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelWithNoKnownRequestKeepsTheOldRule]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOldCancelHandledBeforeTheURLIsIgnoredToo]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOldCancelHandledBeforeTheURLIsIgnoredToo]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOlderRequestStillCancelsARecordingStartedInTheApp]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOlderRequestStillCancelsARecordingStartedInTheApp]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOutOfDateCancelKeepsATranscriptionOrARetryInTheApp]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOutOfDateCancelKeepsATranscriptionOrARetryInTheApp]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testARequestCanBeTakenUpForThirtySeconds]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testARequestCanBeTakenUpForThirtySeconds]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testARequestDatedInTheFutureIsTooOld]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testARequestDatedInTheFutureIsTooOld]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testARequestWithNoDateIsTooOld]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testARequestWithNoDateIsTooOld]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStaleReadOfEitherIDKeepsTheOldRule]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStaleReadOfEitherIDKeepsTheOldRule]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStopIsNeverJudgedByRequestIDs]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStopIsNeverJudgedByRequestIDs]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testATapWritesItsIDAndRequested]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testATapWritesItsIDAndRequested]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testStopThenCancelThenMicStillCancelsTheTranscription]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testStopThenCancelThenMicStillCancelsTheTranscription]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheCaptureTimelineKeepsTheNewTap]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheCaptureTimelineKeepsTheNewTap]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheKeyboardGivingUpDoesNotEndTheNextTap]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheKeyboardGivingUpDoesNotEndTheNextTap]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testUnknownIDsLeaveIdleAfterAnHonouredCancel]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testUnknownIDsLeaveIdleAfterAnHonouredCancel]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutRequestIDsTheOldCancelEndsTheNewTap]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutRequestIDsTheOldCancelEndsTheNewTap]' passed (0.002 seconds).
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.041 (0.043) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.041 (0.043) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.041 (0.044) seconds

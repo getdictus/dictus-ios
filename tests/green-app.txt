@@ -1,0 +1,35 @@
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testA1EndsOnceWhenItsCancelArrivesAfterwards]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testA1EndsOnceWhenItsCancelArrivesAfterwards]' passed (1.432 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.049 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACrossOnTheNewTapStopsIt]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACrossOnTheNewTapStopsIt]' passed (4.444 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testADictationStartedInTheAppEndsWithNoNewTap]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testADictationStartedInTheAppEndsWithNoNewTap]' passed (0.085 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAfterACancelWithNoRequestNothingIsRefusedForGood]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAfterACancelWithNoRequestNothingIsRefusedForGood]' passed (3.701 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAGiveUpDictusWasDeadForEndsNothingLater]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAGiveUpDictusWasDeadForEndsNothingLater]' passed (0.388 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.037 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testAnOutOfDateCancelEndsNoTranscriptionOrRetryInTheApp]' passed (0.134 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARecordingStartedInTheAppEndsInEveryOrder]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARecordingStartedInTheAppEndsInEveryOrder]' passed (7.571 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARefusedTapCalledOffStartsNothing]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testARefusedTapCalledOffStartsNothing]' passed (0.232 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATapHandlesNoCancelThatDoesNotNameTheDictationUnderWay]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATapHandlesNoCancelThatDoesNotNameTheDictationUnderWay]' passed (0.141 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATranscriptionIsKeptWhenTheFlagReadsFalse]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testATranscriptionIsKeptWhenTheFlagReadsFalse]' passed (0.088 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testGivingUpOnTheNewDictationEndsIt]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testGivingUpOnTheNewDictationEndsIt]' passed (0.173 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheCancelOfA1DoesNotEndA2]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheCancelOfA1DoesNotEndA2]' passed (0.648 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrder]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrder]' passed (3.709 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrderAfterTheKeyboardGaveUp]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testTheNewTapStartsInEveryOrderAfterTheKeyboardGaveUp]' passed (3.806 seconds).
+	 Executed 16 tests, with 0 failures (0 unexpected) in 26.637 (26.643) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 26.637 (26.643) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 26.637 (26.644) seconds

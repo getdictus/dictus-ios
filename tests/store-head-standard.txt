@@ -1,0 +1,4 @@
+# head 92abd9ee, standard simulator
+Passed 0,62s SubscriptionForegroundRefreshTests/testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch()
+Passed 0,3s SubscriptionRefundRevocationTests/testRefundedLifetimeEndsProThroughTransactionUpdates()
+Passed 0,28s SubscriptionRefundRevocationTests/testRefundedYearlySubscriptionEndsProThroughTheListeners()

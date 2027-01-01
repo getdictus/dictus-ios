@@ -1,0 +1,90 @@
+absent: Commencer mon essai gratuit
+12:02:54 shot 0-new
+12:03:05 shot 0-menu
+12:03:14 shot 0-keyboard
+mic at 357 559
+--- after run 1
+12:03:51 shot 1-recording
+12:03:51 Dictus frozen
+12:03:56 shot 2-given-up
+12:03:57 Dictus runs again
+12:03:59 shot 3-after-the-tap
+12:04:03 shot 4-five-seconds-later
+same process
+RESULT: the new dictation records
+[2027-01-01T11:03:26Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=A42D324D action=viewDidDisappear details=animated=true memMB=226 live=2 beingDismissed=false
+[2027-01-01T11:03:39Z] INFO    [dictation] <KBD> statusChanged from=idle to=recording source=keyboardState
+[2027-01-01T11:03:38Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2027-01-01T11:03:39Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=nil@pid0
+[2027-01-01T11:03:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=66840536 action=viewWillAppear_entry details=animated=false status=recording storedStatus=re
+[2027-01-01T11:03:44Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2027-01-01T11:03:44Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.reminders@pid82922
+[2027-01-01T11:03:55Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog staleStatus=recording heartbeatAgeMs=4636
+[2027-01-01T11:03:55Z] INFO    [dictation] <KBD> statusChanged from=recording to=idle source=keyboardState
+[2027-01-01T11:03:57Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=82922 arbiterSays=com.apple.reminders@pid82922
+[2027-01-01T11:03:57Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2027-01-01T11:03:57Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2027-01-01T11:03:57Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=B41BA792 action=statusChanged details=newStatus=requested energyCount=0
+[2027-01-01T11:03:57Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=517 status=requested
+[2027-01-01T11:03:57Z] DEBUG   [keyboard] <APP> diagnosticProbe component=KeyboardSignal instanceID=cancel action=newerRequestKept details=status=requested
+[2027-01-01T11:03:57Z] INFO    [dictation] <APP> statusChanged from=recording to=idle source=coordinator
+[2027-01-01T11:03:57Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2027-01-01T11:03:57Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2027-01-01T11:03:57Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2027-01-01T11:03:57Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2027-01-01T11:03:57Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2027-01-01T11:03:58Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=66840536 action=viewDidDisappear details=animated=true memMB=228 live=2 beingDismissed=false
+[2027-01-01T11:03:57Z] DEBUG   [keyboard] <APP> diagnosticProbe component=KeyboardSignal instanceID=cancel action=cancelIgnored details=reason=superseded cancelled=A1 latest=1C8940D0
+[2027-01-01T11:03:57Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=1, start already waiting
+[2027-01-01T11:03:58Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2027-01-01T11:03:57Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=opening via=ceiling recState=idle waitedMs=264
+[2027-01-01T11:03:58Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2027-01-01T11:03:58Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2027-01-01T11:03:58Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+[2027-01-01T11:03:58Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2027-01-01T11:03:58Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=recordingObserved waitedMs=400
+[2027-01-01T11:03:58Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=returned
+--- after run 2
+12:04:29 shot 1-recording
+12:04:29 Dictus frozen
+12:04:32 shot 2-given-up
+12:04:33 Dictus runs again
+12:04:34 shot 3-after-the-tap
+12:04:39 shot 4-five-seconds-later
+same process
+RESULT: the new dictation records
+[2027-01-01T11:04:08Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog staleStatus=recording heartbeatAgeMs=4217
+[2027-01-01T11:04:08Z] INFO    [dictation] <KBD> statusChanged from=recording to=idle source=keyboardState
+[2027-01-01T11:04:14Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2027-01-01T11:04:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=7A9DBB06 action=viewWillAppear_entry details=animated=false status=idle storedStatus=idle co
+[2027-01-01T11:04:18Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2027-01-01T11:04:18Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.reminders@pid82922
+[2027-01-01T11:04:26Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2027-01-01T11:04:26Z] INFO    [dictation] <KBD> statusChanged from=idle to=recording source=keyboardState
+[2027-01-01T11:04:26Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=4BB6B213 action=statusChanged details=newStatus=recording energyCount=0
+[2027-01-01T11:04:30Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog staleStatus=recording heartbeatAgeMs=4804
+[2027-01-01T11:04:30Z] INFO    [dictation] <KBD> statusChanged from=recording to=idle source=keyboardState
+[2027-01-01T11:04:32Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=82922 arbiterSays=com.apple.reminders@pid82922
+[2027-01-01T11:04:32Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2027-01-01T11:04:32Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2027-01-01T11:04:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=523C5D72 action=statusChanged details=newStatus=requested energyCount=0
+[2027-01-01T11:04:33Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=524 status=requested
+[2027-01-01T11:04:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=7A9DBB06 action=viewDidDisappear details=animated=true memMB=230 live=3 beingDismissed=false
+[2027-01-01T11:04:35Z] DEBUG   [keyboard] <APP> diagnosticProbe component=KeyboardSignal instanceID=cancel action=newerRequestKept details=status=requested
+[2027-01-01T11:04:35Z] INFO    [dictation] <APP> statusChanged from=recording to=idle source=coordinator
+[2027-01-01T11:04:35Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2027-01-01T11:04:35Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2027-01-01T11:04:35Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2027-01-01T11:04:35Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2027-01-01T11:04:35Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2027-01-01T11:04:36Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=opening via=ceiling recState=idle waitedMs=1007
+[2027-01-01T11:04:36Z] DEBUG   [keyboard] <APP> diagnosticProbe component=KeyboardSignal instanceID=cancel action=cancelIgnored details=reason=superseded cancelled=A1 latest=5793D15A
+[2027-01-01T11:04:36Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=1, start already waiting
+[2027-01-01T11:04:36Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=returned
+[2027-01-01T11:04:37Z] WARNING [lifecycle] <APP> coldStartStranded keyboardStatus=requested action=retry
+[2027-01-01T11:04:37Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2027-01-01T11:04:37Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=2 engineRunning=false
+[2027-01-01T11:04:37Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2027-01-01T11:04:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=assertionEnded details=reason=task-exit
+[2027-01-01T11:04:37Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2027-01-01T11:04:37Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=recordingObserved waitedMs=2783

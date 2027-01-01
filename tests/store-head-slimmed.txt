@@ -1,0 +1,7 @@
+# head 92abd9ee, slimmed simulator (full app suite)
+Failed 3min SubscriptionRefundRevocationTests/testRefundedLifetimeEndsProThroughTransactionUpdates()
+Failed 2min SubscriptionRefundRevocationTests/testRefundedYearlySubscriptionEndsProThroughTheListeners()
+Failed 2min SubscriptionForegroundRefreshTests/testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch()
+Test Case '-[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch]' exceeded execution time allowance of 2 minutes
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' exceeded execution time allowance of 3 minutes
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' exceeded execution time allowance of 2 minutes
