@@ -434,17 +434,28 @@ struct SpokenNumberRules {
             return nil
         }
         let date = withYear(day, at: index)
-        // "May one ask a question?": a day only after a date preposition or before a year (#1466).
-        if month.key == "may", words[index].key == "one", date.end == day.end,
-           !hasDatePrefix(index - 1), digits(at: day.end, gapBefore: day.end) == nil {
-            return nil
-        }
-        return date
+        return date.end == day.end && isMayOneQuestion(at: index) ? nil : date
     }
 
-    /// Whether a date preposition comes right before the month at `index`: "on May one".
-    private func hasDatePrefix(_ index: Int) -> Bool {
-        index > 0 && sentence.joinsNumber(index) && lexicon.datePrefixes.contains(words[index - 1].key)
+    /// Whether the "one" at `index`, after "May" and with no year after it, opens a question:
+    /// "May one ask why?" (#1466). Inside a sentence the verb is written "may", so only a "May"
+    /// that starts one can be it, and only with a word right after "one" that no date takes.
+    private func isMayOneQuestion(at index: Int) -> Bool {
+        guard words[index - 1].key == "may", words[index].key == "one", startsSentence(index - 1), index + 1 < words.count else {
+            return false
+        }
+        let next = words[index + 1]
+        return !next.gapBefore.isEmpty && next.gapBefore.allSatisfy { $0 == " " }
+            && !next.text.allSatisfy(\.isNumber) && !lexicon.mayOneDateFollowers.contains(next.key)
+    }
+
+    /// Whether the word at `index` is the first of the text, of a line, or after ". ! ? …",
+    /// quotes and brackets in between aside. Not after a colon or a comma.
+    private func startsSentence(_ index: Int) -> Bool {
+        let gap = words[index].gapBefore
+        if index == 0 || gap.contains(where: \.isNewline) { return true }
+        let mark = gap.last { !$0.isWhitespace && !"\"'“”‘’«»()[]".contains($0) }
+        return mark.map { ".!?…".contains($0) } ?? false
     }
 
     /// The `day` that starts at `index`, with the year after it if there is one.

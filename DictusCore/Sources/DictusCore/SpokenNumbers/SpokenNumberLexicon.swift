@@ -64,8 +64,9 @@ struct SpokenNumberLexicon {
     let dayOrdinals: [String: Int]
     /// English words before "two thirty" that make it a clock time.
     let timePrefixes: Set<String>
-    /// English words before a month that make "May one" a date and not a question (#1466).
-    let datePrefixes: Set<String>
+    /// English words after "May one" that make it a date even at the start of a sentence (#1466):
+    /// "May one to May five", "May one is a holiday".
+    let mayOneDateFollowers: Set<String>
     /// Ordinals that can end a compound one: "twenty-first", « deux cent cinquantième » (#1466).
     let ordinals: [String: Int]
 
@@ -133,7 +134,7 @@ struct SpokenNumberLexicon {
         firstOfMonth: "premier",
         dayOrdinals: [:],
         timePrefixes: [],
-        datePrefixes: [],
+        mayOneDateFollowers: [],
         // Not « premier », which counts what follows: « les vingt premiers clients ».
         ordinals: [
             "unième": 1, "deuxième": 2, "troisième": 3, "quatrième": 4, "cinquième": 5, "sixième": 6,
@@ -194,9 +195,7 @@ struct SpokenNumberLexicon {
         firstOfMonth: nil,
         dayOrdinals: englishDays,
         timePrefixes: ["at", "to", "by", "around", "until", "till", "from", "before", "after", "since"],
-        datePrefixes: [
-            "on", "by", "until", "till", "from", "to", "before", "after", "since", "around", "for", "through", "throughout"
-        ],
+        mayOneDateFollowers: ["to", "through", "until", "till", "and", "is", "was", "will"],
         ordinals: englishDays.merging([
             "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90,
             "hundredth": 100, "thousandth": 1_000, "millionth": 1_000_000, "billionth": 1_000_000_000
