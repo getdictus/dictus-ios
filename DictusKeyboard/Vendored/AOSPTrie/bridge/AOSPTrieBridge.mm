@@ -230,7 +230,9 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
 
     NSMutableArray<NSString *> *predictions = [NSMutableArray arrayWithCapacity:results.size()];
     for (const auto& r : results) {
-        [predictions addObject:[NSString stringWithUTF8String:r.word.c_str()]];
+        // nil when the word in the file is not valid UTF-8, which addObject: refuses (#1471).
+        NSString *prediction = [NSString stringWithUTF8String:r.word.c_str()];
+        if (prediction) [predictions addObject:prediction];
     }
     return [predictions copy];
 }
@@ -244,7 +246,9 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
 
     NSMutableArray<NSString *> *predictions = [NSMutableArray arrayWithCapacity:results.size()];
     for (const auto& r : results) {
-        [predictions addObject:[NSString stringWithUTF8String:r.word.c_str()]];
+        // nil when the word in the file is not valid UTF-8, which addObject: refuses (#1471).
+        NSString *prediction = [NSString stringWithUTF8String:r.word.c_str()];
+        if (prediction) [predictions addObject:prediction];
     }
     return [predictions copy];
 }
