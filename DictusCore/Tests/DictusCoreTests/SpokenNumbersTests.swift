@@ -604,6 +604,13 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("at two thirty-ish", "at two 30-ish")
     }
 
+    /// The engine's text of the capture in PR #1467, as Nemotron wrote it.
+    func testTheTextOfTheScreenCapture() {
+        assertFrench(
+            "Il y a des millions de personnes dans la rue, trois millions de personnes sont venues. C'est la vingt deuxième fois que je le dis.",
+            "Il y a des millions de personnes dans la rue, 3 millions de personnes sont venues. C'est la vingt deuxième fois que je le dis.")
+    }
+
     /// What the #1465 rules leave alone.
     func testScalesYearsTimesAndTensAroundThoseRulesAreAsBefore() {
         assertFrench("trois millions", "3 millions")
@@ -656,6 +663,18 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("vingt-trois euros la vingt-deuxième fois", "23 euros la vingt-deuxième fois")
     }
 
+    /// An ordinal tied by a hyphen to the word after it belongs to that word (PR #1467 review).
+    func testANumberBeforeAHyphenatedOrdinalStillConverts() {
+        assertEnglish("We bought twenty first-class tickets.", "We bought 20 first-class tickets.")
+        assertEnglish("twenty third-party apps", "20 third-party apps")
+        assertEnglish("one hundred first-class tickets", "100 first-class tickets")
+        assertEnglish("the first twenty third-graders", "the first 20 third-graders")
+        // The ordinal is the number's own when a hyphen ties it to the number.
+        assertEnglish("twenty-first-century art", "twenty-first-century art")
+        // Without the hyphen, nothing tells "first class" from "twenty first".
+        assertEnglish("twenty first class tickets", "twenty first class tickets")
+    }
+
     /// Beside a number, these words are not the end of an ordinal.
     func testANumberBeforeAnotherOrdinalStillConverts() {
         assertFrench("les vingt premiers clients", "les 20 premiers clients")
@@ -674,6 +693,9 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("on May one", "on May 1")
         assertEnglish("It starts on May one at noon.", "It starts on May 1 at noon.")
         assertEnglish("from April two to May one", "from April 2 to May 1")
+        assertEnglish("The meeting is scheduled for May one.", "The meeting is scheduled for May 1.")
+        assertEnglish("Through May one", "Through May 1")
+        assertEnglish("throughout May one", "throughout May 1")
         assertEnglish("May one twenty twenty-six", "May 1, 2026")
         assertEnglish("May one two thousand twenty-six", "May 1, 2026")
         assertEnglish("May one 2026", "May 1 2026")
