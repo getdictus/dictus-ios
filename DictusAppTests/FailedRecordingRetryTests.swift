@@ -661,14 +661,20 @@ final class FailedRecordingRetryTests: XCTestCase {
 
     /// The keyboard's mic tap: its App Group writes, its Darwin notification, then its URL, which
     /// iOS hands to the running DictusApp. `host` is the app it was tapped in, when the keyboard
-    /// knows it. The wait at the end is longer than the 250 ms before a return to that app.
-    private func tapTheKeyboardsMic(in host: String? = nil) async throws {
+    /// knows it. A tap that starts a dictation ends once « Dictée en cours » is up, however slow the
+    /// host (#1469). Any other tap must change nothing, which a wait already met would not show: it
+    /// keeps a real delay, longer than the 250 ms before a return to that app.
+    private func tapTheKeyboardsMic(in host: String? = nil, startsADictation: Bool = false) async throws {
         KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
         DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
         try await Task.sleep(for: .milliseconds(500))
         let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record, hostId: host)))
         XCTAssertTrue(opened)
-        try await Task.sleep(for: .seconds(1))
+        if startsADictation {
+            try await wait("« Dictée en cours » comes up") { !Self.hostShowsItsTabs }
+        } else {
+            try await Task.sleep(for: .seconds(1))
+        }
     }
 
     /// Retries a failed dictation until it ends on `ending`; `idle` is a cancel. A voice note holds
@@ -702,7 +708,7 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertTrue(Self.hostShowsItsTabs, context)
         let before = coordinator.dictationGeneration
 
-        try await tapTheKeyboardsMic(in: host)
+        try await tapTheKeyboardsMic(in: host, startsADictation: true)
 
         XCTAssertGreaterThan(coordinator.dictationGeneration, before, context)
         XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration, context)
@@ -773,6 +779,7 @@ final class FailedRecordingRetryTests: XCTestCase {
 
             try await assertAMicTapStartsADictation("after the retry, \(context)", in: notes)
             XCTAssertTrue(defaults.bool(forKey: SharedKeys.coldStartActive), context)
+            try await wait("Notes comes back, \(context)") { !hostsOpened.isEmpty }
             XCTAssertEqual(hostsOpened, [notesURL], context)
             try await Self.endTheStart(in: coordinator)
             store.deleteAll()
@@ -828,7 +835,7 @@ final class FailedRecordingRetryTests: XCTestCase {
     func testAStartShowsTheRecordingScreenAndItsDictationKeepsIt() async throws {
         _ = try await prepareForKeyboardTaps()
 
-        try await tapTheKeyboardsMic()
+        try await tapTheKeyboardsMic(startsADictation: true)
         XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration)
         XCTAssertFalse(Self.hostShowsItsTabs)
 
@@ -1080,7 +1087,7 @@ final class FailedRecordingRetryTests: XCTestCase {
     /// The second delivery of the tap that started the dictation under way.
     func testTheSecondDeliveryOfAServedTapIsIgnoredAndNotRefused() async throws {
         _ = try await prepareForKeyboardTaps()
-        try await tapTheKeyboardsMic()
+        try await tapTheKeyboardsMic(startsADictation: true)
         coordinator.pendingColdStartDictation = nil
         startTranscribing(speech)
         let session = coordinator.dictationGeneration
@@ -1097,12 +1104,30 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(coordinator.dictationGeneration, session)
     }
 
-    /// The announcements the keyboard gets. `removeObserver` does not remove an observer registered
-    /// with nil, so one post counts once per observer the process ever had for that name, the
-    /// `KeyboardState` of `ExpiredMicRequestTests` included: compare with what one post counts.
-    private static var textsAnnounced = 0
-    private static let countsAnnouncements: Void = DarwinNotificationCenter.addObserver(
-        for: DarwinNotificationName.transcriptionReady) { MainActor.assumeIsolated { textsAnnounced += 1 } }
+    /// The announcements the keyboard gets, counted for one test. WHY not `DarwinNotificationCenter`:
+    /// it keeps one callback per name for the process, so the count would take the place of the
+    /// `KeyboardState` one of `ExpiredMicRequestTests`, or lose its own to it. An observer of its own
+    /// leaves that callback alone, counts each post once, and goes away with `stop()`.
+    @MainActor
+    private final class AnnouncementCount {
+        var value = 0
+
+        init() {
+            CFNotificationCenterAddObserver(
+                CFNotificationCenterGetDarwinNotifyCenter(), Unmanaged.passUnretained(self).toOpaque(),
+                { _, observer, _, _, _ in
+                    guard let observer else { return }
+                    let count = Unmanaged<AnnouncementCount>.fromOpaque(observer).takeUnretainedValue()
+                    MainActor.assumeIsolated { count.value += 1 }
+                }, DarwinNotificationName.transcriptionReady, nil, .deliverImmediately)
+        }
+
+        /// Before it is freed: the notification center keeps its address, not a reference.
+        func stop() {
+            CFNotificationCenterRemoveEveryObserver(
+                CFNotificationCenterGetDarwinNotifyCenter(), Unmanaged.passUnretained(self).toOpaque())
+        }
+    }
 
     /// A mic tap during an ordinary keyboard dictation, engine off, its notification and its URL in
     /// either order. « Dictée en cours » used to come up and outlive the dictation, and the user was
@@ -1111,21 +1136,19 @@ final class FailedRecordingRetryTests: XCTestCase {
         let engine = try await prepareForKeyboardTaps()
         SmartModeStore.disarm()
         let defaults = AppGroup.defaults
+        let textsAnnounced = AnnouncementCount()
         addTeardownBlock { @MainActor [coordinator] in
+            textsAnnounced.stop()
             coordinator.endPolishHandoff(abandonedAs: nil)
             coordinator.clearHandOffKeys()
             defaults.removeObject(forKey: SharedKeys.lastTranscription)
         }
-        _ = Self.countsAnnouncements
-        Self.textsAnnounced = 0
         DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
-        try await Task.sleep(for: .milliseconds(500))
-        let onePost = Self.textsAnnounced
-        XCTAssertGreaterThan(onePost, 0, "the announcements are not counted")
+        try await wait("the announcements are counted") { textsAnnounced.value == 1 }
         for (isURLBeforeNotification, isFirstURL) in [(false, false), (false, true), (true, false), (true, true)] {
             let context = "\(isFirstURL ? "first" : "next") URL, \(isURLBeforeNotification ? "before" : "after") its notification"
             // The tap that starts the dictation, up to its Stop.
-            try await tapTheKeyboardsMic()
+            try await tapTheKeyboardsMic(startsADictation: true)
             coordinator.pendingColdStartDictation = nil
             coordinator.endMicrophonePreparation()
             coordinator.endColdStartDisplay()
@@ -1133,7 +1156,7 @@ final class FailedRecordingRetryTests: XCTestCase {
             XCTAssertTrue(Self.hostShowsItsTabs, context)
             defaults.set(false, forKey: SharedKeys.coldStartActive)
             defaults.removeObject(forKey: SharedKeys.lastTranscription)
-            (hostsOpened, Self.textsAnnounced) = ([], 0)
+            (hostsOpened, textsAnnounced.value) = ([], 0)
             let transcriptions = engine.transcriptions
             await EngineAccessGate.shared.acquire(.voiceNote)
             coordinator.audioEngine.audioSamples = speech
@@ -1167,7 +1190,7 @@ final class FailedRecordingRetryTests: XCTestCase {
             XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is still up, \(context)")
             XCTAssertEqual(clean(defaults.string(forKey: SharedKeys.lastTranscription)), "Bonjour à tous.", context)
             XCTAssertEqual(engine.transcriptions, transcriptions + 1, context)
-            XCTAssertEqual(Self.textsAnnounced, onePost, "one announcement, \(context)")
+            XCTAssertEqual(textsAnnounced.value, 1, "one announcement, \(context)")
             coordinator.endPolishHandoff(abandonedAs: nil)
             coordinator.clearHandOffKeys()
         }
