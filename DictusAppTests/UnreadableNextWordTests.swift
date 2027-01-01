@@ -3,7 +3,7 @@ import XCTest
 
 /// A next-word file holding a word that is not valid UTF-8 (#1471): the word is skipped and
 /// the others are still suggested. It used to raise an `NSInvalidArgumentException`, which
-/// ends the whole process, this test's host included.
+/// ends the keyboard; here XCTest catches it and fails the test.
 ///
 /// `AOSPTrieBridge` belongs to the keyboard extension, which a unit test cannot import, so
 /// this target compiles its sources.

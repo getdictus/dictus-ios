@@ -3,7 +3,7 @@ import XCTest
 
 /// A correction dictionary holding a word that is not valid text (#1471): the word is skipped
 /// and the others are still offered. It used to raise an `NSInvalidArgumentException`, which
-/// ends the whole process, this test's host included.
+/// ends the keyboard; here XCTest catches it and fails the test.
 ///
 /// Same bridge as `UnreadableNextWordTests`, whose sources this target compiles.
 final class UnreadableCorrectionWordTests: XCTestCase {
