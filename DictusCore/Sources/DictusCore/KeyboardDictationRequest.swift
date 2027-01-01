@@ -39,19 +39,24 @@ public enum KeyboardDictationRequest {
     }
 
     /// Raise the cancel flag for the request that is current now, so DictusApp can tell it
-    /// from a cancel tapped on a later request.
-    ///
-    /// - Parameter requestKnown: `false` for a cancel that is not aimed at the current request
-    ///   (`reconcileAbandonedDictation`, which ends whatever the app still records). The id is
-    ///   then removed, and the app honours the cancel exactly as before #899.
-    public static func markCancelled(in defaults: UserDefaults, requestKnown: Bool = true) {
-        if requestKnown, let current = latestRequestID(in: defaults) {
+    /// from a cancel tapped on a later request. With no known request the id is removed, and the
+    /// app honours the cancel exactly as before #899.
+    public static func markCancelled(in defaults: UserDefaults) {
+        if let current = latestRequestID(in: defaults) {
             defaults.set(current, forKey: SharedKeys.cancelledRequestID)
         } else {
             defaults.removeObject(forKey: SharedKeys.cancelledRequestID)
         }
         defaults.set(true, forKey: SharedKeys.cancelRequested)
         defaults.synchronize()
+    }
+
+    /// Raise the cancel flag when the keyboard gives up on a recording it believes dead
+    /// (`KeyboardState.reconcileAbandonedDictation`). It names the current request, as ✕ does:
+    /// without a name, it ended the tap made after it too (#1457). When the recording was started
+    /// in DictusApp, that request is an older one: see `KeyboardSignalPolicy.decide`.
+    public static func markGivenUp(in defaults: UserDefaults) {
+        markCancelled(in: defaults)
     }
 
     /// Whether the latest request may still start a dictation (#1393): not the one ✕ was tapped

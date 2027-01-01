@@ -47,8 +47,12 @@ public enum KeyboardSignalPolicy {
         // is still raised when the next tap resumes it, and honouring it would end that tap's
         // dictation. Only when both ids are known, so a stale App Group read (#868) keeps the
         // old rule.
+        // Not while a recording serves no keyboard request (#1457): it was started in the app, and
+        // a cancel tapped on it can only name an older request. Ignored, it would record on and
+        // refuse every tap. A transcription or a retry ends by itself, so there an old cancel is
+        // still ignored rather than throw its text away.
         if signal == .cancel, let cancelled = cancelledRequestID, let latest = latestRequestID,
-           cancelled != latest, cancelled != liveRequestID {
+           cancelled != latest, cancelled != liveRequestID, !(status == .recording && liveRequestID == nil) {
             return .ignore(reason: "superseded cancelled=\(cancelled) latest=\(latest)")
         }
         if flagRequested { return .honor }

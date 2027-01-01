@@ -1713,8 +1713,7 @@ private extension KeyboardState {
         ))
 
         if staleStatus == .recording {
-            // Aimed at whatever the app still records, not at one request (#899).
-            KeyboardDictationRequest.markCancelled(in: defaults, requestKnown: false)
+            KeyboardDictationRequest.markGivenUp(in: defaults)
             DarwinNotificationCenter.post(DarwinNotificationName.cancelRecording)
         }
 

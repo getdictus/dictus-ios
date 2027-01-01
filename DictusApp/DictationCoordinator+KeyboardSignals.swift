@@ -89,8 +89,8 @@ extension DictationCoordinator {
 
     /// Whether the keyboard dictation under way was called off before the latest tap, its cancel
     /// notification still to come: it must not refuse the tap that replaces it (#899). A raised flag
-    /// alone does not say so. The keyboard raises it with no id when it gives up on a recording, and
-    /// if Dictus was dead by then, it stays raised through the next dictation or retry (#933).
+    /// alone does not say so. The keyboard raises it when it gives up on a recording, and if Dictus
+    /// was dead by then, it stays raised through the next dictation or retry (#933).
     private var isLiveDictationCalledOff: Bool {
         guard defaults.bool(forKey: SharedKeys.cancelRequested), let live = liveKeyboardRequestID else { return false }
         return KeyboardDictationRequest.cancelledRequestID(in: defaults) == live
