@@ -25,7 +25,8 @@ import Foundation
 ///   `SpokenNumberLexicon.numberingWords`).
 ///
 /// Never: the article ("un", "une", "one") or a scale word alone ("Mille excuses", "a
-/// hundred"), an ordinal outside a date ("premier ministre"), or an idiom of
+/// hundred", "des millions"), an ordinal outside a date ("premier ministre"), compound ones
+/// included ("vingt-deuxième", "twenty-first"), or an idiom of
 /// `SpokenNumberLexicon.idioms` ("cent fois"). "deux ou trois choses" stays: each number is
 /// small, simple and followed by nothing that counts. Nor a span that touches a digit run
 /// ("5 cent 6 euros", "2 millions", #1221): the engine wrote that number half in digits, and
