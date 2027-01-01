@@ -585,6 +585,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// The update held during an alert's window joins the queue behind a slow write, and the
     /// ring changes before it leaves: it shows the newest ring, not the one of its queueing.
     /// The slow write is an abandoned dictation's return to standby, which no window holds.
+    ///
+    /// The dictation's phases are shown before the alert is let go: each is sent from its own task,
+    /// outside the queue, and ActivityKit drops a content that reaches it after a newer one
+    /// (« Event is obsolete »). Sent with them, the alert was dropped in CI run 53130952601 (#1413).
     func testTheHeldUpdateShowsTheRingOfItsSend() async throws {
         try await letTheEarlierWritesThrough()
         let writes = HeldWrites()
@@ -593,7 +597,9 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
         try await waitUntil("the alert is about to be written") { writes.contexts == ["alert"] }
         manager.transitionToRecording()
+        try await waitForPhase(.recording)
         manager.transitionToTranscribing()
+        try await waitForPhase(.transcribing)
         manager.recoverFromAbandonedStage()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
         writes.release(0)
