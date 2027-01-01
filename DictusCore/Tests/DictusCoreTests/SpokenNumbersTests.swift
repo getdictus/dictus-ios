@@ -687,22 +687,54 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("May twenty-first twenty twenty-six", "May 21, 2026")
     }
 
-    /// "May" opens a question as often as it names the month.
-    func testOneAfterMayIsADayOnlyWithASignOfADate() {
-        for text in ["May one of us leave?", "And May one ask why?", "May one, then, go?"] { assertEnglish(text, text) }
+    /// Inside a sentence the verb is written "may": only a "May" that opens one can be a question.
+    func testMayOneIsAQuestionOnlyAtTheStartOfASentence() {
+        for text in [
+            "May one ask a question?", "May one ask why?", "May one of us leave?", "Thanks. May one ask why?",
+            "Thanks! May one ask why?", "Really? May one ask why?", "Well… May one ask why?", "Thanks.\nMay one ask why?",
+            "Thanks\nMay one ask why?", "\"May one ask why?\"", "“May one ask why?”", "Thanks. \"May one ask why?\"",
+            "Thanks. “May one ask why?”", "\"Thanks.\" May one ask why?", "Thanks. (May one ask why?)", "why may one ask?"
+        ] {
+            assertEnglish(text, text)
+        }
+    }
+
+    func testMayOneIsADateEverywhereElse() {
         assertEnglish("on May one", "on May 1")
         assertEnglish("It starts on May one at noon.", "It starts on May 1 at noon.")
         assertEnglish("from April two to May one", "from April 2 to May 1")
         assertEnglish("The meeting is scheduled for May one.", "The meeting is scheduled for May 1.")
         assertEnglish("Through May one", "Through May 1")
         assertEnglish("throughout May one", "throughout May 1")
+        assertEnglish("as of May one", "as of May 1")
+        assertEnglish("the week of May one", "the week of May 1")
+        assertEnglish("between May one and May five", "between May 1 and May 5")
+        assertEnglish("starting May one", "starting May 1")
+        assertEnglish("during May one", "during May 1")
+        assertEnglish("Monday, May one", "Monday, May 1")
+        assertEnglish("The deadline is May one.", "The deadline is May 1.")
+        assertEnglish("at nine a.m., May one at the office", "at nine a.m., May 1 at the office")
+        // Accepted: after a colon or a comma, the same as before these rules.
+        assertEnglish("He said: May one ask why?", "He said: May 1 ask why?")
+        // At the start, what follows says it: a year, a range, a verb, or nothing tied to it.
         assertEnglish("May one twenty twenty-six", "May 1, 2026")
         assertEnglish("May one two thousand twenty-six", "May 1, 2026")
         assertEnglish("May one 2026", "May 1 2026")
+        assertEnglish("May one, 2026", "May 1, 2026")
+        assertEnglish("May one to May five", "May 1 to May 5")
+        assertEnglish("May one through May five", "May 1 through May 5")
+        assertEnglish("May one until May five", "May 1 until May 5")
+        assertEnglish("May one till May five", "May 1 till May 5")
+        assertEnglish("May one and May five", "May 1 and May 5")
+        assertEnglish("May one is a holiday.", "May 1 is a holiday.")
+        assertEnglish("May one was a holiday.", "May 1 was a holiday.")
+        assertEnglish("May one will be a holiday.", "May 1 will be a holiday.")
+        assertEnglish("May one.", "May 1.")
         // The other days and the other months are as before.
         assertEnglish("May two", "May 2")
         assertEnglish("May first", "May 1")
         assertEnglish("June one", "June 1")
+        assertEnglish("June one is a holiday", "June 1 is a holiday")
     }
 
     // MARK: - Positions around the rules of #1465 and #1466
