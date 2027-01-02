@@ -83,8 +83,8 @@ final class TypingSessionCountersTests: XCTestCase {
 
     /// A stale row (#1250 review): the bar was built from "conce", the user typed on to
     /// "je concern" before tapping. The keyboard counts a pick in `applyReplacement`, which
-    /// only the `.ok` / `.replace` outcomes of these two gates reach (`replaceCurrentWord`,
-    /// `applyUndoModeSuggestion` in KeyboardRootView, a view no test target builds), so the
+    /// only the `.ok` / `.replace` outcomes of these two gates reach (through `SuggestionTap.lift`,
+    /// called by KeyboardRootView, a view no test target builds), so the
     /// gates are what a stale tap must fail. The tap mirrors the view's switch on them.
     func testAStaleRowTapIsNotCountedAsAPick() {
         var counters = TypingSessionCounters()

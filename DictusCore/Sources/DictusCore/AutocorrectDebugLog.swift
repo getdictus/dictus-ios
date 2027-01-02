@@ -269,6 +269,16 @@ public enum AutocorrectDebugLog {
         write("AUTOCORRECT-ABORT word=\"\(word)\" reason=\(reason) ctx=\"\(contextTail)\"")
     }
 
+    /// A tap on the suggestion bar wrote nothing (#1478): why, and nothing of what was typed.
+    public static func suggestionTapRefused(_ refusal: SuggestionTap.Refusal) {
+        guard enabled else { return }
+        write(suggestionTapRefusedLine(refusal))
+    }
+
+    static func suggestionTapRefusedLine(_ refusal: SuggestionTap.Refusal) -> String {
+        "SUGGESTION-TAP-REFUSED reason=\(refusal.rawValue)"
+    }
+
     /// Snapshot of the live context right before an autocorrect replacement (#191).
     public static func applyBefore(word: String, correction: String, prevWord: String?, contextTail: String) {
         guard enabled else { return }

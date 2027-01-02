@@ -104,6 +104,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// Nil before the first non-zero width on iPad; never read or written on iPhone.
     private var lastReconciledPadFloating: Bool?
 
+    /// What the suggestion bar showed when a finger landed on it (#1478).
+    private let suggestionTouches = SuggestionTouches()
+
     /// Height constraint for the SwiftUI hosting view (toolbar + recording overlay).
     /// Changes from toolbarHeight (52pt) to full height when recording overlay is active.
     private var hostingHeightConstraint: NSLayoutConstraint?
@@ -277,6 +280,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             controllerID: controllerID,
             fullAccess: fullAccess,
             suggestionState: suggestionState,
+            suggestionTouches: suggestionTouches,
             bridge: keyBridge,
             onLanguageChanged: { [weak self] newLang in
                 self?.handleLanguageChange(newLang)
@@ -290,6 +294,15 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
                 self.logFirstFrame("firstRootRender", mode: presented, showsOverlay: presented == .recording)
             }
         )
+        suggestionTouches.readField = { [weak self] in
+            guard let proxy = self?.textDocumentProxy else { return SuggestionTap.Field(before: nil) }
+            return SuggestionTap.Field(
+                document: DictusTextProxyIdentity.documentIdentifier(of: proxy)?.uuidString,
+                before: proxy.documentContextBeforeInput,
+                after: proxy.documentContextAfterInput,
+                selected: proxy.selectedText
+            )
+        }
         let hosting = UIHostingController(rootView: rootView)
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
@@ -313,6 +326,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         addChild(hosting)
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
         hosting.view.backgroundColor = .clear
+        hosting.view.addGestureRecognizer(SuggestionTouchRecognizer(suggestionTouches))
         // Hide hosting view until viewWillAppear has applied the correct state.
         // During cold start, there's a gap between viewDidLoad (hosting created with
         // toolbar content) and viewWillAppear (constraint + SwiftUI state synchronized).
