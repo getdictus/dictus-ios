@@ -1,0 +1,94 @@
+## lettre-coincee
+warm {'(vide)': 1}
+pair-nj80 {'N': 4, 'Nj': 1}
+pair-nj150 {'Nj': 5}
+pair-de80 {'D': 5}
+pair-de150 {'De': 5}
+pair-bh80 {'B': 5}
+pair-ju80 {'J': 4, 'Ju': 1}
+pair-fr80 {'F': 5}
+pair-ce80 {'Ce': 5}
+pair-qa80 {'Q': 4, 'Qa': 1}
+pair-gt80 {'G': 5}
+pair-ed80 {'Ed': 5}
+pair-bo80 {'Bo': 5}
+pair-se80 {'Se': 5}
+delai-nj-80 {'Nj': 3, 'N': 7}
+delai-nj-100 {'Nj': 10}
+delai-nj-120 {'Nj': 10}
+delai-nj-150 {'Nj': 10}
+delai-de-80 {'De': 5, 'D': 5}
+delai-de-100 {'De': 10}
+delai-de-120 {'De': 10}
+delai-de-150 {'De': 10}
+apres-espace {'N > Nj  > Nj o': 5}
+apres-effacer {'N > N > No': 3, 'Nj > N > No': 2}
+apres-envoyer {'N > (vide) > jo': 5}
+apres-rien {'Nj > Nj > Njo': 1, 'N > N > Njo': 2}
+## ctl-avant-controles
+warm {'(vide)': 1}
+suite-space {'Nj  > Nj o': 5}
+suite-delete {'N > No': 5}
+suite-send {'(vide) > O': 3, '(vide) > jo': 2}
+glissement-e-r {'R': 10}
+glissement-n-j {'J': 10}
+pouces-e-o {'Eo': 10}
+pouces-n-j {'Nj': 10}
+pouces-n-j-e {'Nje': 10}
+accent-e-sans-bouger {'E': 5}
+accent-e-cran-1 {'E': 5}
+accent-e-cran-2 {'E': 5}
+## ctl-avant-accents
+warm {'(vide)': 1}
+accent-É {'É': 5}
+accent-È {'È': 5}
+## ctl-avant-glisse
+warm {'(vide)': 1}
+swipe-merci {'Merci': 5}
+swipe-bonjour {'Bonjour': 5}
+## ctl-apres-controles
+warm {'(vide)': 1}
+suite-space {'Nj  > Nj o': 5}
+suite-delete {'N > No': 5}
+suite-send {'(vide) > O': 5}
+glissement-e-r {'R': 10}
+glissement-n-j {'J': 10}
+pouces-e-o {'Eo': 10}
+pouces-n-j {'Nj': 10}
+pouces-n-j-e {'Nje': 10}
+accent-e-sans-bouger {'E': 5}
+accent-e-cran-1 {'E': 5}
+accent-e-cran-2 {'E': 5}
+## ctl-apres-accents
+warm {'(vide)': 1}
+accent-É {'É': 5}
+accent-È {'È': 5}
+## ctl-apres-suites-lentes
+warm {'(vide)': 1}
+apres-espace {'Nj > Nj  > Nj o': 5}
+apres-effacer {'Nj > N > No': 5}
+apres-envoyer {'Nj > (vide) > O': 5}
+## ctl-apres-glisse
+warm {'(vide)': 1}
+swipe-merci {'Merci': 5}
+swipe-bonjour {'Bonjour': 5}
+## ipad-avant-Host-ipad
+warm {'(vide)': 1}
+de-80 {'De > Deo': 10}
+nj-80 {'Nj > Njo': 10}
+accent-e {'É': 5}
+## ipad-apres-Host-ipad
+warm {'(vide)': 1}
+de-80 {'De > Deo': 10}
+nj-80 {'Nj > Njo': 10}
+accent-e {'É': 5}
+## ipad-avant-HostPhone-ipad
+warm {'(vide)': 1}
+de-80 {'De > Deo': 10}
+nj-80 {'Nj > Njo': 10}
+accent-e {'E': 5}
+## ipad-apres-HostPhone-ipad
+warm {'(vide)': 1}
+de-80 {'De > Deo': 10}
+nj-80 {'Nj > Njo': 10}
+accent-e {'E': 5}

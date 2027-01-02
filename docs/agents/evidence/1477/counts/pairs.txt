@@ -1,0 +1,18 @@
+## avant-develop
+de-150 | essais 20 | {'ok': 20} | écart réel 147..158 ms
+de-80 | essais 20 | {'en attente': 14, 'ok': 6} | écart réel 78..89 ms
+fr-150 | essais 20 | {'ok': 20} | écart réel 149..159 ms
+fr-80 | essais 20 | {'ok': 3, 'en attente': 17} | écart réel 78..89 ms
+ju-150 | essais 20 | {'ok': 20} | écart réel 149..159 ms
+ju-80 | essais 20 | {'en attente': 19, 'ok': 1} | écart réel 78..90 ms
+nj-150 | essais 20 | {'ok': 20} | écart réel 151..159 ms
+nj-80 | essais 20 | {'ok': 2, 'en attente': 18} | écart réel 77..88 ms
+## apres-fix
+de-150 | essais 20 | {'ok': 20} | écart réel 147..159 ms
+de-80 | essais 20 | {'ok': 20} | écart réel 80..89 ms
+fr-150 | essais 20 | {'ok': 20} | écart réel 150..159 ms
+fr-80 | essais 20 | {'ok': 20} | écart réel 77..90 ms
+ju-150 | essais 20 | {'ok': 20} | écart réel 150..160 ms
+ju-80 | essais 20 | {'ok': 20} | écart réel 81..89 ms
+nj-150 | essais 20 | {'ok': 20} | écart réel 144..159 ms
+nj-80 | essais 20 | {'ok': 20} | écart réel 79..88 ms

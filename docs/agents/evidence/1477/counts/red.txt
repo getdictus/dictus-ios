@@ -1,0 +1,4 @@
+	 Executed 54 tests, with 2 tests skipped and 2 failures (0 unexpected) in 33.935 (33.956) seconds
+	 Executed 54 tests, with 2 tests skipped and 2 failures (0 unexpected) in 33.935 (33.957) seconds
+DictusAppTests/KeyGridWidthTests.swift:1764: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingOnABubblesShadowTypesItsKeyOnLift] : XCTAssertTrue failed - the finger is given to KeyOverlayShadowView
+DictusAppTests/KeyGridWidthTests.swift:1770: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingOnABubblesShadowTypesItsKeyOnLift] : XCTAssertEqual failed: ("["n"]") is not equal to ("["n", "k"]")
