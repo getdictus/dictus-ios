@@ -1735,6 +1735,42 @@ extension KeyGridWidthTests {
     }
 }
 
+// MARK: - A finger landing on the shadow of a key's bubble (#1475)
+
+extension KeyGridWidthTests {
+    /// The bubble of « n » is up when the next finger lands on « k », above it in these rows, where
+    /// the bubble's shadow is drawn. The shadow leaves the screen with the bubble, and a view that has left no
+    /// longer passes its finger's lift on: the keyboard has to be the one that is touched.
+    func testAFingerLandingOnABubblesShadowTypesItsKeyOnLift() throws {
+        let press = try keyboard(
+            in: .floating, model: "iPhone18,3", floating: layout(Self.floatingKeys), docked: layout(Self.dockedKeys))
+        press.keyboard.traitOverrides.userInterfaceIdiom = .phone
+        press.keyboard.updateTraitsIfNeeded()
+        press.finger.point = try middle(of: path(of: "n", in: .floating), in: press.keys)
+        land(press.finger, on: press.keyboard)
+        press.keyboard.layoutIfNeeded()
+
+        let bubble = try XCTUnwrap(press.keyboard.overlays[.input(key: "n", alternate: nil)], "no bubble")
+        let shadow = try XCTUnwrap(
+            press.keyboard.subviews.first { $0 !== bubble && $0.layer.shadowOpacity > 0 }, "the bubble has no shadow")
+        let key = try XCTUnwrap(press.keys.layoutAttributesForItem(at: path(of: "k", in: .floating))?.frame)
+        let onBoth = shadow.frame.intersection(key)
+        XCTAssertFalse(onBoth.isEmpty, "the shadow does not reach « k », so this test proves nothing")
+        let next = FixedTouch(at: CGPoint(x: onBoth.midX, y: onBoth.midY))
+
+        // As UIKit does: the view under the finger gets the whole touch, and hands it up the
+        // responder chain.
+        let touched = try XCTUnwrap(press.keyboard.hitTest(next.point, with: nil))
+        XCTAssertTrue(touched === press.keyboard, "the finger is given to \(type(of: touched))")
+        press.keyboard.touchesEnded([press.finger], with: nil)
+        touched.touchesBegan([next], with: nil)
+        wait(0.2)
+        XCTAssertNil(shadow.superview, "the shadow is still there, so this test proves nothing")
+        touched.touchesEnded([next], with: nil)
+        XCTAssertEqual(press.typed.letters, ["n", "k"])
+    }
+}
+
 /// A finger at one point of the grid.
 private final class FixedTouch: UITouch {
     var point: CGPoint
