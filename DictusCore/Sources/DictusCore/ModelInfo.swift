@@ -786,7 +786,7 @@ public struct ModelInfo: Identifiable {
     /// Whether this model is safe to expose on a device with the given capabilities.
     ///
     /// For the quantized Whisper Turbo variants (`_v20240930_turbo_632MB` and the
-    /// deprecated `_954MB`): requires an A15 or later (#660), not an iPad Pro M4 (#931), and ≥ 6 GB RAM. This matches Argmax's published
+    /// deprecated `_954MB`): requires an A15 or later (#660) and ≥ 6 GB RAM. This matches Argmax's published
     /// compatibility matrix: the iPhone 14/15/16/17 families (iPhone14,X through
     /// iPhone18,X in Apple identifier nomenclature) list both variants as supported,
     /// and those devices ship with 6 GB+ RAM.
@@ -815,8 +815,7 @@ public struct ModelInfo: Identifiable {
     /// and that sentence must be localized. DictusCore owns the policy; the app layer
     /// maps each case to its French/English wording in `ModelInfo+Localized.swift`.
     public enum IncompatibilityReason: Equatable, Sendable {
-        /// The chip cannot run the variant: it predates it in Argmax's support matrix, or
-        /// the variant is known to fail on it (Turbo on the iPad Pro M4, #931). Not memory.
+        /// The chip predates the variant in Argmax's support matrix. Not memory.
         case hardwareGeneration
         /// The device has less RAM than the variant needs.
         case insufficientMemory(requiredGB: Int)
@@ -850,21 +849,18 @@ public struct ModelInfo: Identifiable {
         // build keeps it, usable and selectable from the ungated Downloaded section, until
         // they change model themselves. Nothing moves them off it (Pierre, 2026-11-06).
         //
-        // The iPad Pro M4 is refused the same way, on a measured failure rather than the
-        // matrix (#931, see `DeviceCapabilities.isIPadProM4`). Same consequences: the
-        // Available row is greyed, the recommendation falls back through `isSupported`,
-        // and an installed Turbo stays usable from the Downloaded section.
+        // The iPad Pro M4 was refused here too (#937), until its mel spectrogram was moved off
+        // the GPU, the likely cause (#931, see `DeviceCapabilities.melComputePolicy`).
         if identifier == CohereNanoModelRepository.catalogueIdentifier {
             return Self.cohereNanoIncompatibilityReason(on: capabilities)
         }
         guard Self.turboIdentifiers.contains(identifier) else { return nil }
-        if capabilities.isPreA15 || capabilities.isIPadProM4 { return .hardwareGeneration }
+        if capabilities.isPreA15 { return .hardwareGeneration }
         return capabilities.physicalMemoryGB >= 6 ? nil : .insufficientMemory(requiredGB: 6)
     }
 
     /// Cohere Nano's device floor (#1164): an A15 or later with 6 GB of memory or more,
-    /// Whisper Turbo's floor without Turbo's iPad Pro M4 exception, which is about a Turbo
-    /// compile.
+    /// Whisper Turbo's floor.
     ///
     /// A DECISION, NOT A MEASUREMENT. Nobody has run Nano on an iPhone yet. What it rests on:
     /// the download is Turbo's size (530 MB against 646 MB) and the Neural Engine holds the

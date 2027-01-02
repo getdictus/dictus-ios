@@ -72,6 +72,7 @@ Accueil then shows the text in « Dernière transcription » (on a fresh install
 
 ## Gotchas
 
+- **A simulator lets a backgrounded app use the GPU and runs every Whisper stage on the CPU**, so the failure of #931 never happens there by itself. `drive.sh relaunch -DictusDebugRefuseBackgroundGPU YES` (Debug only) throws Core ML's error when a Whisper transcription runs in the background and the device's policy leaves a stage on the GPU: an iPad Pro M4 device inserts the text (`mel=cpuOnly`), an iPhone 17 fails (`mel=default`), although a real one works. It proves the policy, not the device. Pass it again after `full-access`, which kills DictusApp.
 - **The banner's real trigger is device-only.** The seeded key proves the banner, the tap and the card; that a call during a dictation actually ends in `polishInsertionRefused` and the banner is a physical iPhone check (#860's acceptance).
 
 - **The `kbd.recording` capture is stale (#1442).** `docs/agents/screens/kbd.recording.png` dates from 2026-10-20: it still shows the shadow around ✕ and ✓ that #1442 removes, cut by the keyboard's edge, and no green ring around ✓. #1442 carries no image, so the current look is on its proofs branch: [`kbd.recording-after.png`](https://github.com/getdictus/dictus-ios/blob/proofs/1442/kbd.recording-after.png) (recording state seeded through the App Group, no microphone).
