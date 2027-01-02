@@ -3,25 +3,6 @@
 import UIKit
 import DictusCore
 
-/// The current mode of the suggestion bar.
-///
-/// WHY an enum:
-/// The suggestion bar displays different content depending on context:
-/// - idle: empty bar (user just typed a space or field is empty)
-/// - completions: showing word completions for partial input
-/// - corrections: showing spell corrections for a complete misspelled word
-/// The UI layer uses this to style the bar differently per mode.
-enum SuggestionMode {
-    case idle
-    case completions
-    case corrections
-    case candidates       // Typed word kept: candidates offered for a tap, none applied on space (#993)
-    case predictions      // After space: showing n-gram predicted next words
-    case undoAvailable    // After autocorrect: showing undo option for previous correction
-    case swipePreview     // While swiping: what the path reads as so far (#948)
-    case swipeAlternatives // After a swipe: its other readings, a tap replaces the word (#948)
-}
-
 /// Tracks the last autocorrection so the user can undo it.
 ///
 /// WHY:
