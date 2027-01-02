@@ -242,7 +242,9 @@ final class UserDictionaryLoggingTests: XCTestCase {
         UserDictionary.shared.learn("zorglub")
         assertLogContains("USERDICT-LEARN word=\"zorglub\" count=1 learnedCount=1", logContents())
 
-        // Migrated: a legacy store arriving without timestamps.
+        // Migrated: a legacy store arriving without timestamps. Reset first: dates that go
+        // missing under a copy that has some are unreadable, not legacy (#1293).
+        UserDictionary.shared.resetAll()
         clearLog()
         seedStore(words: ["kubernetes": 2], lastUsed: nil)
         assertLogContains("USERDICT-MIGRATE words=[\"kubernetes\"]", logContents())

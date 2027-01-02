@@ -94,7 +94,7 @@ import os
 /// 3. **UserDefaults is the exception, and its observers inherit the lock.** The
 ///    store's own persistence runs under the lock so the saves keep the writes'
 ///    order. Every `set` posts `UserDefaults.didChangeNotification` synchronously, on
-///    the writing thread, *while the lock is held* (measured: four posts for one
+///    the writing thread, *while the lock is held* (measured: five posts for one
 ///    `learn`). An observer of that notification, or a KVO observer of these keys,
 ///    must therefore not call `UserDictionary` from inside the callback, not even
 ///    `count`: it would hit rule 1. One that needs the dictionary defers the work,
@@ -108,8 +108,22 @@ import os
 /// like the others: merge the remote map into `Store` under the lock, persist in the
 /// same critical section. Nothing here has to be redrawn for it, and the concurrency
 /// test already runs a second writer on its own queue. What this lock does not cover is
-/// the *other process*: DictusApp and the keyboard share the store through the App
-/// Group, and `reload()` stays the way one picks up the other's writes.
+/// the *other process*: that is the next section's.
+///
+/// WHY EVERY CHANGE READS FIRST (#1293):
+/// DictusApp and the keyboard each hold the dictionary in memory and save all of it. With
+/// both on screen (iPad split view, Slide Over), a save from a copy read minutes earlier
+/// undid the other's change: a deleted word came back, a word just learned was lost, a
+/// reset was undone. So every change now starts from what is stored: if the other process
+/// saved since this copy was read, read again, apply the change, save at once. A counter
+/// beside the maps (`saveCountKey`) says whether it did, so the common case, one process
+/// writing, reads one number.
+///
+/// WHY no lock between the processes: one person uses both screens, so two saves in the
+/// same milliseconds are rare. They can still lose one of the two changes, a word just
+/// learned included, where the keyboard's old copy used to write it back (PR #1446). The
+/// counter only tells what a change must read, and `reload()` stays the way to pick up
+/// everything, writes of an older build included.
 public final class UserDictionary: @unchecked Sendable {
 
     /// Singleton shared instance. Uses App Group storage.
@@ -155,6 +169,10 @@ public final class UserDictionary: @unchecked Sendable {
     /// Key for the one-shot flag recording that the trie-duplicate prune has run.
     /// See `pruneTrieDuplicatesIfNeeded(using:)`.
     static let prunedTrieDuplicatesKey = "dictus.userDictionary.prunedTrieDuplicates"
+
+    /// Key for the number of saves made so far, by either process (#1293). It only goes up,
+    /// a reset included. Older builds ignore it.
+    static let saveCountKey = "dictus.userDictionary.saveCount"
 
     /// Number of times a word the base dictionary does not know must be typed
     /// before `recordUsage` learns it (#287 decision 3).
@@ -206,10 +224,13 @@ public final class UserDictionary: @unchecked Sendable {
     /// type's header for why, and `read` and `write` for the only two ways in.
     private let store: OSAllocatedUnfairLock<Store>
 
-    private init() {
+    /// Internal and not private so the tests can stand two instances on one store, one for
+    /// DictusApp and one for the keyboard, or give one a store that refuses writes (#1293).
+    init(defaults: @escaping () -> UserDefaults = { AppGroup.defaults }) {
         var reports = Reports()
-        var initial = Store()
+        var initial = Store(sharedDefaults: defaults)
         initial.load(reporting: &reports)
+        initial.countSave()
         store = OSAllocatedUnfairLock(initialState: initial)
         reports.emit()
     }
@@ -225,10 +246,15 @@ public final class UserDictionary: @unchecked Sendable {
     /// collected once the lock is released. Every writer, today's and #103's, goes
     /// through here, and each one moves `Store.revision` on, so a caller that
     /// worked from a snapshot can tell whether the store changed since.
-    private func write<T>(_ body: (inout Store, inout Reports) -> T) -> T {
+    ///
+    /// What the other process saved since is read first (#1293), except by `reload()`,
+    /// which reads everything anyway.
+    private func write<T>(readingFirst: Bool = true, _ body: (inout Store, inout Reports) -> T) -> T {
         var reports = Reports()
         let result = store.withLockUnchecked { store in
+            if readingFirst { store.loadIfTheOtherProcessSaved(reporting: &reports) }
             let result = body(&store, &reports)
+            store.countSave()
             store.revision &+= 1
             return result
         }
@@ -244,14 +270,21 @@ public final class UserDictionary: @unchecked Sendable {
     /// once would then knock out each other's fresh snapshots with commits that did
     /// nothing, and could both run out of attempts on a store that had stopped
     /// changing.
+    ///
+    /// A save by the other process moves the revision, so the caller starts again from it.
     private func write<T>(
         ifStillAt revision: UInt64,
         _ body: (inout Store, inout Reports) -> T
     ) -> T? {
         var reports = Reports()
         let result: T? = store.withLockUnchecked { store in
-            guard store.revision == revision else { return nil }
+            store.loadIfTheOtherProcessSaved(reporting: &reports)
+            guard store.revision == revision else {
+                store.countSave() // The read above may have saved a repair.
+                return nil
+            }
             let result = body(&store, &reports)
+            store.countSave()
             store.revision &+= 1
             return result
         }
@@ -371,7 +404,7 @@ public final class UserDictionary: @unchecked Sendable {
 
     /// Reload from App Group (useful if the other process updated the dictionary).
     public func reload() {
-        write { $0.load(reporting: &$1) }
+        write(readingFirst: false) { $0.load(reporting: &$1) }
     }
 
     /// Removes, once ever, every entry the base dictionary already knows
@@ -509,11 +542,60 @@ private struct Store {
     /// lock from a snapshot see whether the store moved since (the prune does).
     var revision: UInt64 = 0
 
+    /// Where the store is kept, asked for at each use as `AppGroup.defaults` is.
+    let sharedDefaults: () -> UserDefaults
+    private var defaults: UserDefaults { sharedDefaults() }
+
+    /// The save count this copy is up to date with (#1293), 0 before the first read. Nil once
+    /// a save was refused: this copy then holds words the store does not, and only `reload()`
+    /// replaces it.
+    private var knownSaves: Int? = 0
+
+    /// Whether anything was written since the last `countSave`.
+    private var saved = false
+
+    init(sharedDefaults: @escaping () -> UserDefaults) {
+        self.sharedDefaults = sharedDefaults
+    }
+
+    private mutating func set(_ value: Any, forKey key: String) {
+        defaults.set(value, forKey: key)
+        saved = true
+    }
+
+    /// Reads the store again if the other process saved since this copy was read (#1293).
+    ///
+    /// WHY "greater" and not "different": a store that cannot be read counts 0. Reading it
+    /// would empty this copy, and the next save would then erase every word.
+    mutating func loadIfTheOtherProcessSaved(reporting reports: inout Reports) {
+        guard let knownSaves, defaults.integer(forKey: UserDictionary.saveCountKey) > knownSaves else { return }
+        load(reporting: &reports)
+        revision &+= 1
+    }
+
+    /// Counts what was just saved, once everything else is written, so that a process that
+    /// sees the new count finds the words that go with it.
+    mutating func countSave() {
+        guard saved else { return }
+        saved = false
+        let defaults = defaults
+        let found = defaults.integer(forKey: UserDictionary.saveCountKey)
+        let count = max(found, knownSaves ?? 0) + 1
+        defaults.set(count, forKey: UserDictionary.saveCountKey)
+        if defaults.integer(forKey: UserDictionary.saveCountKey) < count {
+            // Refused, for example a keyboard with no write access to the App Group.
+            knownSaves = nil
+        } else if let known = knownSaves, found <= known {
+            knownSaves = count
+        }
+        // Otherwise the other process saved meanwhile: the next change reads the store again.
+    }
+
     /// The one-shot prune flag. It lives in UserDefaults rather than in memory, but
     /// it is read and written only under the lock, like the rest of the state, so
     /// the check and the set of a prune are one step.
     var hasPrunedTrieDuplicates: Bool {
-        AppGroup.defaults.bool(forKey: UserDictionary.prunedTrieDuplicatesKey)
+        defaults.bool(forKey: UserDictionary.prunedTrieDuplicatesKey)
     }
 
     // MARK: Learning
@@ -561,7 +643,7 @@ private struct Store {
         }
 
         boundPendingWords()
-        AppGroup.defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
+        set(pendingWords, forKey: UserDictionary.pendingKey)
         return false
     }
 
@@ -627,7 +709,7 @@ private struct Store {
         // stays observable — without this, a device that has pruned once can
         // never show that the mechanism still works, and "already done" and
         // "broken" read identically in an export forever after.
-        AppGroup.defaults.removeObject(forKey: UserDictionary.prunedTrieDuplicatesKey)
+        defaults.removeObject(forKey: UserDictionary.prunedTrieDuplicatesKey)
 
         reports.add {
             PersistentLog.log(.userDictionaryReset(clearedCount: clearedCount))
@@ -661,13 +743,12 @@ private struct Store {
             pendingWords.removeValue(forKey: word)
         }
 
-        let defaults = AppGroup.defaults
-        defaults.set(true, forKey: UserDictionary.prunedTrieDuplicatesKey)
-        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
-        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
-        defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
+        set(true, forKey: UserDictionary.prunedTrieDuplicatesKey)
+        set(learnedWords, forKey: UserDictionary.storageKey)
+        set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        set(pendingWords, forKey: UserDictionary.pendingKey)
         if casingsChanged {
-            defaults.set(casings, forKey: UserDictionary.casingKey)
+            set(casings, forKey: UserDictionary.casingKey)
             casingsChanged = false
         }
 
@@ -714,12 +795,39 @@ private struct Store {
     }
 
     mutating func load(reporting reports: inout Reports) {
-        let defaults = AppGroup.defaults
-        learnedWords = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
-        pendingWords = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int] ?? [:]
-        lastUsed = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:]
-        casings = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+        let defaults = defaults
+        var count = 0
+        var isWhole = false
+        // Read again if the other process saved meanwhile (#1293): the repairs below would drop
+        // the date and casing of a word it just learned. The words come last, so that a save
+        // still under way shows a word with no date rather than a date with no word.
+        for _ in 0..<3 where !isWhole {
+            count = max(count, defaults.integer(forKey: UserDictionary.saveCountKey))
+            let casing = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String]
+            let used = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int]
+            let pending = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int]
+            let words = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int]
+            guard words != nil || (count == 0 && (used ?? [:]).isEmpty && lastUsed.isEmpty) else {
+                // Something was saved, or there are dates, stored or in this copy, yet there is
+                // no list: it cannot be read, so this copy stays and the next change reads again
+                // (-1 when the counter is 0). Or no word was ever learned, only seen once: the
+                // probation is taken for that.
+                pendingWords = pending ?? pendingWords
+                knownSaves = min(knownSaves ?? 0, count - 1)
+                return
+            }
+            if words == nil { (pendingWords, lastUsed, casings) = ([:], [:], [:]) }
+            // A map this copy has and the store does not show cannot be read: this copy's stays.
+            let isPartial = (used == nil && !lastUsed.isEmpty)
+                || (casing == nil && !casings.isEmpty) || (pending == nil && !pendingWords.isEmpty)
+            (learnedWords, pendingWords) = (words ?? [:], pending ?? pendingWords)
+            (lastUsed, casings) = (used ?? lastUsed, casing ?? casings)
+            isWhole = !isPartial && defaults.integer(forKey: UserDictionary.saveCountKey) == count
+        }
+        knownSaves = isWhole ? count : max(count - 1, 0)
         casingsChanged = false
+        // Never whole: nothing is repaired, and the next change reads again.
+        guard isWhole else { return }
         stampEntriesMissingATimestamp(reporting: &reports)
         discardStaleEntries(reporting: &reports)
         dropCasingsOfWordsNoLongerLearned()
@@ -731,7 +839,7 @@ private struct Store {
     private mutating func dropCasingsOfWordsNoLongerLearned() {
         dropCasings(of: casings.keys.filter { learnedWords[$0] == nil })
         guard casingsChanged else { return }
-        AppGroup.defaults.set(casings, forKey: UserDictionary.casingKey)
+        set(casings, forKey: UserDictionary.casingKey)
         casingsChanged = false
     }
 
@@ -764,9 +872,8 @@ private struct Store {
         }
         // Their casings go with them in `dropCasingsOfWordsNoLongerLearned`, which
         // the load runs next.
-        let defaults = AppGroup.defaults
-        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
-        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        set(learnedWords, forKey: UserDictionary.storageKey)
+        set(lastUsed, forKey: UserDictionary.lastUsedKey)
 
         let learnedCount = learnedWords.count
         reports.add {
@@ -829,7 +936,7 @@ private struct Store {
         // load: `reload()` runs on every keyboard appearance, and a store that is
         // already fully stamped changes nothing and reports nothing.
         guard lastUsed != before else { return }
-        AppGroup.defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        set(lastUsed, forKey: UserDictionary.lastUsedKey)
 
         let learnedCount = learnedWords.count
         reports.add {
@@ -937,12 +1044,11 @@ private struct Store {
         // Under the lock: each `set` notifies UserDefaults observers right here, on
         // this thread. They must not call back into `UserDictionary` (see the type's
         // header, rule 3).
-        let defaults = AppGroup.defaults
-        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
-        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
-        defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
+        set(learnedWords, forKey: UserDictionary.storageKey)
+        set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        set(pendingWords, forKey: UserDictionary.pendingKey)
         if casingsChanged {
-            defaults.set(casings, forKey: UserDictionary.casingKey)
+            set(casings, forKey: UserDictionary.casingKey)
             casingsChanged = false
         }
     }
