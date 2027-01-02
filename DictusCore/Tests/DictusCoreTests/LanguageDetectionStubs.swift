@@ -24,6 +24,10 @@ struct StubEvidence: LanguageEvidenceSource {
 /// `tools/keyboard-bench/run.sh --pair fr,en --probe <words>` on 2026-11-21 (`test`, `bug`,
 /// `jaihate`, `us` on 2026-11-23), rounded to
 /// two decimals. A word absent from a table is absent from that dictionary.
+///
+/// The English numbers are those of the list shipped before #1147 rebuilt it. They stay as
+/// a fixture for the vote's arithmetic; with the rebuilt list's numbers in their place,
+/// every sentence-level test here still passed (2026-12-24).
 enum ShippedDictionaries {
     static let french = StubEvidence(
         language: .french,

@@ -10,27 +10,26 @@ import DictusCore
 /// Placing them in Settings > A propos > Licences follows the standard iOS
 /// convention (e.g., Settings > General > Legal & Regulatory).
 ///
-/// All 21 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, English word
-/// frequencies (count_1w.txt), FluidAudio, FrequencyWords, German wordlist, giellakbd-ios,
-/// Google Books Ngram, Google Books Ngram Corpus, Grammalecte, Hex, Lexique 3.83,
-/// Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data and CLDR, VivaDicta, WhisperKit,
-/// Wikidata, Wikimedia projects. FluidAudio uses Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1,
-/// DM Sans the SIL Open Font License, the German wordlist and Wikidata CC0 1.0, both Google
-/// Books Ngram entries CC BY 3.0, FrequencyWords and Lexique 3.83 CC BY-SA 4.0, the Wikimedia
-/// projects CC BY-SA 4.0, CC BY 4.0 and CC BY 2.5, Grammalecte MPL 2.0, RLA-ES MPL 1.1, SCOWL
-/// its own notice, the Unicode data the Unicode licence, count_1w.txt no stated licence; all
-/// others use MIT.
+/// All 20 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio,
+/// FrequencyWords, German wordlist, giellakbd-ios, Google Books Ngram, Google Books Ngram
+/// Corpus, Grammalecte, Hex, Lexique 3.83, Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data
+/// and CLDR, VivaDicta, WhisperKit, Wikidata, Wikimedia projects. FluidAudio uses Apache 2.0,
+/// Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open Font License, the German wordlist and
+/// Wikidata CC0 1.0, both Google Books Ngram entries CC BY 3.0, FrequencyWords and Lexique 3.83
+/// CC BY-SA 4.0, the Wikimedia projects CC BY-SA 4.0, the GNU Free Documentation License,
+/// CC BY 4.0 and CC BY 2.5, Grammalecte MPL 2.0, RLA-ES MPL 1.1, SCOWL its own notice, the
+/// Unicode data the Unicode licence; all others use MIT.
 ///
 /// The two Google Books entries credit two different routes to the same corpus (#1143):
-/// "Google Books Ngram" is the Hex models (*.hextm), built from Google's own v3 files;
-/// "Google Books Ngram Corpus" is the next-word models (*_ngrams.dict), built by
+/// "Google Books Ngram" is the Hex models (*.hextm) and the English word list, built from
+/// Google's own v3 files; "Google Books Ngram Corpus" is the next-word models (*_ngrams.dict), built by
 /// tools/ngram_builder.py from orgtre's frequency extracts, which are CC BY 3.0 too.
 ///
-/// count_1w.txt is the source of the English word list (en_frequency.json, built by
-/// scripts/curate_en_dictionary.py) and so of en_spellcheck.dict. Norvig's page puts his
-/// code under MIT and states no licence for the data, which comes from Google's Web 1T
-/// 5-gram corpus (LDC2006T13). It is credited because it ships, not because a licence
-/// asks for it (#1143).
+/// The English word list (`en_frequency.json`, and so en_spellcheck.dict) is built by
+/// scripts/curate_en_dictionary.py from Google Books' counts, SCOWL's words and Hex's chat
+/// and tech words, so those three entries cover it (32 bare contractions, "thats", come from our
+/// own `English.swift`). It replaced Peter Norvig's count_1w.txt, whose corpus (LDC2006T13) is
+/// not licensed for commercial use (#1147).
 ///
 /// FrequencyWords and Lexique 3.83 are the sources of the keyboard's word frequency lists:
 /// `de_frequency.json` (scripts/curate_de_dictionary.py) and the French everyday words
@@ -98,13 +97,6 @@ struct LicensesView: View {
                     author: "The DM Sans Project Authors",
                     url: "https://github.com/googlefonts/dm-fonts",
                     license: dmSansLicense
-                )
-
-                licenseBlock(
-                    name: "English word frequencies (count_1w.txt)",
-                    author: "Peter Norvig",
-                    url: "https://norvig.com/ngrams/",
-                    license: Self.norvigNotice
                 )
 
                 licenseBlock(
@@ -192,7 +184,7 @@ struct LicensesView: View {
                     name: "SCOWL",
                     author: "Kevin Atkinson",
                     url: "http://wordlist.aspell.net",
-                    license: Self.scowlNotice
+                    license: scowlNotice
                 )
 
                 licenseBlock(
@@ -252,6 +244,15 @@ struct LicensesView: View {
         screen, probabilities quantized; for German, the share of capitalised uses \
         computed per word. The English and Spanish models are Hex's; the French and German \
         ones are Dictus's, built with Hex's script.
+
+        The English keyboard's word list (en_frequency.json) and its spelling dictionary \
+        (en_spellcheck.dict) are derived from the same data, its English and English \
+        Fiction corpora. Changes: word counts summed over 2000-2019, lowercased, the two \
+        corpora averaged, kept only for words in SCOWL (sizes up to 70) or of one or two \
+        letters, chat and tech words from Hex added, known misspellings removed, the most \
+        frequent words kept, 40,000 in all with 32 contractions without their apostrophe \
+        ("thats") from the keyboard's own table, their counts flattened and rescaled, and \
+        compiled into a trie.
         """
 
     private static let orgtreNgramNotice = """
@@ -269,17 +270,6 @@ struct LicensesView: View {
         in the Dictus repository.
 
         https://creativecommons.org/licenses/by/3.0/
-        """
-
-    private static let norvigNotice = """
-        The English keyboard's word list (en_frequency.json) and its spelling dictionary \
-        (en_spellcheck.dict) are derived from count_1w.txt by Peter Norvig \
-        (https://norvig.com/ngrams/), the most frequent English words with their counts. \
-        That data is derived from the Google Web Trillion Word Corpus (Thorsten Brants and \
-        Alex Franz, 2006, "Web 1T 5-gram Version 1", distributed by the Linguistic Data \
-        Consortium). Peter Norvig's code on that page is under the MIT licence; the data \
-        file carries no explicit licence. Changes: the 40,000 most frequent words kept, \
-        lowercased, known misspellings removed, compiled into a trie.
         """
 
     private static let frequencyWordsNotice = """
@@ -330,14 +320,23 @@ struct LicensesView: View {
 
         Wikiquote, Wikibooks and Wikivoyage text is licensed under the Creative Commons \
         Attribution-ShareAlike 4.0 International License \
-        (https://creativecommons.org/licenses/by-sa/4.0/).
+        (https://creativecommons.org/licenses/by-sa/4.0/) and the GNU Free Documentation \
+        License; some text may be available only under the Creative Commons license. \
+        Wikimedia's page (https://dumps.wikimedia.org/legal.html) gives no version of the GNU \
+        license; version 1.3 is at https://www.gnu.org/licenses/fdl-1.3.html.
 
-        Wikinews text is licensed under the Creative Commons Attribution 2.5 License \
-        (https://creativecommons.org/licenses/by/2.5/). Recent text is under the Creative \
-        Commons Attribution 4.0 International License \
-        (https://creativecommons.org/licenses/by/4.0/) in English and Spanish, and under the \
-        Creative Commons Attribution-ShareAlike 4.0 International License in French. Text \
-        published before 2005-09-25 (2005-09-24 in French) is in the public domain.
+        Wikinews text is licensed under these Creative Commons licenses: Attribution 2.5 \
+        (https://creativecommons.org/licenses/by/2.5/), Attribution 4.0 International \
+        (https://creativecommons.org/licenses/by/4.0/) and Attribution-ShareAlike 4.0 \
+        International.
+        English: Attribution 4.0 after 2024-12-16, Attribution 2.5 before.
+        French: Attribution-ShareAlike 4.0 since 2025-01-02, Attribution 2.5 from 2005-09-24 \
+        to that date.
+        Spanish: the site publishes two statements. Its page footer gives Attribution 4.0 for \
+        content created after 2005-09-25; its Creative Commons page gives Attribution 2.5 from \
+        2005-09-25.
+        German: Attribution 2.5.
+        Text published before 2005-09-25 (2005-09-24 in French) is in the public domain.
 
         Changes: up to 50,000 pages per language were split into words and lowercased, and \
         only counts of two- and three-word sequences seen at least twice were kept. The \
@@ -364,6 +363,9 @@ struct LicensesView: View {
 
         The Spanish swipe typing and spatial autocorrect model (es.hextm) is Hex's file, \
         unmodified (Hex commit c14df5a4).
+
+        The English word list (en_frequency.json) includes Hex's chat and tech words \
+        (en-extra-words.tsv), and is built the way Hex builds its English model (#1147).
 
         German's swipe capitals (GermanCapitals, de.capitals) are ported from Hex's \
         GermanCapitals and its build-german-capitals.py.
@@ -399,25 +401,28 @@ struct LicensesView: View {
         The model file es.hextm, derived from them, is offered under the same licence.
         """
 
-    private static let scowlNotice = """
-        The English spatial autocorrect model (en.hextm) keeps only the words of SCOWL \
-        (Spell Checker Oriented Word Lists) and VarCon, sizes up to 70.
-
-        Copyright 2000-2018 by Kevin Atkinson
-
-        Permission to use, copy, modify, distribute and sell these word lists, the \
-        associated scripts, the output created from the scripts, and its documentation \
-        for any purpose is hereby granted without fee, provided that the above copyright \
-        notice appears in all copies and that both that copyright notice and this \
-        permission notice appear in supporting documentation. Kevin Atkinson makes no \
-        representations about the suitability of this array for any purpose. It is \
-        provided "as is" without express or implied warranty.
-
-        SCOWL's inflections come from WordNet 1.6, Copyright 1997 by Princeton \
-        University. All rights reserved. THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" \
-        AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR \
-        IMPLIED.
-        """
+    /// SCOWL's notice: what Dictus takes from it, then the whole Copyright file of the pinned
+    /// release, read from the bundle so the text shown is the one distributed.
+    ///
+    /// WHY the whole file: the sizes used hold other people's material, each with a notice to
+    /// carry (WordNet, VarCon, and Ispell's word lists inside VarCon).
+    private var scowlNotice: String {
+        let use = """
+            The English spatial autocorrect model (en.hextm) and the English keyboard's word \
+            list (en_frequency.json, en_spellcheck.dict) keep only words of SCOWL (Spell \
+            Checker Oriented Word Lists, version 2020.12.07) and VarCon, sizes up to 70, \
+            besides one- and two-letter words and Hex's extra words. They are modified \
+            versions: lowercased, filtered, and given frequencies from Google Books. The word \
+            list also keeps 32 contractions without their apostrophe ("thats"), from the \
+            keyboard's own table. It takes nothing from sizes 80 and 95, which the notice \
+            below also describes.
+            """
+        guard let url = Bundle.main.url(forResource: "SCOWL-Copyright", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else {
+            return use + "\n\nCopyright 2000-2018 by Kevin Atkinson. http://wordlist.aspell.net"
+        }
+        return use + "\n\n" + text
+    }
 
     /// The SIL Open Font License shipped with the DM Sans files (#913), read from the
     /// bundle so the text shown is the one distributed. OFL 1.1 asks for the license

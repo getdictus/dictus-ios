@@ -3,7 +3,7 @@
 prune_misspellings.py -- Drop known misspellings from a keyboard word list (#995).
 
 A word in DictusKeyboard/Resources/<lang>_frequency.json counts as correct, so
-autocorrect leaves it alone. The English list, taken from web counts, holds `teh`,
+autocorrect leaves it alone. The English list, first taken from web counts, held `teh`,
 `recieve`, `definately`. This script removes the entries a public list of common
 misspellings names, keeps their correct form, and records every removal in
 tools/misspellings/removed-<lang>.tsv. The rule and the sources are in README.md.

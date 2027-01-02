@@ -98,7 +98,7 @@ The DictusCore suite runs on the host Mac, not on a simulator. The package build
 
 `scripts/curate_<code>_dictionary.py` is the smallest piece of new code per language and the most language-dependent. Look at the three existing curate scripts for the patterns we have:
 
-- `curate_en_dictionary.py` — Norvig's `count_1w.txt` (Google Trillion Word Corpus, lemmatized). Best when a high-quality unigram frequency table is published.
+- `curate_en_dictionary.py` — Google Books Ngram v3 (CC BY 3.0) counts, kept only for the words of SCOWL, plus Hex's chat and tech words. Best when Google Books covers the language and a word list with a clear licence exists to filter it. Check the licence of the data itself, not only of the page or the code: the previous source, Norvig's `count_1w.txt`, came from a corpus not licensed for commercial use (#1147).
 - `curate_fr_dictionary.py` — Lexique 3.83 (academic French linguistic database, weighted 70% films + 30% books). Adds curated SMS abbreviations and proper nouns. Best when the upstream is research-grade.
 - `curate_de_dictionary.py` — HermitDave's FrequencyWords 2018 (OpenSubtitles top 50K). Best when you want the same conversational register the n-gram pipeline already pulls (`orgtre/top-open-subtitles-sentences`).
 
