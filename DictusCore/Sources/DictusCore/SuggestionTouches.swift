@@ -20,6 +20,14 @@ public final class SuggestionTouches {
         let field: SuggestionTap.Field
         /// Two fingers on the bar at once: which one lifts is not known.
         var isAlone = true
+        /// When the last finger joined: later than `time` when another was already down.
+        var lastFingerAt: TimeInterval
+    }
+
+    private struct Emptied {
+        let time: TimeInterval
+        let bar: SuggestionTap.Bar
+        let since: [TimeInterval]
     }
 
     /// Reads the host's field. Set by the keyboard.
@@ -29,7 +37,8 @@ public final class SuggestionTouches {
     private var bar = SuggestionTap.Bar(words: [], mode: .idle, currentWord: "")
     /// Since when each slot has shown its word.
     private var since: [TimeInterval] = []
-    private var emptiedAt = -TimeInterval.infinity
+    /// What the bar showed when it last emptied. Its words take the fade to leave the screen.
+    private var emptied: Emptied?
     private var landing: Landing?
 
     public init(clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
@@ -39,12 +48,18 @@ public final class SuggestionTouches {
     /// The bar has just been drawn with `newBar`.
     public func show(_ newBar: SuggestionTap.Bar) {
         let now = clock()
-        if newBar.words.isEmpty, !bar.words.isEmpty { emptiedAt = now }
+        var (old, oldSince) = (bar, since)
+        if old.words.isEmpty, let emptied, now - emptied.time < SuggestionTap.fade,
+           SuggestionTap.use(of: emptied.bar.mode) == SuggestionTap.use(of: newBar.mode) {
+            // Emptied and filled again before its words had left the screen.
+            (old, oldSince) = (emptied.bar, emptied.since)
+        }
+        if newBar.words.isEmpty, !bar.words.isEmpty { emptied = Emptied(time: now, bar: bar, since: since) }
         since = newBar.words.indices.map { slot in
             // Another number of slots moves every word; the undo chip is not the word it holds.
-            let isSame = bar.words.count == newBar.words.count && bar.words[slot] == newBar.words[slot]
-                && isUndo(slot, in: bar) == isUndo(slot, in: newBar)
-            return isSame ? since[slot] : now
+            let isSame = old.words.count == newBar.words.count && old.words[slot] == newBar.words[slot]
+                && isUndo(slot, in: old) == isUndo(slot, in: newBar)
+            return isSame ? oldSince[slot] : now
         }
         bar = newBar
     }
@@ -53,10 +68,11 @@ public final class SuggestionTouches {
     public func land(at time: TimeInterval, isAlone: Bool) {
         guard isAlone || landing == nil else {
             landing?.isAlone = false
+            landing?.lastFingerAt = time
             return
         }
         let field = bar.words.isEmpty ? SuggestionTap.Field(before: nil) : readField()
-        landing = Landing(time: time, bar: bar, since: since, field: field, isAlone: isAlone)
+        landing = Landing(time: time, bar: bar, since: since, field: field, isAlone: isAlone, lastFingerAt: time)
     }
 
     /// The last finger is gone, and what it pressed has acted.
@@ -67,17 +83,21 @@ public final class SuggestionTouches {
     /// What a tap on `slot` chose: what the finger landed on, or, when no finger did
     /// (VoiceOver, Switch Control), what the slot shows.
     public func touch(on slot: Int) -> SuggestionTap.Touch {
-        let pressed = landing ?? Landing(time: clock(), bar: bar, since: since, field: readField())
-        let isSettled = pressed.isAlone && pressed.since.indices.contains(slot)
+        let now = clock()
+        let pressed = landing ?? Landing(time: now, bar: bar, since: since, field: readField(), lastFingerAt: now)
+        let isSettled = pressed.since.indices.contains(slot)
             && pressed.time - pressed.since[slot] >= SuggestionTap.fade
-        return SuggestionTap.Touch(bar: pressed.bar, slot: slot, field: pressed.field, isSettled: isSettled)
+        return SuggestionTap.Touch(
+            bar: pressed.bar, slot: slot, field: pressed.field, isSettled: isSettled, isAlone: pressed.isAlone
+        )
     }
 
-    /// Whether the finger now down landed as the bar emptied: it was going for a suggestion,
-    /// so what has taken the bar's place must not take it.
+    /// Whether the last finger down landed as the bar emptied, or before: it was going for a
+    /// suggestion, so what has taken the bar's place must not take it. A finger that lands later
+    /// saw what it touched, even if another one has stayed on the bar.
     public var landedAsTheBarEmptied: Bool {
-        guard let landing else { return false }
-        return landing.time - emptiedAt < SuggestionTap.fade
+        guard let landing, let emptied else { return false }
+        return landing.lastFingerAt - emptied.time < SuggestionTap.fade
     }
 
     private func isUndo(_ slot: Int, in bar: SuggestionTap.Bar) -> Bool {

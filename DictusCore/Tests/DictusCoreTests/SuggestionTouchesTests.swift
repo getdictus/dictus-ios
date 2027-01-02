@@ -69,16 +69,68 @@ final class SuggestionTouchesTests: XCTestCase {
         XCTAssertTrue(touches.touch(on: 1).isSettled)
     }
 
+    // MARK: - Emptied, then filled again
+
+    /// Shows `first`, empties the bar for `gap`, fills it with `next`; whether a finger landing
+    /// at once on `slot` has chosen.
+    private func settles(
+        _ slot: Int, from first: SuggestionTap.Bar, to next: SuggestionTap.Bar, after gap: TimeInterval = 0.05
+    ) -> Bool {
+        show(first)
+        touches.show(empty)
+        now += gap
+        touches.show(next)
+        touches.land(at: now, isAlone: true)
+        defer { touches.forget() }
+        return touches.touch(on: slot).isSettled
+    }
+
+    func testTheSameWordBackBeforeTheFadeKeepsItsClock() {
+        XCTAssertTrue(settles(1, from: toujo, to: toujo))
+        XCTAssertTrue(settles(1, from: toujo, to: toujou), "« Tout » is back in its slot")
+    }
+
+    func testAnEmptyBarThatOutlastedTheFadeStartsTheClockAgain() {
+        XCTAssertFalse(settles(1, from: toujo, to: toujo, after: 0.16), "the word had left the screen")
+    }
+
+    func testAnotherWordBackInTheSlotStartsTheClockAgain() {
+        XCTAssertFalse(settles(2, from: toujo, to: toujou))
+        let moved = SuggestionTap.Bar(words: ["Tout", "Toujo", "Tokyo"], mode: .corrections, currentWord: "Toujo")
+        XCTAssertFalse(settles(1, from: toujo, to: moved), "« Tout » is back, in another slot")
+    }
+
+    func testAnotherNumberOfSlotsBackStartsTheClockAgain() {
+        let two = SuggestionTap.Bar(words: ["Toujo", "Tout"], mode: .corrections, currentWord: "Toujo")
+        XCTAssertFalse(settles(1, from: toujo, to: two))
+    }
+
+    func testTheSameWordBackForAnotherUseStartsTheClockAgain() {
+        let next = SuggestionTap.Bar(words: toujo.words, mode: .predictions, currentWord: "")
+        XCTAssertFalse(settles(1, from: toujo, to: next))
+    }
+
+    func testAnotherBarShownInBetweenStartsTheClockAgain() {
+        show(toujo)
+        let other = SuggestionTap.Bar(words: ["Ta", "Te", "Tu"], mode: .corrections, currentWord: "T")
+        for bar in [empty, other, empty, toujo] {
+            touches.show(bar)
+            now += 0.02
+        }
+        touches.land(at: now, isAlone: true)
+        XCTAssertFalse(touches.touch(on: 1).isSettled)
+    }
+
     // MARK: - Two fingers
 
     func testTwoFingersOnTheBarChooseNothing() {
         show(toujo)
         touches.land(at: now, isAlone: true)
         touches.land(at: now, isAlone: false)
-        XCTAssertFalse(touches.touch(on: 1).isSettled)
+        XCTAssertFalse(touches.touch(on: 1).isAlone)
         touches.forget()
         touches.land(at: now, isAlone: true)
-        XCTAssertTrue(touches.touch(on: 1).isSettled)
+        XCTAssertTrue(touches.touch(on: 1).isAlone)
     }
 
     // MARK: - The ☰ under the finger
@@ -93,5 +145,15 @@ final class SuggestionTouchesTests: XCTestCase {
             touches.forget()
         }
         XCTAssertFalse(touches.landedAsTheBarEmptied, "VoiceOver lands nowhere")
+    }
+
+    func testAFingerStillOnTheBarDoesNotBlockTheMenu() {
+        show(toujo)
+        touches.land(at: now, isAlone: true)
+        now += 1
+        show(empty)
+        XCTAssertTrue(touches.landedAsTheBarEmptied, "the finger on the bar opens nothing")
+        touches.land(at: now, isAlone: false)
+        XCTAssertFalse(touches.landedAsTheBarEmptied, "another one on the ☰ opens it")
     }
 }

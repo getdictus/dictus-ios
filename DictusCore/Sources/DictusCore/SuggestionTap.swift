@@ -77,12 +77,15 @@ public enum SuggestionTap {
         public var field: Field
         /// False when the slot's word had changed less than `fade` before the finger landed.
         public var isSettled: Bool
+        /// False when two fingers were down at once: which one lifts is not known.
+        public var isAlone: Bool
 
-        public init(bar: Bar, slot: Int, field: Field, isSettled: Bool) {
+        public init(bar: Bar, slot: Int, field: Field, isSettled: Bool, isAlone: Bool = true) {
             self.bar = bar
             self.slot = slot
             self.field = field
             self.isSettled = isSettled
+            self.isAlone = isAlone
         }
     }
 
@@ -101,17 +104,42 @@ public enum SuggestionTap {
         case replaceSwipedWord(with: String)
     }
 
+    /// Why a tap wrote nothing. For the Debug log only: it holds no word.
+    public enum Refusal: String, CaseIterable, Sendable {
+        /// The slot's word had just changed when the finger landed.
+        case fading
+        case twoFingers
+        /// The bar had no word in this slot when the finger landed.
+        case noWord
+        case barEmptied
+        /// The bar now serves another use, or undoes another correction.
+        case barMovedOn
+        case otherField
+        /// A space, a deletion, the cursor moved, or the bar's word is not the field's.
+        case textChanged
+        /// The word goes on, and what was touched does not hold any more.
+        case letterAdded
+        /// The corrected or swiped word is no longer in the field.
+        case wordGone
+    }
+
     public struct Outcome: Equatable {
         public var action: Action
         /// The word adaptive touch learns from, nil when this tap teaches it nothing.
         public var learns: String?
+        /// Set when `action` is `.nothing`.
+        public private(set) var refusal: Refusal?
 
         public init(action: Action, learns: String? = nil) {
             self.action = action
             self.learns = learns
         }
 
-        public static let nothing = Outcome(action: .nothing)
+        static func refused(_ refusal: Refusal) -> Outcome {
+            var outcome = Outcome(action: .nothing)
+            outcome.refusal = refusal
+            return outcome
+        }
     }
 }
 
@@ -120,27 +148,33 @@ public enum SuggestionTap {
 extension SuggestionTap {
     /// What lifting the finger does: `touch` as it landed, `bar` and `field` as they are now.
     public static func lift(_ touch: Touch, bar: Bar, field: Field) -> Outcome {
-        guard touch.isSettled, touch.bar.words.indices.contains(touch.slot),
-              !bar.words.isEmpty, use(of: bar.mode) == use(of: touch.bar.mode),
-              let typed = lettersTyped(from: touch.field, to: field) else { return .nothing }
+        guard touch.bar.words.indices.contains(touch.slot) else { return .refused(.noWord) }
+        guard touch.isAlone else { return .refused(.twoFingers) }
+        guard touch.isSettled else { return .refused(.fading) }
+        guard !bar.words.isEmpty else { return .refused(.barEmptied) }
+        guard use(of: bar.mode) == use(of: touch.bar.mode) else { return .refused(.barMovedOn) }
+        guard field.document == touch.field.document else { return .refused(.otherField) }
+        guard let typed = lettersTyped(from: touch.field, to: field) else { return .refused(.textChanged) }
         let word = touch.bar.words[touch.slot]
 
         switch touch.bar.mode {
         case .idle, .swipePreview:
-            return .nothing
+            return .refused(.noWord)
         case .swipeAlternatives:
-            return typed.isEmpty ? Outcome(action: .replaceSwipedWord(with: word)) : .nothing
+            return typed.isEmpty ? Outcome(action: .replaceSwipedWord(with: word)) : .refused(.letterAdded)
         case .predictions:
             // The bar may still show next words when the next word has begun.
-            guard typed.isEmpty, !endsMidWord(field.before) else { return .nothing }
+            guard typed.isEmpty, !endsMidWord(field.before) else { return .refused(.letterAdded) }
             return Outcome(action: .insertPrediction(word))
         case .undoAvailable:
             // The chip undoes one correction: the one it showed when the finger landed.
-            if touch.slot == 0 { return bar.words.first == word ? Outcome(action: .undoCorrection) : .nothing }
+            if touch.slot == 0 {
+                return bar.words.first == word ? Outcome(action: .undoCorrection) : .refused(.barMovedOn)
+            }
             // Slots 1-2 hold next words after a space, completions of the word being typed
             // otherwise (#335): the field says which.
             if SuggestionTapRouting.decide(context: touch.field.before, currentWord: touch.bar.currentWord) == .insert {
-                return typed.isEmpty ? Outcome(action: .insertPrediction(word)) : .nothing
+                return typed.isEmpty ? Outcome(action: .insertPrediction(word)) : .refused(.letterAdded)
             }
             return replaceWord(touch, typed: typed, with: word, learns: nil)
         case .corrections, .candidates, .completions:
@@ -150,9 +184,9 @@ extension SuggestionTap {
 
     /// What the bar is for. A tap that begins on one use never ends on another; completions,
     /// corrections and candidates are one use, the word being typed.
-    private enum Use { case none, word, nextWord, undo, swipe }
+    enum Use { case none, word, nextWord, undo, swipe }
 
-    private static func use(of mode: SuggestionMode) -> Use {
+    static func use(of mode: SuggestionMode) -> Use {
         switch mode {
         case .idle, .swipePreview: return .none
         case .completions, .corrections, .candidates: return .word
@@ -163,9 +197,9 @@ extension SuggestionTap {
     }
 
     /// The letters typed since the finger landed, "" when the field is as it was. Nil when
-    /// anything else happened: a space, a deletion, the cursor moved, another field.
+    /// anything else happened: a space, a deletion, the cursor moved.
     private static func lettersTyped(from landing: Field, to now: Field) -> Substring? {
-        guard now.document == landing.document, now.after == landing.after, now.selected == landing.selected,
+        guard now.after == landing.after, now.selected == landing.selected,
               now.before.hasPrefix(landing.before) else { return nil }
         let typed = now.before.dropFirst(landing.before.count)
         return typed.allSatisfy(isWordCharacter) ? typed : nil
@@ -173,11 +207,11 @@ extension SuggestionTap {
 
     private static func replaceWord(_ touch: Touch, typed: Substring, with word: String, learns: String?) -> Outcome {
         guard let (count, late) = wordBeforeCursor(touch.field.before, startingWith: touch.bar.currentWord) else {
-            return .nothing
+            return .refused(.textChanged)
         }
         let added = late + typed.count
         // The typed word itself: with a letter more it is no longer what was touched.
-        if word == touch.bar.currentWord, added > 0 { return .nothing }
+        if word == touch.bar.currentWord, added > 0 { return .refused(.letterAdded) }
         if touch.slot == 0, touch.bar.mode == .corrections || touch.bar.mode == .candidates {
             return Outcome(action: .keepTypedWord(word), learns: learns)
         }

@@ -737,10 +737,11 @@ struct KeyboardRootView: View {
 
         switch outcome.action {
         case .nothing:
+            if let refusal = outcome.refusal { logRefusedTap(refusal) }
             return
 
         case .replaceSwipedWord(let word):
-            guard bridge?.replaceSwipedWord(with: word) == true else { return }
+            guard bridge?.replaceSwipedWord(with: word) == true else { return logRefusedTap(.wordGone) }
             journalSuggestionTap(touch)
 
         case .insertPrediction(let word):
@@ -751,7 +752,9 @@ struct KeyboardRootView: View {
         case .undoCorrection:
             // The corrected word is gone from the field: nothing to undo.
             guard let undo = suggestionState.pendingUndo,
-                  proxy.documentContextBeforeInput?.contains(undo.correctedWord) == true else { return }
+                  proxy.documentContextBeforeInput?.contains(undo.correctedWord) == true else {
+                return logRefusedTap(.wordGone)
+            }
             journalSuggestionTap(touch)
             performUndo(undo: undo, proxy: proxy)
             // The user kept what they typed over the correction: strong evidence (#1014).
@@ -780,6 +783,13 @@ struct KeyboardRootView: View {
             suggestionState.clear()
         }
         HapticFeedback.keyTapped()
+    }
+
+    /// Why a tap wrote nothing, for the Debug log: no word, no context. Debug builds only.
+    private func logRefusedTap(_ refusal: SuggestionTap.Refusal) {
+        #if DEBUG
+        AutocorrectDebugLog.suggestionTapRefused(refusal)
+        #endif
     }
 
     /// The typing journal's line for a tap that wrote something. Debug builds only.
