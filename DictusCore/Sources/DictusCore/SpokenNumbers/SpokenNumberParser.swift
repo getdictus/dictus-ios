@@ -125,8 +125,8 @@ struct SpokenNumberParser {
         return nil
     }
 
-    /// What may follow a tens word: a unit ("vingt-trois"), "et un" ("vingt et un"), and in
-    /// French after 60 and 80 a teen ("soixante-dix-huit", "quatre-vingt-onze").
+    /// What may follow a tens word: a unit ("vingt-trois"), "et un" ("vingt et un", "nonante et
+    /// un"), and in French after 60 and 80 a teen ("soixante-dix-huit", "quatre-vingt-onze").
     private func tensFollowers(of tens: Int, at index: Int, limit: Int) -> (value: Int, end: Int) {
         guard index < limit, let next = word(index) else { return (tens, index) }
         if isFrench, tens == 60 || tens == 80 {
@@ -137,7 +137,8 @@ struct SpokenNumberParser {
                 return (71, index + 2)
             }
         }
-        if isFrench, next == lexicon.joiner, (20...60).contains(tens), index + 1 < limit,
+        // Not after "quatre-vingt", whose last word is worth 20 and not 80.
+        if isFrench, next == lexicon.joiner, lexicon.tens[words[index - 1]] == tens, index + 1 < limit,
            let after = word(index + 1), after == "un" || after == "une" {
             return (tens + 1, index + 2)
         }

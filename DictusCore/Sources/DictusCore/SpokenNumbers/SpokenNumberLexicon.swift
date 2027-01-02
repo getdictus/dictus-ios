@@ -64,6 +64,11 @@ struct SpokenNumberLexicon {
     let dayOrdinals: [String: Int]
     /// English words before "two thirty" that make it a clock time.
     let timePrefixes: Set<String>
+    /// English words after "May one" that make it a date even at the start of a sentence (#1466):
+    /// "May one to May five", "May one is a holiday".
+    let mayOneDateFollowers: Set<String>
+    /// Ordinals that can end a compound one: "twenty-first", « deux cent cinquantième » (#1466).
+    let ordinals: [String: Int]
 
     static func lexicon(for language: SpokenNumbers.Language) -> SpokenNumberLexicon {
         switch language {
@@ -91,7 +96,7 @@ struct SpokenNumberLexicon {
         decimalMark: "virgule",
         decimalSeparator: ",",
         thousandsSeparator: " ",
-        neverAlone: ["un", "une", "mille", "million", "milliard"],
+        neverAlone: ["un", "une", "mille", "million", "millions", "milliard", "milliards"],
         unitWords: [
             "euro", "euros", "€", "centime", "centimes", "dollar", "dollars", "$", "livre", "livres",
             "franc", "francs", "ans", "kilo", "kilos", "kg", "gramme", "grammes", "g", "litre", "litres",
@@ -128,8 +133,25 @@ struct SpokenNumberLexicon {
         ],
         firstOfMonth: "premier",
         dayOrdinals: [:],
-        timePrefixes: []
+        timePrefixes: [],
+        mayOneDateFollowers: [],
+        // Not « premier », which counts what follows: « les vingt premiers clients ».
+        ordinals: [
+            "unième": 1, "deuxième": 2, "troisième": 3, "quatrième": 4, "cinquième": 5, "sixième": 6,
+            "septième": 7, "huitième": 8, "neuvième": 9, "dixième": 10, "onzième": 11, "douzième": 12,
+            "treizième": 13, "quatorzième": 14, "quinzième": 15, "seizième": 16, "vingtième": 20,
+            "trentième": 30, "quarantième": 40, "cinquantième": 50, "soixantième": 60, "septantième": 70,
+            "huitantième": 80, "octantième": 80, "nonantième": 90, "centième": 100, "millième": 1_000,
+            "millionième": 1_000_000, "milliardième": 1_000_000_000
+        ]
     )
+
+    private static let englishDays = [
+        "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+        "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
+        "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
+        "nineteenth": 19, "twentieth": 20, "thirtieth": 30
+    ]
 
     static let english = SpokenNumberLexicon(
         units: [
@@ -171,13 +193,13 @@ struct SpokenNumberLexicon {
             (["sixty", "four", "thousand", "dollar"], 0)
         ],
         firstOfMonth: nil,
-        dayOrdinals: [
-            "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
-            "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
-            "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
-            "nineteenth": 19, "twentieth": 20, "thirtieth": 30
-        ],
-        timePrefixes: ["at", "to", "by", "around", "until", "till", "from", "before", "after", "since"]
+        dayOrdinals: englishDays,
+        timePrefixes: ["at", "to", "by", "around", "until", "till", "from", "before", "after", "since"],
+        mayOneDateFollowers: ["to", "through", "until", "till", "and", "is", "was", "will"],
+        ordinals: englishDays.merging([
+            "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90,
+            "hundredth": 100, "thousandth": 1_000, "millionth": 1_000_000, "billionth": 1_000_000_000
+        ]) { day, _ in day }
     )
 
     // MARK: - Lookups

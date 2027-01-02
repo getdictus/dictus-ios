@@ -26,6 +26,7 @@ final class FailedWarmInferenceTests: XCTestCase {
     private let coordinator = DictationCoordinator.shared
     private var stored: [String: Any] = [:]
     private var window: UIWindow?
+    private lazy var wait = ScreenWait()
 
     /// Counts its inferences, and can hold one or make it throw.
     private final class TestEngine: SpeechModelProtocol {
@@ -59,7 +60,7 @@ final class FailedWarmInferenceTests: XCTestCase {
         let defaults = AppGroup.defaults
         for key in Self.keys { stored[key] = defaults.object(forKey: key) }
         // The host app's own launch preload must be over: it is not the load under test.
-        try await waitUntil("no load is running") { self.coordinator.modelLoadState != .loading }
+        try await wait.until("no load is running") { self.coordinator.modelLoadState != .loading }
 
         defaults.set(true, forKey: SharedKeys.modelReady)
         defaults.removeObject(forKey: SharedKeys.modelWarmth)
@@ -147,7 +148,7 @@ final class FailedWarmInferenceTests: XCTestCase {
         XCTAssertEqual(coordinator.recordTapDecision, .presentPreparation)
 
         coordinator.preloadActiveModel()
-        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .ready }
+        try await wait.until("the load ends") { self.coordinator.modelLoadState == .ready }
 
         XCTAssertEqual(coordinator.recordTapDecision, .startDictation)
         XCTAssertEqual(keyboardDecision, .startDictation)
@@ -195,7 +196,7 @@ final class FailedWarmInferenceTests: XCTestCase {
                 return Self.nemotron
             }
         }
-        try await waitUntil("the inference runs") { engine.running == 1 }
+        try await wait.until("the inference runs") { engine.running == 1 }
 
         let dictation = Task { try await self.coordinator.ensureEngineReady() }
         let foreground = Task { await self.returnToForeground() }
@@ -210,7 +211,7 @@ final class FailedWarmInferenceTests: XCTestCase {
         coordinator.preloadActiveModel()
         await returnToForeground()
         try await coordinator.ensureEngineReady()
-        try await waitUntil("every load ends") { self.coordinator.modelLoadState == .ready }
+        try await wait.until("every load ends") { self.coordinator.modelLoadState == .ready }
 
         XCTAssertEqual(loads, 1)
         XCTAssertEqual(engine.inferences, 1)
@@ -274,8 +275,8 @@ final class FailedWarmInferenceTests: XCTestCase {
     private func tapTheMic(in root: UIViewController) async throws -> Bool {
         guard coordinator.recordTapDecision == .presentPreparation else { return false }
         NotificationCenter.default.post(name: .dictusKeyboardPreparationRequested, object: nil)
-        try await waitUntil("the screen is up") { Self.tabs(in: root) == nil }
-        try await waitUntil("the screen closes itself") { Self.tabs(in: root) != nil }
+        try await wait.until("the screen is up") { Self.tabs(in: root) == nil }
+        try await wait.until("the screen closes itself") { Self.tabs(in: root) != nil }
         // The tabs come back before the screen has faded out (0.4 s).
         try await Task.sleep(for: .milliseconds(600))
         return true
@@ -299,7 +300,7 @@ final class FailedWarmInferenceTests: XCTestCase {
         window.rootViewController = root
         window.isHidden = false
         self.window = window
-        try await waitUntil("the tabs are on screen") { Self.tabs(in: root) != nil }
+        try await wait.until("the tabs are on screen") { Self.tabs(in: root) != nil }
         return root
     }
 
@@ -307,20 +308,4 @@ final class FailedWarmInferenceTests: XCTestCase {
     private static func tabs(in controller: UIViewController) -> UITabBarController? {
         controller as? UITabBarController ?? controller.children.lazy.compactMap(tabs).first
     }
-
-    /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks:
-    /// a stalled main thread uses up a deadline, not looks (#1402).
-    private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-        var looksLeft = 200
-        while !condition() {
-            guard looksLeft > 0 else {
-                XCTFail("timed out: \(what)")
-                throw TimedOut()
-            }
-            looksLeft -= 1
-            try await Task.sleep(for: .milliseconds(50))
-        }
-    }
-
-    private struct TimedOut: Error {}
 }

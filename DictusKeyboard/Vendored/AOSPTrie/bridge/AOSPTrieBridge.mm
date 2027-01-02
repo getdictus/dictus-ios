@@ -105,7 +105,7 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
     NSMutableArray<NSString *> *alts = [NSMutableArray array];
     for (size_t i = 1; i < candidates.size() && i <= 2; i++) {
         NSString *alt = [NSString stringWithUTF8String:candidates[i].word];
-        [alts addObject:alt];
+        if (alt) [alts addObject:alt]; // nil when the word is not valid text (#1471)
     }
     result.alternatives = [alts copy];
 
@@ -126,8 +126,9 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
     NSMutableArray<NSString *> *result = [NSMutableArray arrayWithCapacity:candidates.size()];
     for (const auto& c : candidates) {
         NSString *w = [NSString stringWithUTF8String:c.word];
-        // Skip exact match — caller already knows the input word
-        if (![w isEqualToString:word]) {
+        // Skip exact match — caller already knows the input word — and a word that is not
+        // valid text, which is nil here (#1471).
+        if (w && ![w isEqualToString:word]) {
             [result addObject:w];
         }
         if ([result count] >= maxResults) break;
@@ -230,7 +231,9 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
 
     NSMutableArray<NSString *> *predictions = [NSMutableArray arrayWithCapacity:results.size()];
     for (const auto& r : results) {
-        [predictions addObject:[NSString stringWithUTF8String:r.word.c_str()]];
+        // nil when the word in the file is not valid UTF-8, which addObject: refuses (#1471).
+        NSString *prediction = [NSString stringWithUTF8String:r.word.c_str()];
+        if (prediction) [predictions addObject:prediction];
     }
     return [predictions copy];
 }
@@ -244,7 +247,9 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
 
     NSMutableArray<NSString *> *predictions = [NSMutableArray arrayWithCapacity:results.size()];
     for (const auto& r : results) {
-        [predictions addObject:[NSString stringWithUTF8String:r.word.c_str()]];
+        // nil when the word in the file is not valid UTF-8, which addObject: refuses (#1471).
+        NSString *prediction = [NSString stringWithUTF8String:r.word.c_str()];
+        if (prediction) [predictions addObject:prediction];
     }
     return [predictions copy];
 }

@@ -20,6 +20,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     private static let keys = [SharedKeys.activeModel, SharedKeys.lastVersionSeen]
     private var stored: [String: Any] = [:]
     private var window: UIWindow?
+    private lazy var wait = ScreenWait()
 
     override func setUp() async throws {
         let defaults = AppGroup.defaults
@@ -44,8 +45,9 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         // The sheet closes before the window goes: a window hidden mid-dismissal keeps the
         // dismissal pending, and when it ends, SwiftUI writes nil into the shared
         // `presentation`, which can erase the next test's link (#1296's CI run).
+        // Its own limit: a test that used up its waits still gets to close the sheet.
         if let root = window?.rootViewController {
-            try await waitUntil("the sheet closes") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
+            try await ScreenWait(limit: .seconds(25)).until("the sheet closes") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
         }
     }
 
@@ -62,7 +64,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         XCTAssertFalse(Self.presentsASheet(root), "the note must not open over the preparation screen")
 
         endPreparation()
-        try await waitUntil("the note opens on its own when the preparation screen closes") {
+        try await wait.until("the note opens on its own when the preparation screen closes") {
             Self.presentsASheet(root)
         }
         XCTAssertEqual(Self.tabs(in: root)?.selectedIndex, Self.home)
@@ -74,7 +76,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
 
         let note = UUID()
         VoiceNoteProcessor.shared.open(note)
-        try await waitUntil("the note opens over the tabs") { Self.presentsASheet(root) }
+        try await wait.until("the note opens over the tabs") { Self.presentsASheet(root) }
         XCTAssertEqual(Self.tabs(in: root)?.selectedIndex, Self.home)
         XCTAssertEqual(VoiceNoteProcessor.shared.presentation?.focus, note)
     }
@@ -116,7 +118,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         XCTAssertNil(processor.presentation)
         processor.appBecameActive()
         XCTAssertEqual(processor.presentation?.focus, note.id)
-        try await waitUntil("the restored sheet displays the saved transcript") {
+        try await wait.until("the restored sheet displays the saved transcript") {
             guard let sheet = root.presentedViewController else { return false }
             return Self.showsTranscript(note.text, in: sheet.view)
         }
@@ -135,11 +137,11 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
 
         let note = UUID()
         VoiceNoteProcessor.shared.open(note)
-        try await waitUntil("the note opens over the tabs") { Self.presentsASheet(root) }
+        try await wait.until("the note opens over the tabs") { Self.presentsASheet(root) }
 
         VoiceNoteProcessor.shared.appWentToBackground()
         XCTAssertNil(VoiceNoteProcessor.shared.presentation)
-        try await waitUntil("the sheet closes with the app") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
+        try await wait.until("the sheet closes with the app") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
 
         VoiceNoteProcessor.shared.appBecameActive()
         XCTAssertNotEqual(VoiceNoteProcessor.shared.presentation?.focus, note,
@@ -152,7 +154,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         let root = try await showMainTabViewOnSettings()
         try await raisePreparation(over: root)
         endPreparation()
-        try await waitUntil("the tabs come back") { Self.tabs(in: root) != nil }
+        try await wait.until("the tabs come back") { Self.tabs(in: root) != nil }
         try await Task.sleep(for: .seconds(1))
         XCTAssertEqual(Self.tabs(in: root)?.selectedIndex, Self.settings)
         XCTAssertFalse(Self.presentsASheet(root))
@@ -180,7 +182,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         window.rootViewController = root
         window.isHidden = false
         self.window = window
-        try await waitUntil("the tabs are on screen") { Self.tabs(in: root) != nil }
+        try await wait.until("the tabs are on screen") { Self.tabs(in: root) != nil }
 
         // A tap on the tab: UIKit selects it, then tells its delegate, which is SwiftUI.
         let tabs = try XCTUnwrap(Self.tabs(in: root))
@@ -196,7 +198,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     /// What the keyboard's `intent=prepare` URL posts.
     private func raisePreparation(over root: UIViewController) async throws {
         NotificationCenter.default.post(name: .dictusKeyboardPreparationRequested, object: nil)
-        try await waitUntil("the preparation screen replaces the tabs") { Self.tabs(in: root) == nil }
+        try await wait.until("the preparation screen replaces the tabs") { Self.tabs(in: root) == nil }
     }
 
     /// A failed preparation closes the screen at once, here and in the host app's window.
@@ -222,23 +224,4 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     private static func presentsASheet(_ controller: UIViewController) -> Bool {
         controller.presentedViewController != nil || controller.children.contains(where: presentsASheet)
     }
-
-    /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks.
-    ///
-    /// WHY looks and not a deadline (#1402): on a loaded host the main thread can stall for
-    /// seconds in one block, and a deadline then ends the wait before SwiftUI had a turn to
-    /// put the tabs back. On an idle Mac the ceiling is the same 10 s.
-    private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-        var looksLeft = 200
-        while !condition() {
-            guard looksLeft > 0 else {
-                XCTFail("timed out: \(what)")
-                throw TimedOut()
-            }
-            looksLeft -= 1
-            try await Task.sleep(for: .milliseconds(50))
-        }
-    }
-
-    private struct TimedOut: Error {}
 }
