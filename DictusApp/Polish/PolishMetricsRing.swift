@@ -19,17 +19,42 @@ public actor PolishMetricsRing: PolishEventSink {
     private var memoryCache: [PolishDebugEntry] = []
     private var bootstrapped = false
 
+    /// The clear number at which the dictation polished in this task was closed, nil while it
+    /// runs. Read when its line is ready: the user can close it during the polish, which goes on.
+    ///
+    /// Task-local for the reason `AppendOnlyPolishEventSink.clearNumber` is.
+    @TaskLocal static var clearNumberWhenClosed: (@MainActor @Sendable () -> Int?)?
+
     public init() {}
 
     // MARK: - PolishEventSink
 
     public func record(_ entry: PolishDebugEntry) async {
         await bootstrapIfNeeded()
+        // A dictation in DictusApp still running at a clear counts as a new one. One closed
+        // before it does not: its text would be back in the journal (#1441).
+        let number: Int?
+        if let closed = Self.clearNumberWhenClosed {
+            number = await Self.number(whenClosed: closed)
+            // The clear can land since: it closes a retry, whose line was about to be written.
+            guard !ClearHistory.isFromBeforeAClear(number) else { return }
+        } else {
+            number = ClearHistory.currentNumber()
+        }
+        let entry = entry.numbered(number)
         memoryCache.append(entry)
         if memoryCache.count > Self.memoryCacheLimit {
             memoryCache.removeFirst(memoryCache.count - Self.memoryCacheLimit)
         }
         PolishEventStore.append(entry)
+    }
+
+    /// The number a line carries: the one its dictation was closed at, or the current one while it
+    /// runs. Both are read at once on the main actor, where a clear moves the number.
+    @MainActor
+    private static func number(whenClosed: @MainActor () -> Int?) -> Int? {
+        let current = ClearHistory.currentNumber()
+        return whenClosed() ?? current
     }
 
     // MARK: - Debug screen

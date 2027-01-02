@@ -22,7 +22,12 @@ final class DictationRun {
     var isOver = false {
         didSet { if isOver { samples = [] } }
     }
-    var wasAbandoned = false
+    var wasAbandoned = false {
+        didSet { if wasAbandoned { clearNumberWhenClosed = ClearHistory.currentNumber() ?? 0 } }
+    }
+    /// The clear number when the user closed it, nil while it runs. Its polish can end later: the
+    /// journal takes no line from it once the history has been cleared since (#1441).
+    private(set) var clearNumberWhenClosed: Int?
     /// What was said, until the run ends: what a failure keeps for a retry (#933).
     var samples: [Float] = []
     /// The kept recording this run retries, or the one its failure left.

@@ -15,8 +15,11 @@ final class VoiceNoteLedgerTests: XCTestCase {
     private var historyFolder: URL!
     private var journalURL: URL!
     private var deliveries: VoiceNoteKeyboardDeliveryStore!
+    private let suite = "dictus.tests.voiceNoteLedger.\(UUID().uuidString)"
+    private var defaults: UserDefaults!
 
     override func setUpWithError() throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("VoiceNoteLedgerTests-\(UUID().uuidString)", isDirectory: true)
         storage = VoiceNoteStorage(root: root.appendingPathComponent("VoiceNotes", isDirectory: true))
@@ -30,6 +33,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
+        defaults.removePersistentDomain(forName: suite)
         try setWritable(true, storage.root)
         try setWritable(true, historyFolder)
         try setWritable(true, storage.inboxDirectory)
@@ -159,7 +163,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
         let app = launch()
         let note = try savedWithAFailedQueueWrite(in: app)
 
-        try ClearHistory.run(ledger: app, journalURL: journalURL)
+        try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults)
 
         XCTAssertTrue(app.history.isEmpty)
         assertGone(note)
@@ -326,7 +330,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
         try Data("{}\n".utf8).write(to: journalURL)
         try setWritable(false, storage.root)
 
-        XCTAssertThrowsError(try ClearHistory.run(ledger: app, journalURL: journalURL)) {
+        XCTAssertThrowsError(try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults)) {
             XCTAssertEqual($0 as? HistoryDeletionError, .queueNotWritten)
         }
         XCTAssertEqual(app.history.count, 2)
@@ -343,7 +347,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
         try setPermissions(0, storage.root)
         try Data("{}".utf8).write(to: journalURL)
 
-        let outcome = try ClearHistory.run(ledger: app, journalURL: journalURL)
+        let outcome = try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults)
 
         XCTAssertTrue(outcome.journalCleared)
         XCTAssertEqual(try Data(contentsOf: journalURL).count, 0)

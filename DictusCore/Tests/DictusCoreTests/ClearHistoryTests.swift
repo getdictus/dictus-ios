@@ -11,14 +11,18 @@ final class ClearHistoryTests: XCTestCase {
 
     private var historyURL: URL!
     private var journalURL: URL!
+    private let suite = "dictus.tests.clearHistory.\(UUID().uuidString)"
+    private var defaults: UserDefaults!
 
     override func setUpWithError() throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         let tmp = FileManager.default.temporaryDirectory
         historyURL = tmp.appendingPathComponent("history-\(UUID().uuidString).json")
         journalURL = tmp.appendingPathComponent("polish-events-\(UUID().uuidString).jsonl")
     }
 
     override func tearDownWithError() throws {
+        defaults.removePersistentDomain(forName: suite)
         try? FileManager.default.removeItem(at: historyURL)
         try? FileManager.default.removeItem(at: journalURL)
     }
@@ -64,7 +68,7 @@ final class ClearHistoryTests: XCTestCase {
         appendJournal("rendez-vous chez le dentiste")
         XCTAssertGreaterThan(journalBytes(), 0)
 
-        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL)
+        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults)
 
         XCTAssertTrue(history.isEmpty)
         XCTAssertTrue(TranscriptionHistoryStore(fileURL: historyURL, isEntitled: { true }).isEmpty,
@@ -80,7 +84,7 @@ final class ClearHistoryTests: XCTestCase {
         appendJournal("un")
         appendJournal("deux")
 
-        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL)
+        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults)
 
         XCTAssertEqual(journalBytes(), 0)
     }
@@ -102,18 +106,18 @@ final class ClearHistoryTests: XCTestCase {
         appendJournal("un")
         try setWritable(false)
 
-        XCTAssertFalse(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertFalse(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).journalCleared)
         XCTAssertTrue(history.isEmpty)
         XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
 
         try setWritable(true)
-        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).journalCleared)
         XCTAssertEqual(journalBytes(), 0)
 
         // Nothing there to delete, and nowhere to write: that is not a failure.
         try FileManager.default.removeItem(at: journalURL)
         try setWritable(false)
-        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults).journalCleared)
     }
 
     // MARK: - Whether the row has anything to delete
@@ -140,7 +144,7 @@ final class ClearHistoryTests: XCTestCase {
         history.append(record("un"))
         appendJournal("un")
 
-        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL)
+        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL, defaults: defaults)
 
         XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
     }

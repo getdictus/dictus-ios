@@ -35,6 +35,34 @@ final class RefusedInsertionLiveActivityTests: XCTestCase {
         XCTAssertEqual(ending.displayDuration, 1)
     }
 
+    @MainActor
+    private func alertText(_ ending: LiveActivityReadyEnding, in language: String) -> String? {
+        guard var sentence = LiveActivityManager.alertSentence(for: ending) else { return nil }
+        sentence.locale = Locale(identifier: language)
+        return String(localized: sentence)
+    }
+
+    /// After "Clear history" nothing keeps the text (#1441): neither the notice nor the alert
+    /// may say that Dictus does. Without a clear, both are the ones from before.
+    @MainActor
+    func testARefusalAfterAClearIsItsOwnNotice() {
+        let gone = LiveActivityReadyEnding(handoff: .refused("le texte poli"), historyCleared: true)
+        let state = ContentState.ready(preview: nil, ending: gone, voiceNote: nil)
+        XCTAssertTrue(state.isNotInserted)
+        XCTAssertTrue(state.isTextGone)
+        XCTAssertEqual(alertText(gone, in: "en"), "Text not inserted, history cleared")
+        XCTAssertEqual(alertText(gone, in: "fr"), "Texte pas inséré, historique effacé")
+        XCTAssertEqual(alertText(gone, in: "de"), "Text nicht eingefügt, Verlauf gelöscht")
+        XCTAssertEqual(alertText(gone, in: "es"), "Texto no insertado, historial borrado")
+
+        let kept = LiveActivityReadyEnding(handoff: .refused("le texte poli"))
+        XCTAssertEqual(ContentState.ready(preview: "le texte poli", ending: kept, voiceNote: nil),
+                       ContentState(phase: .ready, transcriptionPreview: "le texte poli", notInserted: true))
+        XCTAssertEqual(alertText(kept, in: "en"), "Text kept in Dictus, not inserted")
+        XCTAssertEqual(alertText(kept, in: "fr"), "Texte gardé dans Dictus, pas inséré")
+        XCTAssertNil(alertText(.result, in: "en"))
+    }
+
     /// The preview keeps its 100-character cap on both endings.
     func testThePreviewIsStillTruncated() {
         let long = String(repeating: "a", count: 250)

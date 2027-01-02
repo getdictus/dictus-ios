@@ -572,7 +572,7 @@ struct SettingsView: View {
 
     private func refreshHasSomethingToClear() {
         hasSomethingToClear = ClearHistory.hasSomethingToDelete(history: history)
-            || !FailedRecordingStore.shared.isEmpty || RecoveredTranscriptionChannel.current() != nil
+            || !FailedRecordingStore.shared.isEmpty || ClearHistory.hasDictatedText()
     }
 
     /// Empties the transcription history (#70, brief decision 3) and the polish

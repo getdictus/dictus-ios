@@ -142,10 +142,9 @@ extension DictationCoordinator {
     }
 
     /// "Clear history" empties Home's last transcription, which can be one of the texts it
-    /// deletes. Not while a dictation is on its way to the keyboard: until that one is typed,
-    /// Home can hold its only copy.
+    /// deletes. Also while a dictation is on its way to the keyboard, which types it all the
+    /// same: nothing shows a text again once the user has cleared (#1441).
     func forgetLastResult() {
-        guard !isDictationOnItsWayToKeyboard else { return }
         lastResult = nil
     }
 

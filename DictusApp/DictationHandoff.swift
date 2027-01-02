@@ -195,6 +195,7 @@ extension DictationCoordinator {
         if isRetry {
             defaults.removeObject(forKey: SharedKeys.lastTranscription)
         } else {
+            UnclaimedHandoff.stamp(in: defaults)
             defaults.set(finalText, forKey: SharedKeys.lastTranscription)
             defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
         }
@@ -295,6 +296,7 @@ extension DictationCoordinator {
             TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: historyID, rawText: rawText)
         }
         status = .ready
+        UnclaimedHandoff.stamp(in: defaults)
         defaults.set(rawText, forKey: SharedKeys.lastTranscription)
         // Only when the vocabulary pass actually changed something (#80). Absent is
         // the normal case and reads as "identical to the text above", so nothing is
@@ -383,12 +385,14 @@ extension DictationCoordinator {
     func beginPolishHandoff(session: Int, preview: String) {
         polishHandoffSession = session
         polishHandoffPreview = preview
+        polishHandoffClearNumber = ClearHistory.currentNumber(in: defaults)
         polishHandoffDisplayConcluded = false
+        armHandoffWatchdog(session: session, after: PolishTimeBudget.handoffCeiling(forCharacters: preview.count))
+    }
+
+    private func armHandoffWatchdog(session: Int, after seconds: TimeInterval) {
         polishHandoffWatchdog?.invalidate()
-        polishHandoffWatchdog = Timer.scheduledTimer(
-            withTimeInterval: PolishTimeBudget.handoffCeiling(forCharacters: preview.count),
-            repeats: false
-        ) { [weak self] _ in
+        polishHandoffWatchdog = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
             // The session is captured, not read at execution time. `invalidate()` does
             // not unschedule a block already enqueued on the main queue, so a timer
             // cancelled a hair too late would otherwise time out whichever hand-off is
@@ -419,6 +423,7 @@ extension DictationCoordinator {
         polishHandoffPreview = nil
         polishHandoffToken = nil
         polishHandoffHistoryID = nil
+        polishHandoffClearNumber = nil
         polishHandoffDisplayConcluded = false
         if let reason {
             PersistentLog.log(.polishHandoff(step: "abandoned", outcome: reason, chars: 0))
@@ -440,6 +445,9 @@ extension DictationCoordinator {
     /// and shows the real ending on the pill that signal parked. The guard below makes a
     /// second post a no-op.
     func polishHandoffFinished() {
+        // First, so that it runs whichever hand-off the post is about: the keyboard has just
+        // written the text of one that may be from before "Clear history" (#1441).
+        defer { sweepTextFromBeforeAClear() }
         guard let session = polishHandoffSession,
               mayReport(session, "polish handoff completion") else { return }
         // Which hand-off is this post about? The keyboard may legitimately post twice
@@ -461,12 +469,16 @@ extension DictationCoordinator {
         // Captured for the same reason `raw` is: `endPolishHandoff` clears it.
         let historyID = polishHandoffHistoryID
         let displayConcluded = polishHandoffDisplayConcluded
+        let cleared = polishHandoffIsFromBeforeAClear
         endPolishHandoff(abandonedAs: nil)
         // Nil when the generation produced nothing — a mode that failed, a watchdog
         // that cancelled one — or when the keyboard has not tried yet. The dictation
         // still ended for display purposes, so the Island still comes home, on the raw,
         // because there is nothing else to preview.
-        if let produced = ending.text {
+        //
+        // Not after "Clear history" (#1441): the user deleted this text, the history record
+        // is gone, and nothing shows it again.
+        if !cleared, let produced = ending.text {
             // Whether or not it was typed (#495). On a refusal the document received
             // nothing, which makes this card the dictation's only copy — showing the
             // raw there told the user their armed Smart Mode had failed, when it had
@@ -500,8 +512,8 @@ extension DictationCoordinator {
         // parked the pill, because the document could still come back and receive the
         // text, and an inserted dictation keeps its one-second "Done".
         handoffIsland.endWithResult(
-            preview: ending.text ?? raw ?? lastResult,
-            ending: LiveActivityReadyEnding(handoff: ending),
+            preview: cleared ? nil : ending.text ?? raw ?? lastResult,
+            ending: LiveActivityReadyEnding(handoff: ending, historyCleared: cleared),
             afterParking: displayConcluded
         )
         // And this process has nothing left to show (#467). The `.ready` written at
@@ -607,9 +619,18 @@ extension DictationCoordinator {
     /// typed at all. On device (`fe8223c`) a 1,015-character dictation was lost
     /// exactly this way — the watchdog fired at 10 s, the overlay came down, the user
     /// left the field, and the generation returned eleven seconds later.
+    ///
+    /// After "Clear history" the claim may still be good when this fires, since the keyboard
+    /// can take a text seconds late. The clear left it to the keyboard, and withdrawn here it
+    /// would be nowhere: the wait goes on until the claim is over (#1441).
     func polishHandoffTimedOut(armedFor session: Int) {
         guard polishHandoffSession == session,
               mayReport(session, "polish handoff watchdog") else { return }
+        let cleared = polishHandoffIsFromBeforeAClear
+        if cleared, let left = PendingDictationChannel.current(in: defaults)?.timeLeftAfterAClear() {
+            armHandoffWatchdog(session: session, after: left)
+            return
+        }
         let preview = polishHandoffPreview
         let displayConcluded = polishHandoffDisplayConcluded
         // A pill the keyboard's early signal parked (#532) is already home, and a timeout
@@ -626,7 +647,8 @@ extension DictationCoordinator {
             chars: preview?.count ?? 0
         ))
         if !displayConcluded {
-            LiveActivityManager.shared.endWithResult(preview: preview)
+            handoffIsland.endWithResult(
+                preview: cleared ? nil : preview, ending: cleared ? .notKept : .result, afterParking: false)
         }
         // It cleans `dictationStatus` too, not only the Island (decision 14). A
         // `ready` nobody consumed is what the next keyboard appearance would restore
@@ -641,6 +663,7 @@ extension DictationCoordinator {
         // arrived. Left here, the next keyboard to appear, in any app, would type it.
         // With the paste pill on it goes to the pill instead, and stays on the card.
         // Before the idle post: the keyboard re-reads the pill on that post.
+        // One from before "Clear history" is deleted, not offered (`withdraw`).
         let offeredUnclaimed = PendingDictationChannel.current == nil
             && KeyboardFeatureSettings().isPasteTranscriptionEffective
             ? UnclaimedHandoff.withdraw(in: defaults)

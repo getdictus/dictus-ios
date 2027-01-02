@@ -103,4 +103,23 @@ final class LiveActivityReadyEndingTests: XCTestCase {
             XCTAssertEqual(LiveActivityReadyEnding(handoff: ending), island, "\(ending)")
         }
     }
+
+    // MARK: - After "Clear history" (#1441)
+
+    /// Nothing keeps the text any more: the notice still says it was not typed, and never that
+    /// Dictus keeps it.
+    func testARefusalAfterAClearDoesNotSayTheTextIsKept() {
+        let refused = LiveActivityReadyEnding(handoff: .refused("salut"), historyCleared: true)
+        XCTAssertEqual(refused, .notKept)
+        XCTAssertTrue(refused.alertsUser)
+        XCTAssertEqual(refused.displayDuration, LiveActivityReadyEnding.keptInDictus.displayDuration)
+        XCTAssertEqual(refused.notInsertedFlag, true)
+        XCTAssertEqual(refused.historyClearedFlag, true)
+    }
+
+    func testAClearChangesNoOtherEnding() {
+        XCTAssertEqual(LiveActivityReadyEnding(handoff: .inserted("salut"), historyCleared: true), .result)
+        XCTAssertEqual(LiveActivityReadyEnding(handoff: .nothing, historyCleared: true), .result)
+        XCTAssertNil(LiveActivityReadyEnding(handoff: .refused("salut")).historyClearedFlag)
+    }
 }

@@ -30,6 +30,7 @@ final class FailedRecordingRetryTests: XCTestCase {
         ProFeatureSwitches.shared.set(.history, isOn: historyWasOn)
         PendingDictationChannel.clear()
         RecoveredTranscriptionChannel.clear()
+        AppGroup.defaults.removeObject(forKey: SharedKeys.clearNumber)
         // Its timer would ring in a later test class, and end the Live Activity that one checks.
         coordinator.endPolishHandoff(abandonedAs: nil)
         coordinator.resetStatus()
@@ -1418,23 +1419,199 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(coordinator.lastResult, "Home no longer shows it")
     }
 
-    /// Handed to a keyboard that has not taken it yet, just now or a while ago, or taken by one
-    /// that is polishing it. Home may hold its only copy.
-    func testClearHistoryLeavesADictationOnItsWayAlone() {
-        let defaults = AppGroup.defaults
-        for age in [0.0, 60] {
-            handOff("Bonjour à tous.")
-            let handedOffAt = Date().timeIntervalSince1970 - age
-            defaults.set(handedOffAt, forKey: SharedKeys.lastTranscriptionTimestamp)
+    /// The audio a failed Smart Mode leaves goes with the history (#1441): neither the failure on
+    /// screen nor Home, which lists the store, offers "Try again" for it.
+    func testClearHistoryDeletesTheAudioOfASmartModeThatFailed() async throws {
+        let polish = try await prepareForPolish()
+        polish.error = NSError(domain: "test", code: 1)
+        try await dictateInApp(armed: SmartModeCatalogue.translate(to: .english))
+        try await wait("it fails") { coordinator.status == .failed }
+        let recording = try XCTUnwrap(store.recordings.first)
+        let file = folder.appendingPathComponent(recording.id).path
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file))
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+
+        XCTAssertTrue(store.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file), "its audio is still on disk")
+        XCTAssertEqual(coordinator.status, .failed, "the failure is still on screen")
+        XCTAssertNil(coordinator.retryableRecording, "\"Try again\" is still offered")
+    }
+
+    private func journalled() -> [String] {
+        PolishEventStore.readAll(applyingRetention: true).map(\.raw)
+    }
+
+    /// Unsigned builds have no App Group container on some simulators, so no journal to read.
+    private func journalFile() throws -> URL {
+        guard let url = PolishEventStore.fileURL else { throw XCTSkip("no App Group container") }
+        return url
+    }
+
+    /// `prepareForPolish`, with History on and the real journal, both empty.
+    private func prepareForAClear() async throws {
+        _ = try await prepareForPolish()
+        ProFeatureSwitches.shared.set(.history, isOn: true)
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        addTeardownBlock { @MainActor in _ = VoiceNoteProcessor.shared.clearHistory() }
+    }
+
+    private func waitingPolishWithJournal() -> WaitingPolishEngine {
+        let engine = WaitingPolishEngine()
+        PolishCoordinator.shared.service = PolishService(sink: PolishMetricsRing(), engine: engine, now: Date.init)
+        return engine
+    }
+
+    /// PR #1449. Its polish goes on once the user has closed the retry: the text must not come back
+    /// after "Clear history", in the journal or anywhere else. Closed or not when the clear comes.
+    func testClearHistoryMakesTheRetryUnderWayLapse() async throws {
+        try await prepareForAClear()
+        for isClosedFirst in [true, false] {
+            let context = isClosedFirst ? "closed" : "under way"
+            var polish = waitingPolishWithJournal()
+            XCTAssertTrue(coordinator.retryFailedRecording(try failDictation(armed: nil)))
+            try await wait("the polish runs, \(context)") { polish.isAsked && coordinator.status == .processing }
+            if isClosedFirst { coordinator.resetStatus() }
 
             XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+            polish.mayAnswer = true
+            try await Task.sleep(for: .seconds(1))
 
-            XCTAssertEqual(UnclaimedHandoff.waitingRaw()?.hasPrefix("Bonjour"), true, "age=\(age)")
-            XCTAssertEqual(UnclaimedHandoff.handedOffAt()?.timeIntervalSince1970 ?? 0, handedOffAt, accuracy: 0.001)
-            XCTAssertEqual(coordinator.lastResult?.hasPrefix("Bonjour"), true, "age=\(age)")
-            _ = UnclaimedHandoff.withdraw()
-            RecoveredTranscriptionChannel.clear()
+            XCTAssertEqual(coordinator.status, .idle, context)
+            XCTAssertNil(coordinator.lastResult, context)
+            XCTAssertTrue(TranscriptionHistoryStore.shared.records.isEmpty, context)
+            XCTAssertTrue(store.isEmpty, context)
+            XCTAssertTrue(store.texts.isEmpty, context)
+            XCTAssertEqual(journalled(), [], context)
+            if let journal = PolishEventStore.fileURL {
+                XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nothing in the file, \(context)")
+            }
+
+            // The next retry and the next dictation are new ones.
+            for isRetry in [true, false] {
+                polish = waitingPolishWithJournal()
+                polish.mayAnswer = true
+                if isRetry {
+                    await retry(try failDictation(armed: nil))
+                } else {
+                    try await dictateInApp(armed: nil)
+                }
+                try await wait("it ends, \(context)") { coordinator.status == .ready }
+                XCTAssertEqual(clean(coordinator.lastResult), Self.polished, context)
+                XCTAssertEqual(TranscriptionHistoryStore.shared.records.count, isRetry ? 1 : 2, context)
+                if PolishEventStore.fileURL != nil { XCTAssertEqual(journalled().count, isRetry ? 1 : 2, context) }
+                coordinator.resetStatus()
+            }
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
         }
+    }
+
+    /// PR #1449. The clear lands while the line of the retry is being written, after the journal has
+    /// read that nobody closed it. The journal asks through the closure, so the clear is made there.
+    func testAClearWhileTheLineOfARetryIsWrittenLeavesNothingInTheJournal() async throws {
+        try await prepareForAClear()
+        let journal = try journalFile()
+        let polish = waitingPolishWithJournal()
+        XCTAssertTrue(coordinator.retryFailedRecording(try failDictation(armed: nil)))
+        try await wait("the polish runs") { polish.isAsked && coordinator.status == .processing }
+        let run = try XCTUnwrap(coordinator.dictationRun)
+        let entry = PolishDebugEntry(raw: "Bonjour à tous.", polished: "Bonjour à tous.", metrics: PolishMetrics(
+            engine: "waiting", mode: "natural", targetLanguage: .french, detectedLanguage: "fr",
+            rawCharCount: 15, polishedCharCount: 15, latencyMs: 1, outcome: .success))
+
+        await PolishMetricsRing.$clearNumberWhenClosed.withValue({
+            let closed = run.clearNumberWhenClosed
+            XCTAssertNil(closed, "the retry is still under way")
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+            return closed
+        }, operation: { await PolishMetricsRing().record(entry) })
+
+        XCTAssertTrue(run.wasAbandoned, "the clear ended the retry")
+        XCTAssertEqual(journalled(), [])
+        XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nothing in the file")
+        polish.mayAnswer = true
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(try Data(contentsOf: journal).count, 0, "nor from its own polish")
+    }
+
+    /// The same for a dictation made in the app: closed before the clear, it writes nothing after
+    /// it. Without a clear its line is written as before, closed or not.
+    func testADictationClosedBeforeAClearWritesNothingInTheJournal() async throws {
+        try await prepareForAClear()
+        let journal = try journalFile()
+        AppGroup.defaults.removeObject(forKey: SharedKeys.clearNumber)
+        for clears in [false, true] {
+            let polish = waitingPolishWithJournal()
+            try await dictateInApp(armed: nil)
+            try await wait("the polish runs") { polish.isAsked && coordinator.status == .processing }
+            coordinator.resetStatus()
+            if clears { XCTAssertNil(VoiceNoteProcessor.shared.clearHistory()) }
+            polish.mayAnswer = true
+            try await Task.sleep(for: .seconds(1))
+
+            XCTAssertEqual(coordinator.status, .idle)
+            XCTAssertNil(coordinator.lastResult)
+            XCTAssertEqual(journalled().count, clears ? 0 : 1, "clears: \(clears)")
+            let file = try String(contentsOf: journal, encoding: .utf8)
+            if clears {
+                XCTAssertEqual(file, "", "nothing in the file")
+            } else {
+                XCTAssertFalse(file.contains("clearNumber"), "never cleared: the line is the one of before")
+            }
+        }
+    }
+
+    /// The dictation made after the clear is another one: its line is written, even when the polish
+    /// of the one closed before the clear ends last.
+    func testADictationAfterAClearIsInTheJournalWhenTheClosedOneEndsLast() async throws {
+        try await prepareForAClear()
+        _ = try journalFile()
+        let old = waitingPolishWithJournal()
+        try await dictateInApp(armed: nil)
+        try await wait("the first polish runs") { old.isAsked && coordinator.status == .processing }
+        coordinator.resetStatus()
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+
+        // A service of its own: on the same one, the new polish would cancel the old.
+        let new = waitingPolishWithJournal()
+        new.mayAnswer = true
+        try await dictateInApp(armed: nil)
+        try await wait("the new one ends") { coordinator.status == .ready }
+        let line = PolishEventStore.readAll(applyingRetention: true).map(\.id)
+        XCTAssertEqual(line.count, 1)
+        old.mayAnswer = true
+        try await Task.sleep(for: .seconds(1))
+
+        XCTAssertEqual(PolishEventStore.readAll(applyingRetention: true).map(\.id), line)
+        XCTAssertEqual(clean(coordinator.lastResult), Self.polished)
+    }
+
+    /// A dictation still running at a clear counts as a new one: it is kept (#1441).
+    func testClearHistoryLeavesTheDictationUnderWayInTheApp() async throws {
+        try await prepareForAClear()
+        let polish = waitingPolishWithJournal()
+        try await dictateInApp(armed: nil)
+        try await wait("the polish runs") { polish.isAsked && coordinator.status == .processing }
+
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertEqual(coordinator.status, .processing)
+        polish.mayAnswer = true
+        try await wait("it ends") { coordinator.status == .ready }
+
+        XCTAssertEqual(clean(coordinator.lastResult), Self.polished)
+        XCTAssertEqual(TranscriptionHistoryStore.shared.records.count, 1)
+        if PolishEventStore.fileURL != nil { XCTAssertEqual(journalled().count, 1) }
+    }
+
+    /// Handed to a keyboard that has not taken it yet, or taken by one that is polishing it: it
+    /// may still be typed. Home no longer shows it (#1441).
+    func testClearHistoryLeavesADictationOnItsWayToTheKeyboard() {
+        handOff("Bonjour à tous.")
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertEqual(UnclaimedHandoff.waitingRaw()?.hasPrefix("Bonjour"), true)
+        XCTAssertNil(coordinator.lastResult)
+        _ = UnclaimedHandoff.withdraw()
 
         let pending = claimed(ago: 1)
         PendingDictationChannel.store(pending)
@@ -1442,7 +1619,7 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
         XCTAssertEqual(PendingDictationChannel.current, pending)
         XCTAssertTrue(pending.mayInsert(into: "field", keyboardIsAttached: true))
-        XCTAssertEqual(coordinator.lastResult, pending.raw)
+        XCTAssertNil(coordinator.lastResult)
     }
 
     /// Taken by a keyboard that never finishes it. As before #933, it goes with no offer.

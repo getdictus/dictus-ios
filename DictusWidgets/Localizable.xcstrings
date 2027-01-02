@@ -231,6 +231,29 @@
         }
       }
     },
+    "Text not inserted, history cleared" : {
+      "comment" : "Live Activity, expanded Dynamic Island and Lock Screen: the keyboard refused to type the dictation, and the user has cleared the history since, so the text is deleted. One line (#1441).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text nicht eingefügt, Verlauf gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto no insertado, historial borrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte pas inséré, historique effacé"
+          }
+        }
+      }
+    },
     "Transcribing..." : {
       "comment" : "Live Activity, expanded Dynamic Island and Lock Screen: the recording is being transcribed (#664). Translations end on the single ellipsis character (…), which never splits across two lines.",
       "localizations" : {

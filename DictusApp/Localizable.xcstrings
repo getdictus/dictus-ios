@@ -3125,6 +3125,29 @@
         }
       }
     },
+    "Text not inserted, history cleared" : {
+      "comment" : "Live Activity alert when the keyboard refused to type a dictation and the user has cleared the history since, so the text is deleted. Same sentence as the expanded Dynamic Island (#1441).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text nicht eingefügt, Verlauf gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto no insertado, historial borrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte pas inséré, historique effacé"
+          }
+        }
+      }
+    },
     "The app, the keyboard, the logo and the Live Activity use this color." : {
       "comment" : "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.",
       "localizations" : {

@@ -66,6 +66,7 @@
 		AA0010680 /* DictationCoordinator+InjectedAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1010680 /* DictationCoordinator+InjectedAudio.swift */; };
 		AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100851 /* DictationCoordinator+StageWatchdog.swift */; };
 		AA000933 /* DictationCoordinator+FailedRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100933 /* DictationCoordinator+FailedRecording.swift */; };
+		AA001441 /* DictationCoordinator+ClearedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101441 /* DictationCoordinator+ClearedText.swift */; };
 		AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */; };
 		AA000007 /* KeyboardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000B /* KeyboardState.swift */; };
 		AA0000F7 /* KeyboardLifecycleProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000F6 /* KeyboardLifecycleProbe.swift */; };
@@ -314,6 +315,7 @@
 		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000009331 /* FailedRecordingRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100009331 /* FailedRecordingRetryTests.swift */; };
+		TF9000014411 /* ClearedDictationHandoffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100014411 /* ClearedDictationHandoffTests.swift */; };
 		TF9000000899 /* LateKeyboardCancelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000899 /* LateKeyboardCancelTests.swift */; };
 		TF9000001381 /* MicTapDuringReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001381 /* MicTapDuringReleaseTests.swift */; };
 		TF1393000101 /* KeyboardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000B /* KeyboardState.swift */; };
@@ -476,6 +478,7 @@
 		AA1010680 /* DictationCoordinator+InjectedAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+InjectedAudio.swift"; sourceTree = "<group>"; };
 		AA100851 /* DictationCoordinator+StageWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+StageWatchdog.swift"; sourceTree = "<group>"; };
 		AA100933 /* DictationCoordinator+FailedRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+FailedRecording.swift"; sourceTree = "<group>"; };
+		AA101441 /* DictationCoordinator+ClearedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+ClearedText.swift"; sourceTree = "<group>"; };
 		AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+KeyboardSignals.swift"; sourceTree = "<group>"; };
 		AA10000B /* KeyboardState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardState.swift; sourceTree = "<group>"; };
 		AA1000F6 /* KeyboardLifecycleProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLifecycleProbe.swift; sourceTree = "<group>"; };
@@ -768,6 +771,7 @@
 		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100009331 /* FailedRecordingRetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailedRecordingRetryTests.swift; sourceTree = "<group>"; };
+		TF9100014411 /* ClearedDictationHandoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearedDictationHandoffTests.swift; sourceTree = "<group>"; };
 		TF9100000899 /* LateKeyboardCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LateKeyboardCancelTests.swift; sourceTree = "<group>"; };
 		TF9100001381 /* MicTapDuringReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicTapDuringReleaseTests.swift; sourceTree = "<group>"; };
 		TF1393000002 /* ExpiredMicRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpiredMicRequestTests.swift; sourceTree = "<group>"; };
@@ -886,6 +890,7 @@
 				AA1010680 /* DictationCoordinator+InjectedAudio.swift */,
 				AA100851 /* DictationCoordinator+StageWatchdog.swift */,
 				AA100933 /* DictationCoordinator+FailedRecording.swift */,
+				AA101441 /* DictationCoordinator+ClearedText.swift */,
 				AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */,
 				AA1000F5 /* LiveActivityManager.swift */,
 				AA100532 /* PolishHandoffIsland.swift */,
@@ -1422,6 +1427,7 @@
 				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100009331 /* FailedRecordingRetryTests.swift */,
+				TF9100014411 /* ClearedDictationHandoffTests.swift */,
 				TF9100000899 /* LateKeyboardCancelTests.swift */,
 				TF9100001381 /* MicTapDuringReleaseTests.swift */,
 				TF1393000002 /* ExpiredMicRequestTests.swift */,
@@ -1802,6 +1808,7 @@
 				AA0010680 /* DictationCoordinator+InjectedAudio.swift in Sources */,
 				AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */,
 				AA000933 /* DictationCoordinator+FailedRecording.swift in Sources */,
+				AA001441 /* DictationCoordinator+ClearedText.swift in Sources */,
 				AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */,
 				AA0000F5 /* LiveActivityManager.swift in Sources */,
 				AA000532 /* PolishHandoffIsland.swift in Sources */,
@@ -2116,6 +2123,7 @@
 				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000009331 /* FailedRecordingRetryTests.swift in Sources */,
+				TF9000014411 /* ClearedDictationHandoffTests.swift in Sources */,
 				TF9000000899 /* LateKeyboardCancelTests.swift in Sources */,
 				TF9000001381 /* MicTapDuringReleaseTests.swift in Sources */,
 				TF1393000001 /* ExpiredMicRequestTests.swift in Sources */,

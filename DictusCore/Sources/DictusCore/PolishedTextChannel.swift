@@ -82,23 +82,33 @@ public enum PolishedTextChannel {
     /// Called from the keyboard, immediately before `polishDidFinish` is posted: a bare
     /// Darwin notification says only "some polish finished", and the app decides on what
     /// it reads next.
-    public static func record(_ ending: Ending, in defaults: UserDefaults = AppGroup.defaults) {
+    ///
+    /// - Parameter clearNumber: the number its hand-off carried, kept beside the text so that
+    ///   DictusApp deletes one from before "Clear history" (#1441).
+    public static func record(_ ending: Ending, clearNumber: Int? = nil,
+                              in defaults: UserDefaults = AppGroup.defaults) {
         guard let text = ending.text else {
             clear(in: defaults)
             return
         }
         defaults.set(text, forKey: SharedKeys.lastPolishedTranscription)
         defaults.set(ending == .inserted(text), forKey: SharedKeys.lastPolishedWasInserted)
+        defaults.set(clearNumber.flatMap { $0 > 0 ? $0 : nil }, forKey: SharedKeys.lastPolishedClearNumber)
         defaults.synchronize()
     }
 
-    /// Drop both halves. Called wherever the polished text was already being dropped —
+    static func clearNumber(in defaults: UserDefaults) -> Int? {
+        defaults.object(forKey: SharedKeys.lastPolishedClearNumber) as? Int
+    }
+
+    /// Drop the text and what describes it. Called wherever the polished text was already being dropped —
     /// DictusApp clearing the previous dictation's answer as it hands a new one over,
     /// and the launch sweep — because a flag outliving the text it describes is the one
     /// way this channel can lie.
     public static func clear(in defaults: UserDefaults = AppGroup.defaults) {
         defaults.removeObject(forKey: SharedKeys.lastPolishedTranscription)
         defaults.removeObject(forKey: SharedKeys.lastPolishedWasInserted)
+        defaults.removeObject(forKey: SharedKeys.lastPolishedClearNumber)
         defaults.synchronize()
     }
 

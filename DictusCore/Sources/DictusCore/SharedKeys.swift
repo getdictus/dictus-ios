@@ -325,6 +325,13 @@ public enum SharedKeys {
     /// yet typed. Read and written only through `PendingDictationChannel`, which is
     /// where the rule about who clears it lives.
     public static let pendingDictation = "dictus.pendingDictation"
+    /// Int: how many times "Clear history" has run (#1441). Each dictated text in the App Group
+    /// carries the number it was handed over under; a lower one is from before a clear.
+    public static let clearNumber = "dictus.clearNumber"
+    /// Int: that number for `lastTranscription`. Absent, for a text from an older version, is 0.
+    public static let lastTranscriptionClearNumber = "dictus.lastTranscriptionClearNumber"
+    /// Double: `SharedInstant.uptime` when `lastTranscription` was written.
+    public static let lastTranscriptionUptime = "dictus.lastTranscriptionUptime"
     /// String: the final text the keyboard produced, written back just before the
     /// insertion so DictusApp can show the polished version rather than the raw one
     /// in its Live Activity preview and its last-transcription card (#361 decision 6).
@@ -342,6 +349,8 @@ public enum SharedKeys {
     /// that did not happen, so `PolishedTextChannel.read` ignores it unless there is a
     /// text beside it, and the two keys are only ever written and cleared together.
     public static let lastPolishedWasInserted = "dictus.lastPolishedWasInserted"
+    /// Int: the clear number of `lastPolishedTranscription` (`clearNumber`), absent for 0.
+    public static let lastPolishedClearNumber = "dictus.lastPolishedClearNumber"
     /// String: a fresh identifier DictusApp writes with each hand-off, which the
     /// keyboard carries and echoes back on `polishDidFinish`.
     ///
@@ -362,6 +371,8 @@ public enum SharedKeys {
     /// Double, seconds since 1970: when `recoveredTranscription` was stored. The paste
     /// pill's ten minutes run from it (#881).
     public static let recoveredTranscriptionStoredAt = "dictus.recoveredTranscriptionStoredAt"
+    /// Int: the clear number of `recoveredTranscription` (`clearNumber`), absent for 0.
+    public static let recoveredTranscriptionClearNumber = "dictus.recoveredTranscriptionClearNumber"
 
     // MARK: - Smart Modes (issue #79)
     /// String: identifier of the armed Smart Mode, or absent for Normal. Sticky —

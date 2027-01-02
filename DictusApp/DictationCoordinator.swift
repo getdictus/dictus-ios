@@ -115,6 +115,9 @@ class DictationCoordinator: ObservableObject {
     /// dictation, or a full history the record fell straight out of.
     var polishHandoffHistoryID: UUID?
 
+    /// The clear number this hand-off carries (`SharedKeys.clearNumber`, #1441).
+    var polishHandoffClearNumber: Int?
+
     /// The keyboard has left for a document this hand-off can no longer reach, and the
     /// Island was parked on standby (#532). The hand-off stays open for the final post,
     /// which brings the polished text to the card and the history, and shows the real
@@ -436,16 +439,7 @@ class DictationCoordinator: ObservableObject {
             PolishedTextChannel.clear(in: defaults)
             defaults.synchronize()
         }
-        if let pending = PendingDictationChannel.current, pending.isExpired() {
-            PendingDictationChannel.clear()
-            PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
-        }
-        // The text the keyboard could not type (#881), on the "Last transcription" card
-        // of a process launched since: the paste pill offers it for ten minutes, and past
-        // them this card is where it stays readable.
-        if KeyboardFeatureSettings().isPasteTranscriptionEffective, lastResult == nil {
-            lastResult = RecoveredTranscriptionChannel.current(in: defaults)
-        }
+        settleKeyboardDictationAtLaunch()
 
         // Audit the shared dictation state before anything reads it (issue #261).
         reconcileOrphanedDictationState()
@@ -1161,13 +1155,15 @@ class DictationCoordinator: ObservableObject {
                     // `finishInApp` already documents against a Smart Mode refusal.
                     // Showing it in the keyboard, which runs the overwhelming
                     // majority of dictations, is #423's scope.
-                    await finishInApp(
-                        transcript: transcript,
-                        languagePolicy: languagePolicy,
-                        smartMode: smartMode.mode,
-                        audioDuration: audioDuration,
-                        session: session
-                    )
+                    await PolishMetricsRing.$clearNumberWhenClosed.withValue({ run.clearNumberWhenClosed }, operation: {
+                        await finishInApp(
+                            transcript: transcript,
+                            languagePolicy: languagePolicy,
+                            smartMode: smartMode.mode,
+                            audioDuration: audioDuration,
+                            session: session
+                        )
+                    })
                 case .keyboard:
                     // The gate that matters most. Everything below is irreversible
                     // from the user's point of view: it writes the transcription to

@@ -82,6 +82,13 @@ public struct DictusLiveActivityAttributes: ActivityAttributes {
         /// Whether to draw the "kept in Dictus, not inserted" notice instead of "Done".
         public var isNotInserted: Bool { phase == .ready && notInserted == true }
 
+        /// `notInserted`, and "Clear history" has deleted the text since (#1441). Read only
+        /// with `notInserted`. Optional for the same reason as `voiceNote`.
+        public var historyCleared: Bool?
+
+        /// Whether the notice says the history was cleared, not that Dictus keeps the text.
+        public var isTextGone: Bool { isNotInserted && historyCleared == true }
+
         public init(
             phase: Phase,
             recordingStartDate: Date? = nil,
@@ -89,7 +96,8 @@ public struct DictusLiveActivityAttributes: ActivityAttributes {
             transcriptionPreview: String? = nil,
             voiceNote: VoiceNoteActivityContent? = nil,
             paused: Bool? = nil,
-            notInserted: Bool? = nil
+            notInserted: Bool? = nil,
+            historyCleared: Bool? = nil
         ) {
             self.phase = phase
             self.recordingStartDate = recordingStartDate
@@ -98,6 +106,7 @@ public struct DictusLiveActivityAttributes: ActivityAttributes {
             self.voiceNote = voiceNote
             self.paused = paused
             self.notInserted = notInserted
+            self.historyCleared = historyCleared
         }
 
         /// The `.ready` content for a finished dictation. One constructor for the
@@ -111,7 +120,8 @@ public struct DictusLiveActivityAttributes: ActivityAttributes {
                 phase: .ready,
                 transcriptionPreview: preview.map { String($0.prefix(100)) },
                 voiceNote: voiceNote,
-                notInserted: ending.notInsertedFlag
+                notInserted: ending.notInsertedFlag,
+                historyCleared: ending.historyClearedFlag
             )
         }
     }
