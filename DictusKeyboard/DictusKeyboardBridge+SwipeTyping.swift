@@ -179,15 +179,15 @@ extension DictusKeyboardBridge: SwipeTypingOutput {
     }
 
     /// A tap on one of the bar's readings after a swipe: it takes the swiped word's place,
-    /// and the word joins the readings offered.
-    func replaceSwipedWord(with reading: String) {
+    /// and the word joins the readings offered. False when it wrote nothing.
+    func replaceSwipedWord(with reading: String) -> Bool {
         guard let proxy = controller?.textDocumentProxy, let record = swipedWord,
               !hasSelection,
               let change = record.replacing(with: reading, before: proxy.documentContextBeforeInput) else {
             // The text moved under the bar: offer nothing rather than glue a word on.
             swipedWord = nil
             suggestionState?.clear()
-            return
+            return false
         }
         let mirrorBefore = mirrorLength()
         for _ in 0..<change.deleteCount {
@@ -200,6 +200,7 @@ extension DictusKeyboardBridge: SwipeTypingOutput {
         updateCapitalization()
         updateAccentKeyDisplay()
         suggestionState?.showSwipeAlternatives(SwipeTypingText.barOrder(change.record.alternatives))
+        return true
     }
 
     // MARK: - Helpers

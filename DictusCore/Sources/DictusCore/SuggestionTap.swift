@@ -115,40 +115,96 @@ public enum SuggestionTap {
     }
 }
 
-// MARK: - The rule as develop has it
+// MARK: - The rule
 
 extension SuggestionTap {
-    /// What lifting the finger does. For now the decisions of develop's `handleSuggestionTap`,
-    /// copied as they are: the slot is read in the bar of the lift.
+    /// What lifting the finger does: `touch` as it landed, `bar` and `field` as they are now.
     public static func lift(_ touch: Touch, bar: Bar, field: Field) -> Outcome {
-        guard bar.words.indices.contains(touch.slot) else { return .nothing }
-        let word = bar.words[touch.slot]
-        switch bar.mode {
-        case .swipeAlternatives:
-            return Outcome(action: .replaceSwipedWord(with: word))
-        case .swipePreview, .idle:
+        guard touch.isSettled, touch.bar.words.indices.contains(touch.slot),
+              !bar.words.isEmpty, use(of: bar.mode) == use(of: touch.bar.mode),
+              let typed = lettersTyped(from: touch.field, to: field) else { return .nothing }
+        let word = touch.bar.words[touch.slot]
+
+        switch touch.bar.mode {
+        case .idle, .swipePreview:
             return .nothing
+        case .swipeAlternatives:
+            return typed.isEmpty ? Outcome(action: .replaceSwipedWord(with: word)) : .nothing
         case .predictions:
+            // The bar may still show next words when the next word has begun.
+            guard typed.isEmpty, !endsMidWord(field.before) else { return .nothing }
             return Outcome(action: .insertPrediction(word))
         case .undoAvailable:
-            if touch.slot == 0 { return Outcome(action: .undoCorrection) }
-            switch SuggestionTapRouting.decide(context: field.before, currentWord: bar.currentWord) {
-            case .insert: return Outcome(action: .insertPrediction(word))
-            case .replace(let count): return Outcome(action: .replaceWord(with: word, deleteCount: count))
-            case .abort: return .nothing
+            // The chip undoes one correction: the one it showed when the finger landed.
+            if touch.slot == 0 { return bar.words.first == word ? Outcome(action: .undoCorrection) : .nothing }
+            // Slots 1-2 hold next words after a space, completions of the word being typed
+            // otherwise (#335): the field says which.
+            if SuggestionTapRouting.decide(context: touch.field.before, currentWord: touch.bar.currentWord) == .insert {
+                return typed.isEmpty ? Outcome(action: .insertPrediction(word)) : .nothing
             }
-        case .corrections, .candidates:
-            if touch.slot == 0 { return Outcome(action: .keepTypedWord(word), learns: bar.currentWord) }
-            return replace(bar: bar, word: word, field: field)
-        case .completions:
-            return replace(bar: bar, word: word, field: field)
+            return replaceWord(touch, typed: typed, with: word, learns: nil)
+        case .corrections, .candidates, .completions:
+            return replaceWord(touch, typed: typed, with: word, learns: word)
         }
     }
 
-    private static func replace(bar: Bar, word: String, field: Field) -> Outcome {
-        switch AutocorrectReplacement.check(context: field.before, word: bar.currentWord) {
-        case .ok(let count): return Outcome(action: .replaceWord(with: word, deleteCount: count), learns: word)
-        case .failed: return Outcome(action: .nothing, learns: word)
+    /// What the bar is for. A tap that begins on one use never ends on another; completions,
+    /// corrections and candidates are one use, the word being typed.
+    private enum Use { case none, word, nextWord, undo, swipe }
+
+    private static func use(of mode: SuggestionMode) -> Use {
+        switch mode {
+        case .idle, .swipePreview: return .none
+        case .completions, .corrections, .candidates: return .word
+        case .predictions: return .nextWord
+        case .undoAvailable: return .undo
+        case .swipeAlternatives: return .swipe
         }
+    }
+
+    /// The letters typed since the finger landed, "" when the field is as it was. Nil when
+    /// anything else happened: a space, a deletion, the cursor moved, another field.
+    private static func lettersTyped(from landing: Field, to now: Field) -> Substring? {
+        guard now.document == landing.document, now.after == landing.after, now.selected == landing.selected,
+              now.before.hasPrefix(landing.before) else { return nil }
+        let typed = now.before.dropFirst(landing.before.count)
+        return typed.allSatisfy(isWordCharacter) ? typed : nil
+    }
+
+    private static func replaceWord(_ touch: Touch, typed: Substring, with word: String, learns: String?) -> Outcome {
+        guard let (count, late) = wordBeforeCursor(touch.field.before, startingWith: touch.bar.currentWord) else {
+            return .nothing
+        }
+        let added = late + typed.count
+        // The typed word itself: with a letter more it is no longer what was touched.
+        if word == touch.bar.currentWord, added > 0 { return .nothing }
+        if touch.slot == 0, touch.bar.mode == .corrections || touch.bar.mode == .candidates {
+            return Outcome(action: .keepTypedWord(word), learns: learns)
+        }
+        return Outcome(action: .replaceWord(with: word, deleteCount: count + typed.count), learns: learns)
+    }
+
+    /// The length of the word that ends `before` and starts with `start`, the word the bar was
+    /// computed from, and how many letters it has past it: the bar follows the field by a few
+    /// milliseconds. Nil when the field's last word is another one.
+    private static func wordBeforeCursor(_ before: String, startingWith start: String) -> (count: Int, late: Int)? {
+        var head = before
+        var late = 0
+        while true {
+            if case .ok(let count) = AutocorrectReplacement.check(context: head, word: start) {
+                return (count + late, late)
+            }
+            guard let last = head.last, isWordCharacter(last) else { return nil }
+            head.removeLast()
+            late += 1
+        }
+    }
+
+    private static func endsMidWord(_ text: String) -> Bool {
+        text.last.map(isWordCharacter) ?? false
+    }
+
+    private static func isWordCharacter(_ character: Character) -> Bool {
+        character.isLetter || character.isNumber
     }
 }

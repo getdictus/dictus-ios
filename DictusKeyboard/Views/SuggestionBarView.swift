@@ -80,7 +80,7 @@ struct SuggestionBarView: View {
                 }
             }
             .transition(.opacity)
-            .animation(.easeInOut(duration: 0.15), value: suggestions)
+            .animation(.easeInOut(duration: SuggestionTap.fade), value: suggestions)
             // The bar leaves the hierarchy between correction and undoAvailable
             // (suggestions are cleared, then repopulated async), so entry into
             // undo mode is usually a fresh onAppear. onChange covers in-place
@@ -324,7 +324,7 @@ private extension SuggestionBarView {
             }
         }
         .transition(.opacity)
-        .animation(.easeInOut(duration: 0.15), value: suggestions)
+        .animation(.easeInOut(duration: SuggestionTap.fade), value: suggestions)
         .onAppear {
             if mode == .undoAvailable { triggerUndoPulse() }
         }

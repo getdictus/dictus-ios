@@ -42,6 +42,10 @@ struct KeyboardRootView: View {
     /// Using @ObservedObject here means we observe without owning -- the controller is the source of truth.
     @ObservedObject var suggestionState: SuggestionState
 
+    /// What the bar showed when a finger landed on it (#1478). The controller's, which hears
+    /// the landings; not observed, it draws nothing.
+    let suggestionTouches: SuggestionTouches
+
     /// Reference to the keyboard bridge for prediction tap handling.
     /// WHY needed: When the user taps a prediction, we need to call
     /// bridge.handlePredictionTap() which inserts the word + space and chains
@@ -228,7 +232,9 @@ struct KeyboardRootView: View {
             onPasteTranscriptionTap: { state.pasteRecoveredTranscription() },
             suggestions: presentedMode == .keys ? suggestionState.suggestions : [],
             suggestionMode: presentedMode == .keys ? suggestionState.mode : .idle,
+            suggestionWord: suggestionState.currentWord,
             onSuggestionTap: { index in handleSuggestionTap(index: index) },
+            suggestionTouches: suggestionTouches,
             offersPaste: offersPaste,
             onPaste: { providers in pasteClipboard(providers) },
             // Undo survives opening the emoji picker (#266): browsing emoji is not
@@ -696,151 +702,96 @@ struct KeyboardRootView: View {
 
     // MARK: - Suggestion Handling
 
-    /// Handles a tap on one of the suggestion bar slots.
+    /// Handles a tap on one of the suggestion bar slots: writes the word that was under the
+    /// finger when it landed, or nothing (#1478). `SuggestionTap.lift` decides, from that
+    /// landing and from the bar and the field as they are now that the finger lifts.
     ///
-    /// Three modes:
-    /// - Completion mode: replace partial word with full completion + space.
-    /// - Correction mode: standard mobile behavior:
-    ///   - Tap index 0 (original word): keep as-is + space, reject future autocorrect
-    ///   - Tap index 1 (bold correction): apply correction + space
-    ///   - Tap index 2 (alternative, or a learned word when one extends the
-    ///     typed prefix — #346): apply it + space. Either way this slot is
-    ///     reached only by a tap, which is what keeps a learned word out of L3.
-    /// - Accent mode: replace just the vowel without adding a space.
-    /// - Undo mode: tap index 0 reverts the autocorrect; slots 1-2 are routed by
-    ///   the live document, see applyUndoModeSuggestion.
+    /// - Completions: replace the partial word with the completion + space.
+    /// - Corrections:
+    ///   - slot 0 (original word): keep as-is + space, reject future autocorrect
+    ///   - slot 1 (bold correction): apply correction + space
+    ///   - slot 2 (alternative, or a learned word when one extends the typed prefix,
+    ///     #346): apply it + space. Either way this slot is reached only by a tap,
+    ///     which is what keeps a learned word out of L3.
+    /// - Candidates (#993): the same row, minus the bold slot.
+    /// - Predictions: insert word + space, bypass autocorrect, chain predictions.
+    /// - Undo: slot 0 reverts the autocorrect; slots 1-2 insert a prediction, or replace
+    ///   the word in progress (#335).
+    /// - Swipe readings (#948): the reading takes the swiped word's place.
+    ///
+    /// A tap that writes nothing leaves no trace: no learning, no journal line, no haptic.
     private func handleSuggestionTap(index: Int) {
-        guard index < suggestionState.suggestions.count else { return }
-        let suggestion = suggestionState.suggestions[index]
         guard let proxy = state.controller?.textDocumentProxy else { return }
-        #if DEBUG
-        TypingJournal.barTapped(
-            slot: index,
-            bar: TypingJournalBar(mode: "\(suggestionState.mode)", words: suggestionState.suggestions),
-            typed: suggestionState.currentWord,
-            commits: !(suggestionState.mode == .undoAvailable && index == 0)
+        let touch = suggestionTouches.touch(on: index)
+        let bar = SuggestionTap.Bar(
+            words: suggestionState.suggestions, mode: suggestionState.mode, currentWord: suggestionState.currentWord
         )
-        #endif
-
-        // Swipe typing (#948): a reading after a swipe takes the swiped word's place; the
-        // word so far, shown while the finger is still down, is not a choice.
-        if suggestionState.mode == .swipeAlternatives {
-            bridge?.replaceSwipedWord(with: suggestion)
-            HapticFeedback.keyTapped()
-            return
-        }
-        if suggestionState.mode == .swipePreview { return }
-
-        // Prediction mode: insert word + trailing space, bypass autocorrect, chain predictions.
-        if suggestionState.mode == .predictions {
-            bridge?.handlePredictionTap(word: suggestion)
-            HapticFeedback.keyTapped()
-            return
-        }
-
-        // Undo mode: tap index 0 = revert autocorrect, tap 1-2 = accept completion/prediction
-        if suggestionState.mode == .undoAvailable {
-            if index == 0, let undo = suggestionState.pendingUndo {
-                performUndo(undo: undo, proxy: proxy)
-                // The user kept what they typed over the correction: strong evidence (#1014).
-                bridge?.noteAdaptiveUndo(original: undo.originalWord)
-                suggestionState.pendingUndo = nil
-                suggestionState.clear()
-            } else {
-                applyUndoModeSuggestion(suggestion, proxy: proxy)
-            }
-            HapticFeedback.keyTapped()
-            return
-        }
-
-        // Candidates mode (#993) has the same row shape, minus the bold slot: slot 0
-        // keeps the typed word, the others replace it.
-        if suggestionState.mode == .corrections || suggestionState.mode == .candidates {
+        let outcome = SuggestionTap.lift(touch, bar: bar, field: suggestionTouches.readField())
+        if let learned = outcome.learns {
             // #1014: slot 0 keeps the typed word, over the correction space would apply in
             // `.corrections`; another slot puts a suggestion in its place.
             bridge?.noteAdaptivePick(
-                replacement: index == 0 ? suggestionState.currentWord : suggestion,
-                overCorrection: index == 0 && suggestionState.mode == .corrections
+                replacement: learned, overCorrection: touch.slot == 0 && touch.bar.mode == .corrections
             )
-            if index == 0 {
-                keepTypedWord(proxy: proxy, rowWord: suggestion)
-                // #548: reported, but deliberately NOT treated as a settling boundary.
-                // Adding `noteBoundaryInserted` here would change when suspicion
-                // clears, which is behaviour, and #548 is only about what the detector
-                // is told. Which sites should settle is a separate question.
-                let mirrorBefore = bridge?.mirrorLength() ?? 0
-                proxy.insertText(" ")
-                bridge?.observeMirror(before: mirrorBefore, inserted: 1)
-                TypingSessionLog.counters.suggestionPicked()
-            } else {
-                replaceCurrentWord(
-                    proxy: proxy,
-                    currentWord: suggestionState.currentWord,
-                    replacement: suggestion,
-                    addSpace: true
-                )
-            }
+        }
+
+        switch outcome.action {
+        case .nothing:
+            return
+
+        case .replaceSwipedWord(let word):
+            guard bridge?.replaceSwipedWord(with: word) == true else { return }
+            journalSuggestionTap(touch)
+
+        case .insertPrediction(let word):
+            journalSuggestionTap(touch)
+            suggestionState.pendingUndo = nil
+            bridge?.handlePredictionTap(word: word)
+
+        case .undoCorrection:
+            // The corrected word is gone from the field: nothing to undo.
+            guard let undo = suggestionState.pendingUndo,
+                  proxy.documentContextBeforeInput?.contains(undo.correctedWord) == true else { return }
+            journalSuggestionTap(touch)
+            performUndo(undo: undo, proxy: proxy)
+            // The user kept what they typed over the correction: strong evidence (#1014).
+            bridge?.noteAdaptiveUndo(original: undo.originalWord)
             suggestionState.pendingUndo = nil
             suggestionState.clear()
-            HapticFeedback.keyTapped()
-            return
-        }
 
-        let addSpace = suggestionState.mode == .completions
-        // A completion ends the word (#1014); an accent pick only changes a vowel, and its
-        // word keeps going without a tap for that letter.
-        if addSpace {
-            bridge?.noteAdaptivePick(replacement: suggestion, overCorrection: false)
-        } else {
-            AdaptiveTouchSwitch.current?.forget()
-        }
-        replaceCurrentWord(
-            proxy: proxy,
-            currentWord: suggestionState.currentWord,
-            replacement: suggestion,
-            addSpace: addSpace
-        )
+        case .keepTypedWord(let word):
+            journalSuggestionTap(touch)
+            keepTypedWord(proxy: proxy, rowWord: word, bar: touch.bar)
+            // #548: reported, but deliberately NOT treated as a settling boundary.
+            // Adding `noteBoundaryInserted` here would change when suspicion
+            // clears, which is behaviour, and #548 is only about what the detector
+            // is told. Which sites should settle is a separate question.
+            let mirrorBefore = bridge?.mirrorLength() ?? 0
+            proxy.insertText(" ")
+            bridge?.observeMirror(before: mirrorBefore, inserted: 1)
+            TypingSessionLog.counters.suggestionPicked()
+            suggestionState.pendingUndo = nil
+            suggestionState.clear()
 
-        suggestionState.pendingUndo = nil
-        suggestionState.clear()
+        case .replaceWord(let word, let deleteCount):
+            journalSuggestionTap(touch)
+            applyReplacement(proxy: proxy, deleteCount: deleteCount, replacement: word)
+            suggestionState.pendingUndo = nil
+            suggestionState.clear()
+        }
         HapticFeedback.keyTapped()
     }
 
-    /// Applies a tap on slot 1-2 of the undo bar (#335).
-    ///
-    /// WHY this is not a plain prediction tap: `.undoAvailable` only says an undo
-    /// chip is showing in slot 0. Slots 1-2 hold predictions when the cursor is
-    /// after a space, but completions of the word IN PROGRESS when the user has
-    /// started typing again — and inserting one of those glued the suggestion to
-    /// the partial word ("concerne" + "concerné" -> "concerneconcerné").
-    /// The live document decides, not the mode: see SuggestionTapRouting.
-    private func applyUndoModeSuggestion(_ suggestion: String, proxy: UITextDocumentProxy) {
-        switch SuggestionTapRouting.decide(
-            context: proxy.documentContextBeforeInput,
-            currentWord: suggestionState.currentWord
-        ) {
-        case .insert:
-            // Cursor is on a boundary: a prediction lands here, insert + space,
-            // and let the bridge chain the next predictions. Unchanged behavior.
-            suggestionState.pendingUndo = nil
-            bridge?.handlePredictionTap(word: suggestion)
-
-        case .replace(let deleteCount):
-            applyReplacement(
-                proxy: proxy,
-                deleteCount: deleteCount,
-                replacement: suggestion,
-                addSpace: true
-            )
-            suggestionState.pendingUndo = nil
-            suggestionState.clear()
-
-        case .abort(let reason):
-            // Stale `currentWord` mid-word: inserting here would reproduce the
-            // very bug this fixes. Swallow the tap — the bar refreshes on the
-            // next keystroke (same outcome as replaceCurrentWord, #191).
-            logReplacementAborted(proxy: proxy, word: suggestionState.currentWord, reason: reason)
-        }
+    /// The typing journal's line for a tap that wrote something. Debug builds only.
+    private func journalSuggestionTap(_ touch: SuggestionTap.Touch) {
+        #if DEBUG
+        TypingJournal.barTapped(
+            slot: touch.slot,
+            bar: TypingJournalBar(mode: "\(touch.bar.mode)", words: touch.bar.words),
+            typed: touch.bar.currentWord,
+            commits: !(touch.bar.mode == .undoAvailable && touch.slot == 0)
+        )
+        #endif
     }
 
     /// Reverts an autocorrection, preserving any characters typed after the correction.
@@ -918,15 +869,15 @@ struct KeyboardRootView: View {
     /// the correction is refused before it is made, and the word is learned at once,
     /// as on Apple's keyboard (#872). Unlike Undo there is no restored typo to fix
     /// afterwards, since the word is exactly what the user typed and chose.
-    private func keepTypedWord(proxy: UITextDocumentProxy, rowWord: String) {
+    private func keepTypedWord(proxy: UITextDocumentProxy, rowWord: String, bar: SuggestionTap.Bar) {
         guard let (prefix, word) = AutocorrectRejectionMemory.wordAtCursor(
             context: proxy.documentContextBeforeInput
         ) else { return }
         // Slot 1 is the correction the space would have made, in the corrections row only.
-        let refused = suggestionState.suggestions.count > 1 ? suggestionState.suggestions[1] : nil
+        let refused = bar.words.count > 1 ? bar.words[1] : nil
         guard bridge?.rejectionMemory?.typedWordKept(
             prefix: prefix, word: word, rowWord: rowWord,
-            correction: suggestionState.mode == .corrections ? refused : nil
+            correction: bar.mode == .corrections ? refused : nil
         ) == true
         else { return }
         #if DEBUG
@@ -935,38 +886,9 @@ struct KeyboardRootView: View {
         UserDictionary.shared.learn(word)
     }
 
-    /// Replaces the word currently being typed with a replacement string.
-    ///
-    /// Boundary-safe (#191): `currentWord` comes from SuggestionState's async
-    /// update and can be stale when the user typed fast between the suggestion
-    /// computation and the tap. Deleting a blind `currentWord.count` characters
-    /// could then eat into the preceding word. Validate against the live
-    /// context first; on mismatch, do nothing destructive — the suggestion bar
-    /// refreshes on the next keystroke.
-    private func replaceCurrentWord(
-        proxy: UITextDocumentProxy,
-        currentWord: String,
-        replacement: String,
-        addSpace: Bool
-    ) {
-        switch AutocorrectReplacement.check(
-            context: proxy.documentContextBeforeInput,
-            word: currentWord
-        ) {
-        case .ok(let deleteCount):
-            applyReplacement(
-                proxy: proxy,
-                deleteCount: deleteCount,
-                replacement: replacement,
-                addSpace: addSpace
-            )
-        case .failed(let reason):
-            logReplacementAborted(proxy: proxy, word: currentWord, reason: reason)
-        }
-    }
-
     /// Executes a validated replacement: deletes exactly `deleteCount` graphemes,
-    /// then inserts. Only ever called with a count that a boundary check produced.
+    /// then inserts. Only ever called with a count that a boundary check produced
+    /// (`SuggestionTap.lift`, #191).
     ///
     /// Still a blind loop, deliberately (#530). The count comes from
     /// AutocorrectReplacement.check, which reads the proxy — the only source of
@@ -977,42 +899,28 @@ struct KeyboardRootView: View {
     private func applyReplacement(
         proxy: UITextDocumentProxy,
         deleteCount: Int,
-        replacement: String,
-        addSpace: Bool
+        replacement: String
     ) {
         // A suggestion written: counted here, past the stale-row checks that skip this (#1250).
         TypingSessionLog.counters.suggestionPicked()
-        // #548: both callers derive `deleteCount` from AutocorrectReplacement.check
+        // #548: `SuggestionTap.lift` derives `deleteCount` from AutocorrectReplacement.check
         // over the live mirror, so it is never larger than the mirror holds.
         let mirrorBefore = bridge?.mirrorLength() ?? 0
         for _ in 0..<deleteCount {
             proxy.deleteBackward()
         }
         proxy.insertText(replacement)
-        if addSpace {
-            proxy.insertText(" ")
-        }
+        proxy.insertText(" ")
         bridge?.observeMirror(
             before: mirrorBefore,
             deleted: deleteCount,
-            inserted: replacement.count + (addSpace ? 1 : 0)
+            inserted: replacement.count + 1
         )
         #if DEBUG
         MirrorProbe.shared.record(
-            .replace(deleted: deleteCount, inserted: replacement + (addSpace ? " " : ""))
+            .replace(deleted: deleteCount, inserted: replacement + " ")
         )
         MirrorProbe.shared.probe(event: "bar-replace", mirror: proxy.documentContextBeforeInput)
-        #endif
-    }
-
-    /// Logs a replacement the boundary check refused (#191). Debug builds only.
-    private func logReplacementAborted(proxy: UITextDocumentProxy, word: String, reason: String) {
-        #if DEBUG
-        AutocorrectDebugLog.replacementAborted(
-            word: word,
-            reason: reason,
-            contextTail: DictusKeyboardBridge.contextTail(proxy.documentContextBeforeInput)
-        )
         #endif
     }
 }

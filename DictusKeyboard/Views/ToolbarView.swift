@@ -68,7 +68,12 @@ struct ToolbarView: View {
 
     var suggestions: [String] = []
     var suggestionMode: SuggestionMode = .idle
+    /// The word being typed the suggestions were computed from.
+    var suggestionWord: String = ""
     var onSuggestionTap: ((Int) -> Void)?
+
+    /// Told what the bar draws, and asked what a finger landed on (#1478).
+    var suggestionTouches: SuggestionTouches?
 
     /// Whether a recent copy is waiting to be pasted (#634). The policy is
     /// `ClipboardPasteOffer`'s; this is only the answer.
@@ -319,6 +324,11 @@ struct ToolbarView: View {
             }
         }
         .overlay { centredSuggestions }
+        .onChange(of: shownSuggestions, initial: true) { _, bar in suggestionTouches?.show(bar) }
+    }
+
+    private var shownSuggestions: SuggestionTap.Bar {
+        SuggestionTap.Bar(words: suggestions, mode: suggestionMode, currentWord: suggestionWord)
     }
 
     /// The iPad's suggestions (#1181): Apple's slots, at Apple's width, centred on the
@@ -900,6 +910,8 @@ struct ToolbarView: View {
     /// `menuLongPressDidFire` for how a long press is kept from also being a tap.
     private var hamburgerButton: some View {
         Button {
+            // The ☰ has just taken the suggestions' place, under a finger going for one (#1478).
+            guard suggestionTouches?.landedAsTheBarEmptied != true else { return }
             guard !menuLongPressDidFire else {
                 menuLongPressDidFire = false
                 return
@@ -931,6 +943,7 @@ struct ToolbarView: View {
                 menuLongPressDidFire = false
             }
             .onEnded { _ in
+                guard suggestionTouches?.landedAsTheBarEmptied != true else { return }
                 menuLongPressDidFire = true
                 HapticFeedback.keyTapped()
                 onMenuLongPress?()
