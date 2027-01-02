@@ -64,6 +64,9 @@ final class KeyOverlayView: UIView {
         self.shadowView = shadowView
         shadowView.translatesAutoresizingMaskIntoConstraints = false
         shadowView.backgroundColor = UIColor.black
+        // Dictus (#1475): the shadow covers the key above and leaves with the bubble. A finger that
+        // landed on it lost its lift then, and its letter waited for the next key.
+        shadowView.isUserInteractionEnabled = false
         superview.insertSubview(shadowView, belowSubview: self)
 
         shadowView.fill(superview: overlayContentView)
