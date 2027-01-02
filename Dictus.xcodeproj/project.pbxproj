@@ -364,6 +364,8 @@
 		TF1367000003 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = TF1367000004 /* DeviceKit */; };
 		TF1367000117 /* KeyboardLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100010 /* KeyboardLayouts.swift */; };
 		TF1410000001 /* WordBoundaryStaleSuggestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */; };
+		TF1471000003 /* UnreadableCorrectionWordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1471000004 /* UnreadableCorrectionWordTests.swift */; };
+		TF1471000001 /* UnreadableNextWordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1471000002 /* UnreadableNextWordTests.swift */; };
 		TF1410000101 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
 		TF1410000102 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
 		TF1410000103 /* DictusKeyboardBridge+Shift.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F6 /* DictusKeyboardBridge+Shift.swift */; };
@@ -789,6 +791,8 @@
 		TF9200000001 /* DictusAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DictusAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		TF1367000002 /* KeyGridWidthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyGridWidthTests.swift; sourceTree = "<group>"; };
 		TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordBoundaryStaleSuggestionsTests.swift; sourceTree = "<group>"; };
+		TF1471000004 /* UnreadableCorrectionWordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnreadableCorrectionWordTests.swift; sourceTree = "<group>"; };
+		TF1471000002 /* UnreadableNextWordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnreadableNextWordTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1439,6 +1443,8 @@
 				TF9100000935 /* MediaServicesResetEndingTests.swift */,
 				TF1367000002 /* KeyGridWidthTests.swift */,
 				TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */,
+				TF1471000004 /* UnreadableCorrectionWordTests.swift */,
+				TF1471000002 /* UnreadableNextWordTests.swift */,
 				TF9100000003 /* UnitTestHostGuardTests.swift */,
 			);
 			path = DictusAppTests;
@@ -2071,6 +2077,8 @@
 				TF1367000115 /* KeySoundPolicy.swift in Sources */,
 				TF1367000117 /* KeyboardLayouts.swift in Sources */,
 				TF1410000001 /* WordBoundaryStaleSuggestionsTests.swift in Sources */,
+				TF1471000003 /* UnreadableCorrectionWordTests.swift in Sources */,
+				TF1471000001 /* UnreadableNextWordTests.swift in Sources */,
 				TF1410000101 /* DictusKeyboardBridge.swift in Sources */,
 				TF1410000102 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */,
 				TF1410000103 /* DictusKeyboardBridge+Shift.swift in Sources */,
