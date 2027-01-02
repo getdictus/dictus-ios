@@ -9,6 +9,9 @@ struct TabNavigation {
     /// Home's sheet.
     static let historyTab = 3
 
+    /// The Dictus Pro page's tag (#1351), under the same rule.
+    static let proTab = 4
+
     var tab = 0
     var historySheet = false {
         didSet {

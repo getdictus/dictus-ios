@@ -144,13 +144,43 @@ final class SubscriptionManager: ObservableObject {
         }
     }
 
-    /// Purchase the Pro subscription.
+    /// Buys `product`, unless a purchase or a restore is already under way.
+    ///
+    /// - Returns: whether the purchase started.
+    func startPurchase(_ product: Product) -> Bool {
+        start { await self.purchase(product) }
+    }
+
+    /// Restores purchases, unless a purchase or a restore is already under way. Contacts
+    /// Apple servers: only call from an explicit user tap.
+    ///
+    /// - Returns: whether the restore started.
+    func startRestore() -> Bool {
+        start { await self.restorePurchases() }
+    }
+
+    /// The one way into `.purchasing`, one operation at a time (#1351): the paywall that
+    /// started an operation takes the next final state for its own, so two of them
+    /// overlapping would lose a thank-you.
+    ///
+    /// WHY the state is set here and not in the task: two taps can land before the first
+    /// task runs. WHY the operation returns its final state: it cannot end without one, so
+    /// `.purchasing` never outlives it and the buttons come back.
+    ///
+    /// Not private only so a test can start an operation it controls.
+    func start(_ operation: @escaping @MainActor () async -> PurchaseState) -> Bool {
+        guard purchaseState != .purchasing else { return false }
+        purchaseState = .purchasing
+        Task { purchaseState = await operation() }
+        return true
+    }
+
+    /// Purchase the Pro subscription. Returns the state it ends in.
     ///
     /// WHY separate purchaseState enum:
     /// The paywall CTA button shows different states (loading spinner, error).
     /// Using an enum makes the view layer's switch statement exhaustive.
-    func purchase(_ product: Product) async {
-        purchaseState = .purchasing
+    private func purchase(_ product: Product) async -> PurchaseState {
         do {
             let result = try await product.purchase()
             switch result {
@@ -159,19 +189,18 @@ final class SubscriptionManager: ObservableObject {
                 Self.logStoreKit(action: "purchaseSucceeded", details: Self.describe(transaction))
                 await updateProStatus()
                 await transaction.finish()
-                purchaseState = .success
+                return .success
             case .userCancelled:
                 Self.logStoreKit(action: "purchaseCancelled", details: "product=\(product.id)")
-                purchaseState = .idle
+                return .idle
             case .pending:
                 Self.logStoreKit(action: "purchasePending", details: "product=\(product.id)")
-                purchaseState = .pending
+                return .pending
             @unknown default:
                 Self.logStoreKit(action: "purchaseUnknownResult", details: "product=\(product.id)")
-                purchaseState = .idle
+                return .idle
             }
         } catch {
-            purchaseState = .failed(error.localizedDescription)
             let nsError = error as NSError
             PersistentLog.log(.subscriptionError(
                 action: "purchase",
@@ -180,26 +209,26 @@ final class SubscriptionManager: ObservableObject {
                 domain: nsError.domain,
                 code: nsError.code
             ))
+            return .failed(error.localizedDescription)
         }
     }
 
-    /// Restore purchases — contacts Apple servers. Only call from explicit user tap.
+    /// Restore purchases — contacts Apple servers. Returns the state it ends in.
     ///
     /// WHY not called on launch:
     /// AppStore.sync() may trigger a sign-in prompt. Only invoke from
     /// the "Restore purchases" button tap to avoid unexpected prompts.
-    func restorePurchases() async {
-        purchaseState = .purchasing
+    private func restorePurchases() async -> PurchaseState {
         do {
             try await AppStore.sync()
             await updateProStatus()
             // `isPaid` and not `isProActive` (#593): during the reverse trial Pro is
             // already active, and a restore that found nothing would otherwise
             // celebrate a purchase that does not exist.
-            purchaseState = proStatus.isPaid ? .success : .idle
+            return proStatus.isPaid ? .success : .idle
         } catch {
-            purchaseState = .failed(error.localizedDescription)
             PersistentLog.log(.subscriptionError(action: "restore", error: LoggedError.domainAndCode(error)))
+            return .failed(error.localizedDescription)
         }
     }
 
